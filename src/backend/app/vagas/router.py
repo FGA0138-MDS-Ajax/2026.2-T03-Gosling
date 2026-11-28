@@ -30,6 +30,7 @@ from app.vagas.schemas import (
     AtualizarVagaRequest,
     CadastroVagaRequest,
     ListaVagasResponse,
+    VagaInstitucional,
     VagaPublica,
 )
 from app.vagas.service import (
@@ -159,6 +160,23 @@ async def enviar_modelo_termo(
     db = service.repository.session
     arquivo = await salvar_modelo(request, db, usuario.id, nome)
     return confirmar_upload(db, arquivo)
+
+
+@router.get("/{vaga_id}/gestao", response_model=VagaInstitucional)
+def detalhar_para_edicao(
+    vaga_id: str,
+    response: Response,
+    usuario: TitularOrganizacao,
+    service: ServicoVagas,
+) -> VagaInstitucional:
+    try:
+        vaga = service.detalhar_para_edicao(vaga_id, str(usuario.id))
+    except VagaNaoEncontradaException as e:
+        raise HTTPException(404, detail=str(e)) from e
+    except AcessoNegadoVagaException as e:
+        raise HTTPException(403, detail=str(e)) from e
+    response.headers["Cache-Control"] = "no-store"
+    return vaga
 
 
 @router.put(

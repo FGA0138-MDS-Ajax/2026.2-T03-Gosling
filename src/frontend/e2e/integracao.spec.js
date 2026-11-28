@@ -46,10 +46,31 @@ function cnpjFicticio() {
   return numeros.join('')
 }
 
-async function captura(page, nome) {
+async function captura(page, nome, { fullPage = true } = {}) {
   const path = test.info().outputPath(nome)
-  await page.screenshot({ path, fullPage: true })
+  await page.screenshot({ path, fullPage })
   await test.info().attach(nome, { path, contentType: 'image/png' })
+}
+
+function botaoEnquadrar(modal) {
+  return modal.getByRole('button', { name: 'Ajustar enquadramento da foto 1', exact: true })
+}
+
+async function abrirEnquadramento(modal) {
+  await botaoEnquadrar(modal).click()
+  const area = modal.getByRole('group', { name: 'Enquadramento da foto 1', exact: true })
+  await expect(area).toHaveAttribute('aria-busy', 'false')
+  return area
+}
+
+async function arrastarFoto(page, area, sentido) {
+  const { x, y, width, height } = await area.boundingBox()
+  const centroX = x + width / 2
+  const centroY = y + height / 2
+  await page.mouse.move(centroX, centroY)
+  await page.mouse.down()
+  await page.mouse.move(centroX + sentido * width, centroY, { steps: 8 })
+  await page.mouse.up()
 }
 
 function modeloTermo(nome) {
@@ -369,7 +390,8 @@ test('publicação mostra erros por campo e salva local longo, carga decimal e e
   await expect(linha.getByText('Leitura compartilhada com a comunidade.')).toBeVisible()
 })
 
-test('salva rascunho incompleto, protege edição em duas abas e publica o mesmo ID', async ({
+test('salva rascunho incompleto, protege edição em duas abas e edita mídia da vaga publicada', async ({
+  browser,
   page,
   request,
   ambiente,
@@ -427,10 +449,19 @@ test('salva rascunho incompleto, protege edição em duas abas e publica o mesmo
     await modal.getByRole('button', { name: 'Definir foto 2 como capa' }).click()
     const galeria = modal.getByRole('list', { name: 'Ordem das fotos da vaga' })
     await expect(galeria.getByRole('listitem').first()).toContainText('oficina.jpg')
-    const capa = modal.getByRole('img', { name: 'Prévia da foto 1' })
+    const capa = botaoEnquadrar(modal).locator('img')
     await expect(capa).toHaveJSProperty('complete', true)
-    await modal.getByText('Ajustar enquadramento da foto 1', { exact: true }).click()
-    await modal.getByRole('slider', { name: 'Posição horizontal da foto 1' }).press('Home')
+    const area = await abrirEnquadramento(modal)
+    const zoom = modal.getByRole('group', { name: 'Zoom da foto 1', exact: true })
+    await area.hover()
+    await page.mouse.wheel(0, -325)
+    await expect(zoom).toContainText('165%')
+    await page.mouse.wheel(0, 325)
+    await expect(zoom).toContainText('100%')
+    await page.mouse.wheel(0, -325)
+    await expect(zoom).toContainText('165%')
+    await arrastarFoto(page, area, 1)
+    await modal.getByRole('button', { name: 'Concluir', exact: true }).click()
     await expect(capa).toHaveCSS('object-position', '0% 50%')
     await modal.getByRole('button', { name: 'Adicionar documento exigido' }).click()
     await modal.getByLabel('Tipo do documento 1', { exact: true }).selectOption('TERMO')
@@ -448,7 +479,9 @@ test('salva rascunho incompleto, protege edição em duas abas e publica o mesmo
     expect(resultado.status()).toBe(201)
     const salvo = await resultado.json()
     expect(salvo.dados.fotos).toHaveLength(2)
-    expect(salvo.dados.enquadramento_fotos[salvo.dados.fotos[0]]).toEqual({ x: 0, y: 50 })
+    expect(salvo.dados.enquadramento_fotos[salvo.dados.fotos[0]]).toEqual({
+      x: 0, y: 50, zoom: 1.649,
+    })
     const termo = salvo.dados.documentos_exigidos[0]
     expect(termo).toMatchObject({
       tipo: 'TERMO',
@@ -471,7 +504,7 @@ test('salva rascunho incompleto, protege edição em duas abas e publica o mesmo
     await captura(page, 'rascunhos-no-painel.png')
     await linha.getByRole('link', { name: 'Editar rascunho' }).click()
     await expect(modal.getByLabel('Data de início do encontro 1')).toHaveValue(data)
-    const capa = modal.getByRole('img', { name: 'Foto salva 1' })
+    const capa = botaoEnquadrar(modal).locator('img')
     await expect.poll(() => capa.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
     await expect(capa).toHaveCSS('object-position', '0% 50%')
     await expect(modal.getByText(/modelo-inicial\.pdf/)).toBeVisible()
@@ -481,10 +514,19 @@ test('salva rascunho incompleto, protege edição em duas abas e publica o mesmo
 
     const desktop = page.viewportSize()
     await page.setViewportSize({ width: 390, height: 844 })
+    const area = await abrirEnquadramento(modal)
+    const zoom = modal.getByRole('group', { name: 'Zoom da foto 1', exact: true })
+    await modal.getByRole('button', { name: 'Aumentar zoom da foto 1', exact: true }).click()
+    await expect(zoom).toContainText('175%')
+    await modal.getByRole('button', { name: 'Diminuir zoom da foto 1', exact: true }).click()
+    await expect(zoom).toContainText('165%')
     await expect
       .poll(() => modal.evaluate(dialogo => dialogo.scrollWidth <= dialogo.clientWidth))
       .toBe(true)
+    await area.scrollIntoViewIfNeeded()
     await captura(page, 'edicao-midia-mobile.png')
+    await area.press('Escape')
+    await expect(botaoEnquadrar(modal)).toBeFocused()
     await page.setViewportSize(desktop)
 
     const outra = await page.context().newPage()
@@ -571,5 +613,80 @@ test('salva rascunho incompleto, protege edição em duas abas e publica o mesmo
     await page.getByRole('link', { name: 'Baixar modelo', exact: true }).click()
     expect((await download).suggestedFilename()).toBe('modelo-atualizado.pdf')
     await captura(page, 'galeria-e-termo-publicados.png')
+  })
+
+  await test.step('Editar a galeria e trocar o PDF pelo painel de vagas publicadas', async () => {
+    await page.goto('/organizacao/vagas')
+    await page.getByRole('button', { name: `Editar ${titulo}`, exact: true }).click()
+    await expect(modal).toHaveAccessibleName('Editar vaga')
+    await expect(modal.getByText(/modelo-atualizado\.pdf/)).toBeVisible()
+    const tituloEditado = 'Oficina de leitura comunitária'
+    await modal.getByLabel('Título da vaga', { exact: true }).fill(tituloEditado)
+    await modal.getByRole('button', { name: 'Remover foto 1', exact: true }).click()
+    await modal.getByLabel('Fotos da atividade', { exact: true }).setInputFiles({
+      name: 'atividade.jpg',
+      mimeType: 'image/jpeg',
+      buffer: await readFile(new URL('../public/design/detalhe-imgImagemDaVaga1.png', import.meta.url)),
+    })
+    await modal.getByRole('button', { name: 'Definir foto 2 como capa' }).click()
+    const area = await abrirEnquadramento(modal)
+    await area.hover()
+    await page.mouse.wheel(0, -325)
+    await expect(modal.getByRole('group', { name: 'Zoom da foto 1', exact: true }))
+      .toContainText('165%')
+    await arrastarFoto(page, area, -1)
+    await modal.getByRole('button', { name: 'Concluir', exact: true }).click()
+    await modal.getByLabel('Trocar PDF do termo 1', { exact: true }).setInputFiles(
+      modeloTermo('termo-de-participacao.pdf'),
+    )
+
+    const edicao = page.waitForResponse(response =>
+      response.request().method() === 'PUT' && response.url().endsWith(`/vagas/${rascunho.id}`),
+    )
+    await modal.getByRole('button', { name: 'Salvar alterações', exact: true }).click()
+    const salva = await edicao
+    expect(salva.status(), await salva.text()).toBe(200)
+    await expect(page.getByText('Alterações salvas.', { exact: true })).toBeVisible()
+
+    const publica = await (await request.get(`${api}/api/v1/vagas/${rascunho.id}`)).json()
+    expect(publica.titulo).toBe(tituloEditado)
+    expect(publica.fotos).toEqual([publica.foto_capa, rascunho.dados.fotos[1]])
+    expect(publica.enquadramento_fotos[publica.foto_capa]).toEqual({
+      x: 100, y: 50, zoom: 1.649,
+    })
+    expect(publica.documentos_exigidos[0]).toMatchObject({
+      id: rascunho.dados.documentos_exigidos[0].id,
+      modelo: { nome: 'termo-de-participacao.pdf' },
+    })
+    expect((await request.get(`${api}${publica.foto_capa}`)).status()).toBe(200)
+    expect((await request.get(`${api}${rascunho.dados.fotos[0]}`)).status()).toBe(404)
+
+    await page.getByRole('button', { name: `Editar ${tituloEditado}`, exact: true }).click()
+    await expect(botaoEnquadrar(modal).locator('img')).toHaveCSS('object-position', '100% 50%')
+    await expect(modal.getByText(/termo-de-participacao\.pdf/)).toBeVisible()
+    await page.setViewportSize({ width: 1440, height: 1450 })
+    await abrirEnquadramento(modal)
+    await modal.getByRole('button', { name: 'Salvar alterações', exact: true })
+      .scrollIntoViewIfNeeded()
+    await captura(page, 'review-108-editar-vaga.png')
+
+    const visitante = await browser.newPage({ viewport: { width: 1440, height: 1660 } })
+    try {
+      await visitante.goto(new URL(`/vagas/${rascunho.id}`, page.url()).href)
+      const capa = visitante.getByRole('img', { name: `Atividade de voluntariado: ${tituloEditado}` })
+      await expect.poll(() => capa.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+      await expect(capa).toHaveCSS('object-position', '100% 50%')
+      await expect(capa).toHaveCSS('transform', 'matrix(1.649, 0, 0, 1.649, 0, 0)')
+      await expect.poll(() => capa.evaluate(img => {
+        const moldura = img.parentElement
+        return moldura.offsetWidth / moldura.offsetHeight
+      })).toBeCloseTo(16 / 9, 2)
+      const download = visitante.waitForEvent('download')
+      await visitante.getByRole('link', { name: 'Baixar modelo', exact: true }).click()
+      expect((await download).suggestedFilename()).toBe('termo-de-participacao.pdf')
+      await captura(visitante, 'review-108-vaga-publica.png', { fullPage: false })
+    } finally {
+      await visitante.close()
+    }
   })
 })

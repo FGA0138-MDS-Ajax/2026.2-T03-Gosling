@@ -3,6 +3,8 @@ export const TIPOS_IMAGEM = ['image/jpeg', 'image/png', 'image/webp']
 export const LIMITE_AVATAR = 5 * MB
 export const LIMITE_FOTO_VAGA = 10 * MB
 export const MAX_FOTOS_VAGA = 8
+export const PROPORCAO_FOTO_VAGA = 16 / 9
+export const ZOOM_MAXIMO_FOTO_VAGA = 3
 export const LIMITE_MODELO_TERMO = 5 * MB
 export const TIPO_MODELO_TERMO = 'application/pdf'
 
@@ -19,7 +21,11 @@ export function nomeMidiaLocal(url) {
 
 export function posicaoDaFoto(enquadramento) {
   if (enquadramento) {
-    return { objectPosition: `${enquadramento.x}% ${enquadramento.y}%` }
+    const objectPosition = `${enquadramento.x}% ${enquadramento.y}%`
+    const zoom = enquadramento.zoom ?? 1
+    return zoom === 1
+      ? { objectPosition }
+      : { objectPosition, transformOrigin: objectPosition, transform: `scale(${zoom})` }
   }
 }
 

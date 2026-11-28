@@ -4,11 +4,17 @@ import EncontrosEditor from './EncontrosEditor'
 import LocationFields from './LocationFields'
 import VagaMediaFields from './VagaMediaFields'
 import { consultarRascunho, publicarRascunho, salvarRascunho } from '../services/rascunhosService'
-import { enviarFotoVaga, enviarModeloTermo, publicarVaga } from '../services/vagasService'
+import {
+  atualizarVaga,
+  detalharVagaGestao,
+  enviarFotoVaga,
+  enviarModeloTermo,
+  publicarVaga,
+} from '../services/vagasService'
 import { documentoDaVaga, linkModeloValido } from '../utils/documentosVaga'
 import { localizacaoInicial, validarLocalizacao } from '../utils/localizacao'
 import { fotosDoRascunho, MAX_FOTOS_VAGA } from '../utils/midia'
-import { prepararOcorrencias } from '../utils/ocorrencias'
+import { encontroDaOcorrencia, prepararOcorrencias } from '../utils/ocorrencias'
 import {
   encontrosDoRascunho,
   encontrosParaRascunho,
@@ -27,13 +33,23 @@ const PERIODOS = {
   MADRUGADA: 'Madrugada',
 }
 
-export default function PublicacaoVagaDialog({ catalogo, id, onClose, onPublicada, onSalvo }) {
+export default function PublicacaoVagaDialog({
+  catalogo,
+  id,
+  vagaId,
+  onClose,
+  onPublicada,
+  onEditada,
+  onSalvo,
+}) {
   const dialogo = useRef(null)
   const [acao, setAcao] = useState(null)
   const [tentativa, setTentativa] = useState(0)
   const [consulta, setConsulta] = useState(null)
-  const carregando = Boolean(id && consulta?.tentativa !== tentativa)
+  const carregando = Boolean((id || vagaId) && consulta?.tentativa !== tentativa)
   const erro = !carregando && consulta?.erro
+  const recurso = vagaId ? 'vaga' : 'rascunho'
+  const titulo = vagaId ? 'Editar vaga' : id ? 'Editar rascunho' : 'Publicar vaga'
   const fechar = () => dialogo.current.close()
   const recarregar = () => setTentativa(valor => valor + 1)
 
@@ -42,47 +58,50 @@ export default function PublicacaoVagaDialog({ catalogo, id, onClose, onPublicad
   }, [])
 
   useEffect(() => {
-    if (!id) return
+    if (!id && !vagaId) return
     const controller = new AbortController()
+    const consultar = vagaId ? detalharVagaGestao : consultarRascunho
 
-    consultarRascunho(id, controller.signal)
-      .then(rascunho => {
-        if (!controller.signal.aborted) setConsulta({ tentativa, rascunho })
+    consultar(vagaId ?? id, controller.signal)
+      .then(dados => {
+        if (!controller.signal.aborted) setConsulta({ tentativa, dados })
       })
       .catch(failure => {
         if (controller.signal.aborted) return
         const erro =
           failure.response?.status === 404
-            ? 'Rascunho não encontrado.'
-            : 'Não foi possível carregar o rascunho.'
+            ? vagaId ? 'Vaga não encontrada.' : 'Rascunho não encontrado.'
+            : vagaId ? 'Não foi possível carregar a vaga.' : 'Não foi possível carregar o rascunho.'
         setConsulta({ tentativa, erro })
       })
 
     return () => controller.abort()
-  }, [id, tentativa])
+  }, [id, vagaId, tentativa])
 
   return (
     <dialog
       ref={dialogo}
       className={styles.dialog}
       aria-labelledby="titulo-publicacao"
-      aria-describedby="aviso-publicacao"
+      aria-describedby={vagaId ? undefined : 'aviso-publicacao'}
       onClose={onClose}
       onCancel={event => {
         if (acao) event.preventDefault()
       }}
     >
       <div className={styles.dialogHeader}>
-        <h2 id="titulo-publicacao">{id ? 'Editar rascunho' : 'Publicar vaga'}</h2>
+        <h2 id="titulo-publicacao">{titulo}</h2>
         <button type="button" disabled={Boolean(acao)} onClick={fechar}>
           Fechar
         </button>
       </div>
-      <p id="aviso-publicacao" className={styles.demoNotice}>
-        Salve para continuar depois ou preencha todos os dados para publicar.
-      </p>
+      {!vagaId && (
+        <p id="aviso-publicacao" className={styles.demoNotice}>
+          Salve para continuar depois ou preencha todos os dados para publicar.
+        </p>
+      )}
 
-      {carregando && <p role="status">Carregando rascunho…</p>}
+      {carregando && <p role="status">Carregando {recurso}…</p>}
       {erro && (
         <div>
           <p className={styles.error} role="alert">
@@ -96,11 +115,13 @@ export default function PublicacaoVagaDialog({ catalogo, id, onClose, onPublicad
       {!carregando && !erro && (
         <FormularioVaga
           catalogo={catalogo}
-          inicial={consulta?.rascunho ?? null}
+          inicial={vagaId ? null : consulta?.dados ?? null}
+          publicada={vagaId ? consulta.dados : null}
           acao={acao}
           setAcao={setAcao}
           onClose={fechar}
           onPublicada={onPublicada}
+          onEditada={onEditada}
           onSalvo={onSalvo}
           onRecarregar={recarregar}
         />
@@ -112,39 +133,50 @@ export default function PublicacaoVagaDialog({ catalogo, id, onClose, onPublicad
 function FormularioVaga({
   catalogo,
   inicial,
+  publicada,
   acao,
   setAcao,
   onClose,
   onPublicada,
+  onEditada,
   onSalvo,
   onRecarregar,
 }) {
-  const dadosIniciais = inicial?.dados ?? {}
+  const dadosIniciais = publicada ?? inicial?.dados ?? {}
+  const causaInicial = publicada?.causa.id ?? dadosIniciais.causa_id
+  const horariosBloqueados = Boolean(publicada?.horarios_bloqueados)
   const [rascunho, setRascunho] = useState(inicial)
   const [erro, setErro] = useState('')
   const [errosCampos, setErrosCampos] = useState({})
   const [erroEncontros, setErroEncontros] = useState('')
-  const [encontros, setEncontros] = useState(() => encontrosDoRascunho(dadosIniciais))
+  const [encontros, setEncontros] = useState(() =>
+    publicada ? publicada.ocorrencias.map(encontroDaOcorrencia) : encontrosDoRascunho(dadosIniciais),
+  )
+  const [encontrosAlterados, setEncontrosAlterados] = useState(false)
   const [conflito, setConflito] = useState(false)
   const formulario = useRef(null)
   const envioPendente = useRef(false)
-  const [fotos, setFotos] = useState(() => fotosDoRascunho(dadosIniciais))
-  const [documentos, setDocumentos] = useState(() =>
+  const [fotosIniciais] = useState(() => fotosDoRascunho(dadosIniciais))
+  const [fotos, setFotos] = useState(fotosIniciais)
+  const [documentosIniciais] = useState(() =>
     (dadosIniciais.documentos_exigidos ?? []).map(documentoDaVaga),
   )
+  const [documentos, setDocumentos] = useState(documentosIniciais)
+  const enviarFotos = !publicada || fotos !== fotosIniciais
+  const enviarDocumentos = !publicada || documentos !== documentosIniciais
   const [erroMidia, setErroMidia] = useState('')
   const arquivosEnviados = useRef(new WeakMap())
   const [modalidadePublicacao, setModalidadePublicacao] = useState(
     dadosIniciais.modalidade ?? 'PRESENCIAL',
   )
   const [origemEndereco, setOrigemEndereco] = useState(
-    dadosIniciais.origem_localizacao ?? 'PROPRIA',
+    dadosIniciais.origem_localizacao === 'ORGANIZACAO' ? 'ORGANIZACAO' : 'PROPRIA',
   )
   const [enderecoVaga, setEnderecoVaga] = useState(() =>
     localizacaoInicial(dadosIniciais.localizacao),
   )
-  const [causaId, setCausaId] = useState(String(dadosIniciais.causa_id ?? ''))
-  const publicando = acao === 'publicar'
+  const [enderecoAlterado, setEnderecoAlterado] = useState(false)
+  const [causaId, setCausaId] = useState(String(causaInicial ?? ''))
   const salvando = acao === 'salvar'
   const enviando = Boolean(acao)
 
@@ -156,6 +188,7 @@ function FormularioVaga({
 
   function alterarEncontros(novos) {
     setEncontros(novos)
+    setEncontrosAlterados(true)
     setErroEncontros('')
     if (novos.every(item => item.dataInicio && item.horaInicio && item.dataFim && item.horaFim)) {
       try {
@@ -174,7 +207,7 @@ function FormularioVaga({
   }
 
   function checarFotos() {
-    if (fotos.length > MAX_FOTOS_VAGA) {
+    if (enviarFotos && fotos.length > MAX_FOTOS_VAGA) {
       setErroMidia(`Reduza a galeria para até ${MAX_FOTOS_VAGA} fotos.`)
       return false
     }
@@ -182,44 +215,44 @@ function FormularioVaga({
   }
 
   async function incluirMidia(dados) {
-    const urls = []
-    const enquadramentos = {}
-    for (const foto of fotos) {
-      let url = foto.url ?? arquivosEnviados.current.get(foto.arquivo)
-      if (!url) {
-        url = await enviarFotoVaga(foto.arquivo)
-        arquivosEnviados.current.set(foto.arquivo, url)
-      }
-      urls.push(url)
-      enquadramentos[url] = foto.enquadramento
-    }
-    const documentosExigidos = []
-    for (const documento of documentos) {
-      let link = documento.modelo_url.trim() || null
-      const arquivo = documento.arquivoModelo
-      if (arquivo) {
-        link = arquivosEnviados.current.get(arquivo)
-        if (!link) {
-          const enviado = await enviarModeloTermo(arquivo)
-          link = enviado.url
-          arquivosEnviados.current.set(arquivo, link)
+    const payload = { ...dados }
+    if (enviarFotos) {
+      payload.fotos = []
+      payload.enquadramento_fotos = {}
+      for (const foto of fotos) {
+        let url = foto.url ?? arquivosEnviados.current.get(foto.arquivo)
+        if (!url) {
+          url = await enviarFotoVaga(foto.arquivo)
+          arquivosEnviados.current.set(foto.arquivo, url)
         }
+        payload.fotos.push(url)
+        payload.enquadramento_fotos[url] = foto.enquadramento
       }
-      documentosExigidos.push({
-        id: documento.id,
-        tipo: documento.tipo,
-        nome: documento.nome.trim(),
-        orientacao: documento.orientacao.trim(),
-        obrigatorio: documento.obrigatorio,
-        modelo_url: link,
-      })
     }
-    return {
-      ...dados,
-      fotos: urls,
-      enquadramento_fotos: enquadramentos,
-      documentos_exigidos: documentosExigidos,
+    if (enviarDocumentos) {
+      payload.documentos_exigidos = []
+      for (const documento of documentos) {
+        let link = documento.modelo_url.trim() || null
+        const arquivo = documento.arquivoModelo
+        if (arquivo) {
+          link = arquivosEnviados.current.get(arquivo)
+          if (!link) {
+            const enviado = await enviarModeloTermo(arquivo)
+            link = enviado.url
+            arquivosEnviados.current.set(arquivo, link)
+          }
+        }
+        payload.documentos_exigidos.push({
+          id: documento.id,
+          tipo: documento.tipo,
+          nome: documento.nome.trim(),
+          orientacao: documento.orientacao.trim(),
+          obrigatorio: documento.obrigatorio,
+          modelo_url: link,
+        })
+      }
     }
+    return payload
   }
 
   function informarFalha(failure, fallback) {
@@ -242,8 +275,19 @@ function FormularioVaga({
   }
 
   function dadosDoFormulario() {
-    const dados = lerFormularioVaga(formulario.current, origemEndereco, enderecoVaga)
-    return { ...dados, causa_id: causaId ? Number(causaId) : null }
+    const dados = {
+      ...lerFormularioVaga(formulario.current, origemEndereco, enderecoVaga),
+      causa_id: causaId ? Number(causaId) : null,
+    }
+    if (!publicada) return dados
+    if (enderecoAlterado && dados.modalidade !== 'REMOTO') {
+      dados.localizacao ??= null
+      dados.origem_localizacao ??= null
+    } else {
+      delete dados.localizacao
+      delete dados.origem_localizacao
+    }
+    return dados
   }
 
   function dadosDoRascunho(dados) {
@@ -278,23 +322,29 @@ function FormularioVaga({
     }
   }
 
-  async function enviarPublicacao(event) {
+  async function enviar(event) {
     event.preventDefault()
     if (envioPendente.current || conflito) return
     limparErros()
 
     const dados = dadosDoFormulario()
     const invalidos = validarPublicacao(dados)
-    if (modalidadePublicacao !== 'REMOTO' && origemEndereco === 'PROPRIA') {
+    if (
+      modalidadePublicacao !== 'REMOTO' && origemEndereco === 'PROPRIA'
+      && (!publicada || enderecoAlterado)
+    ) {
       Object.assign(invalidos, validarLocalizacao(enderecoVaga))
     }
-    if (!catalogo.itens.some(causa => causa.id === dados.causa_id && causa.ativo)) {
+    if (
+      dados.causa_id !== publicada?.causa.id
+      && !catalogo.itens.some(causa => causa.id === dados.causa_id && causa.ativo)
+    ) {
       invalidos.causa_id = 'Selecione uma causa disponível.'
     }
     setErrosCampos(invalidos)
 
     const fotosValidas = checarFotos()
-    const documentosInvalidos = documentos.some(
+    const documentosInvalidos = enviarDocumentos && documentos.some(
       doc =>
         doc.nome.trim().length < 2 ||
         (doc.modelo_url.trim() && !linkModeloValido(doc.modelo_url.trim())),
@@ -303,20 +353,32 @@ function FormularioVaga({
       setErroMidia('Informe o nome de cada documento e um link HTTPS válido, quando houver modelo.')
     }
 
+    const enviarOcorrencias = !publicada || (encontrosAlterados && !horariosBloqueados)
     let ocorrencias
-    try {
-      ocorrencias = prepararOcorrencias(encontros)
-    } catch (failure) {
-      setErroEncontros(failure.message)
+    if (enviarOcorrencias) {
+      try {
+        ocorrencias = prepararOcorrencias(encontros)
+      } catch (failure) {
+        setErroEncontros(failure.message)
+      }
     }
     if (Object.keys(invalidos).length) setErro('Confira os campos indicados e tente novamente.')
-    if (Object.keys(invalidos).length || !ocorrencias || !fotosValidas || documentosInvalidos)
+    if (
+      Object.keys(invalidos).length || (enviarOcorrencias && !ocorrencias)
+      || !fotosValidas || documentosInvalidos
+    )
       return
 
     envioPendente.current = true
-    setAcao('publicar')
+    setAcao(publicada ? 'editar' : 'publicar')
     try {
       const payload = await incluirMidia(dados)
+      if (publicada) {
+        await atualizarVaga(publicada.id, { ...payload, ...(ocorrencias && { ocorrencias }) })
+        onEditada()
+        onClose()
+        return
+      }
       if (rascunho) {
         await publicarRascunho(rascunho, dadosDoRascunho(payload))
       } else {
@@ -325,7 +387,9 @@ function FormularioVaga({
       onPublicada()
       onClose()
     } catch (failure) {
-      informarFalha(failure, 'Não foi possível publicar a vaga. Tente novamente.')
+      informarFalha(failure, publicada
+        ? 'Não foi possível salvar a vaga. Tente novamente.'
+        : 'Não foi possível publicar a vaga. Tente novamente.')
     } finally {
       envioPendente.current = false
       setAcao(null)
@@ -353,8 +417,8 @@ function FormularioVaga({
     <form
       ref={formulario}
       noValidate
-      aria-label="Publicar vaga"
-      onSubmit={enviarPublicacao}
+      aria-label={publicada ? 'Editar vaga' : 'Publicar vaga'}
+      onSubmit={enviar}
       aria-busy={enviando}
     >
       {rascunho?.atualizado_em && (
@@ -421,8 +485,11 @@ function FormularioVaga({
               {...atributosCampo('causa_id')}
             >
               <option value="">Selecione uma causa</option>
+              {publicada && !catalogo.itens.some(causa => causa.id === causaInicial) && (
+                <option value={causaInicial}>{publicada.causa.nome}</option>
+              )}
               {catalogo.itens
-                .filter(causa => causa.ativo || causa.id === dadosIniciais.causa_id)
+                .filter(causa => causa.ativo || causa.id === causaInicial)
                 .map(causa => (
                   <option key={causa.id} value={causa.id}>
                     {causa.nome}
@@ -525,7 +592,10 @@ function FormularioVaga({
                 id="vaga-origem-endereco"
                 name="origem_localizacao"
                 value={origemEndereco}
-                onChange={event => setOrigemEndereco(event.target.value)}
+                onChange={event => {
+                  setOrigemEndereco(event.target.value)
+                  setEnderecoAlterado(true)
+                }}
                 {...atributosCampo('origem_localizacao')}
               >
                 <option value="PROPRIA">Endereço próprio desta vaga</option>
@@ -536,7 +606,10 @@ function FormularioVaga({
             {origemEndereco === 'PROPRIA' ? (
               <LocationFields
                 value={enderecoVaga}
-                onChange={setEnderecoVaga}
+                onChange={valor => {
+                  setEnderecoVaga(valor)
+                  setEnderecoAlterado(true)
+                }}
                 errors={errosCampos}
                 disabled={enviando}
               />
@@ -553,7 +626,15 @@ function FormularioVaga({
             presencial e coordenadas não são enviados.
           </p>
         )}
-        <EncontrosEditor encontros={encontros} onChange={alterarEncontros} erro={erroEncontros} />
+        {horariosBloqueados && (
+          <p role="status">Os horários estão bloqueados porque há candidaturas pendentes ou aceitas.</p>
+        )}
+        <EncontrosEditor
+          encontros={encontros}
+          onChange={alterarEncontros}
+          erro={erroEncontros}
+          bloqueado={horariosBloqueados}
+        />
         <VagaMediaFields
           fotos={fotos}
           setFotos={setFotos}
@@ -561,6 +642,7 @@ function FormularioVaga({
           setDocumentos={setDocumentos}
           error={erroMidia}
           onError={setErroMidia}
+          disabled={enviando}
         />
 
         {erro && (
@@ -578,17 +660,21 @@ function FormularioVaga({
           <button type="button" onClick={onClose}>
             Cancelar
           </button>
-          {conflito ? (
-            <button type="button" onClick={onRecarregar}>
-              Carregar versão salva
-            </button>
-          ) : (
-            <button type="button" onClick={salvar}>
-              {salvando ? 'Salvando…' : 'Salvar rascunho'}
-            </button>
+          {!publicada && (
+            conflito ? (
+              <button type="button" onClick={onRecarregar}>
+                Carregar versão salva
+              </button>
+            ) : (
+              <button type="button" onClick={salvar}>
+                {salvando ? 'Salvando…' : 'Salvar rascunho'}
+              </button>
+            )
           )}
           <button className={styles.primaryButton} type="submit" disabled={conflito}>
-            {publicando ? 'Publicando…' : 'Publicar vaga'}
+            {publicada
+              ? (acao === 'editar' ? 'Salvando…' : 'Salvar alterações')
+              : (acao === 'publicar' ? 'Publicando…' : 'Publicar vaga')}
           </button>
         </div>
       </fieldset>

@@ -1,7 +1,8 @@
 import math
-from typing import Any, Dict
 
 from fastapi import HTTPException
+from fastapi.exceptions import RequestValidationError
+from pydantic import ValidationError
 
 from app.causas.repository import CausaRepository
 from app.causas.service import CatalogoService, erro_causa, normalizar
@@ -26,6 +27,7 @@ from app.vagas.schemas import (
     CadastroVagaRequest,
     ListaVagasResponse,
     PaginatedResponseVagas,
+    VagaInstitucional,
     VagaPublica,
     VagaResumoResponse,
 )
@@ -313,38 +315,142 @@ class VagaService:
             total_paginas=math.ceil(total_itens / tamanho_pagina),
         )
 
+    def obter_vaga_da_organizacao(
+        self, vaga_id: str, organizacao_id: str, *, bloquear: bool = False
+    ) -> Vaga:
+        if not vaga_id.isascii() or not vaga_id.isdecimal() or len(vaga_id) > 10:
+            raise VagaNaoEncontradaException("Vaga não encontrada.")
+        vaga = self.repository.buscar_por_id(int(vaga_id), bloquear=bloquear)
+        if vaga is None:
+            raise VagaNaoEncontradaException("Vaga não encontrada.")
+        if str(vaga.organizacao_id) != organizacao_id:
+            raise AcessoNegadoVagaException(
+                "Você não tem permissão para acessar a vaga."
+            )
+        if vaga.status == StatusVaga.RASCUNHO:
+            raise HTTPException(409, "Use o editor de rascunhos para essa alteração.")
+        return vaga
+
+    @staticmethod
+    def vaga_institucional(vaga: Vaga, horarios_bloqueados: bool) -> VagaInstitucional:
+        publica = VagaPublica.model_validate(vaga)
+        return VagaInstitucional(
+            **publica.model_dump(), horarios_bloqueados=horarios_bloqueados
+        )
+
+    def detalhar_para_edicao(
+        self, vaga_id: str, organizacao_id: str
+    ) -> VagaInstitucional:
+        vaga = self.obter_vaga_da_organizacao(vaga_id, organizacao_id)
+        return self.vaga_institucional(
+            vaga, self.repository.tem_candidaturas_ativas(vaga.id)
+        )
+
     def atualizar_vaga(
         self, vaga_id: str, organizacao_id: str, dados: AtualizarVagaRequest
-    ) -> Dict[str, Any]:
-        """Regra de negócio para alteração de vaga (Issue #32)."""
-        vaga = self.repository.buscar_por_id(vaga_id, bloquear=True)
-        if not vaga:
-            raise VagaNaoEncontradaException("Vaga não encontrada.")
-
-        if str(vaga["organizacao_id"]) != str(organizacao_id):
-            raise AcessoNegadoVagaException(
-                "Acesso negado: Você não tem permissão para alterar esta vaga."
-            )
-
-        if vaga.get("status") == StatusVaga.RASCUNHO or dados.estado_vaga == "RASCUNHO":
-            raise HTTPException(409, "Use o editor de rascunhos para essa alteração.")
-
-        payload = dados.model_dump(exclude_unset=True)
-        if not payload:
-            return vaga
-
-        alterou_inicio = "data_inicio" in payload and payload[
-            "data_inicio"
-        ] != vaga.get("data_inicio")
-        alterou_fim = "data_fim" in payload and payload["data_fim"] != vaga.get(
-            "data_fim"
-        )
-        if alterou_inicio or alterou_fim or payload.get("ocorrencias"):
-            if self.repository.tem_candidaturas_ativas(vaga_id):
-                raise AlteracaoHorarioNaoPermitidaException(
-                    "Não é permitido alterar os horários da vaga pois existem "
-                    "candidaturas pendentes ou aceitas vinculadas a ela."
+    ) -> VagaInstitucional:
+        with bloqueio_midia:
+            try:
+                # A criação de candidaturas também trava a vaga antes dos encontros.
+                vaga = self.obter_vaga_da_organizacao(
+                    vaga_id, organizacao_id, bloquear=True
                 )
+                self.repository.carregar_ocorrencias_para_edicao(vaga)
+                ativa = self.repository.tem_candidaturas_ativas(vaga.id, bloquear=True)
+                campos = dados.model_dump(exclude_unset=True)
+                estado = campos.pop("estado_vaga", None)
+                if estado == StatusVaga.RASCUNHO:
+                    raise HTTPException(
+                        409, "Use o editor de rascunhos para essa alteração."
+                    )
+                for legado, coluna in (("cidade", "cidade"), ("estado_uf", "estado")):
+                    if legado in campos:
+                        setattr(vaga, coluna, campos.pop(legado))
+                if campos:
+                    self.editar_campos(vaga, campos, ativa)
+                if estado is not None:
+                    vaga.status = estado
+                self.repository.adicionar(vaga)
+                resposta = self.vaga_institucional(vaga, ativa)
+                self.repository.confirmar()
+                return resposta
+            except Exception:
+                self.repository.desfazer()
+                raise
 
-        self.repository.atualizar_vaga(vaga_id, payload)
-        return self.repository.buscar_por_id(vaga_id)
+    def editar_campos(self, vaga: Vaga, campos: dict, ativa: bool) -> None:
+        galeria = {"fotos", "enquadramento_fotos"}
+        campos_midias = galeria | {"documentos_exigidos"}
+        endereco = {"localizacao", "origem_localizacao"}
+        publica = VagaPublica.model_validate(vaga)
+        atuais = publica.model_dump(
+            include=set(CadastroVagaRequest.model_fields) - campos_midias - endereco,
+            exclude={"causa": True, "ocorrencias": {"__all__": {"id"}}},
+        )
+        if "causa" not in campos:
+            atuais["causa_id"] = vaga.causa_id
+        anteriores = publica.model_dump(
+            mode="json",
+            include=campos_midias,
+            exclude={"documentos_exigidos": {"__all__": {"modelo"}}},
+        )
+        propostos = {**atuais, **campos}
+        if galeria & campos.keys():
+            fotos = propostos.setdefault("fotos", anteriores["fotos"])
+            propostos.setdefault(
+                "enquadramento_fotos",
+                {
+                    url: posicao
+                    for url, posicao in anteriores["enquadramento_fotos"].items()
+                    if url in fotos
+                },
+            )
+        try:
+            validado = CadastroVagaRequest.model_validate(propostos)
+        except ValidationError as exc:
+            raise RequestValidationError(
+                [{**erro, "loc": ("body", *erro["loc"])} for erro in exc.errors()]
+            ) from exc
+
+        if "ocorrencias" in campos:
+            existentes = {(item.inicio, item.fim): item for item in vaga.ocorrencias}
+            novos = [(item.inicio, item.fim) for item in validado.ocorrencias]
+            if ativa and novos != list(existentes):
+                raise AlteracaoHorarioNaoPermitidaException(
+                    "Os horários não podem mudar enquanto houver "
+                    "candidaturas pendentes ou aceitas."
+                )
+            vaga.ocorrencias = [
+                existentes.get((inicio, fim)) or OcorrenciaVaga(inicio=inicio, fim=fim)
+                for inicio, fim in novos
+            ]
+
+        db = self.repository.session
+        if (
+            ("causa_id" in campos and validado.causa_id != vaga.causa_id)
+            or ("causa" in campos and validado.causa != vaga.causa.nome)
+        ):
+            catalogo = CatalogoService(CausaRepository(db))
+            vaga.causa = catalogo.publicavel(validado.causa_id, validado.causa)
+
+        if endereco & campos.keys() or (
+            validado.modalidade != vaga.modalidade
+            and Modalidade.REMOTO in (validado.modalidade, vaga.modalidade)
+        ):
+            aplicar_localizacao(vaga, None)
+            self._localizar_atividade(vaga, vaga.organizacao, validado)
+
+        if alteradas := campos_midias & propostos.keys():
+            novas = validado.model_dump(mode="json", include=alteradas)
+            midias, arquivos = preparar_midias(
+                db, vaga.organizacao_id, {**anteriores, **novas}, anteriores
+            )
+            vaga.fotos = midias["fotos"]
+            vaga.enquadramento_fotos = midias["enquadramento_fotos"]
+            vaga.documentos_exigidos = dados_modelos(db, midias["documentos_exigidos"])
+            sincronizar_vinculos(db, vaga, arquivos)
+
+        especiais = campos_midias | endereco | {"causa", "causa_id", "ocorrencias"}
+        escalares = campos.keys() - especiais
+        for campo, valor in validado.model_dump(include=escalares).items():
+            setattr(vaga, campo, valor)

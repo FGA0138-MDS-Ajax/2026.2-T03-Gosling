@@ -5,6 +5,7 @@ from PIL import Image
 
 from app.core.limpeza_midia import limpar_imagens_orfas
 from app.midias.models import ArquivoMidia
+from app.usuarios.models import Organizacao
 from tests.vagas.test_limpeza_midia import envelhecer, enviar_foto, url_privada
 from tests.vagas.test_publicacao import autenticar, publicar
 
@@ -95,7 +96,10 @@ def test_ordem_capa_e_enquadramento_persistem(client, contas, dados_vaga, db):
     auth = autenticar(client, contas)
     fotos = [f"https://example.com/foto-{indice}.jpg" for indice in range(8)]
     fotos[0] = enviar_foto(client, auth)
-    enquadramento = {fotos[0]: {"x": 10, "y": 95}}
+    enquadramento = {
+        fotos[0]: {"x": 10, "y": 95, "zoom": 1.65},
+        fotos[1]: {"x": 50, "y": 50},
+    }
     vaga = publicar(
         client,
         auth,
@@ -109,7 +113,10 @@ def test_ordem_capa_e_enquadramento_persistem(client, contas, dados_vaga, db):
     consulta = client.get(f"{VAGAS}/{vaga['id']}").json()
     assert consulta["fotos"] == fotos
     assert consulta["foto_capa"] == fotos[0]
-    assert consulta["enquadramento_fotos"] == enquadramento
+    assert consulta["enquadramento_fotos"] == {
+        **enquadramento,
+        fotos[1]: {"x": 50, "y": 50, "zoom": None},
+    }
 
 
 @pytest.mark.parametrize(
@@ -119,6 +126,15 @@ def test_ordem_capa_e_enquadramento_persistem(client, contas, dados_vaga, db):
         {"fotos": ["https://example.com/a.jpg"] * 2},
         {"enquadramento_fotos": {"https://example.com/a.jpg": {"x": 101, "y": 50}}},
         {"enquadramento_fotos": {"https://example.com/a.jpg": {"x": 50, "y": 50}}},
+        *[
+            {
+                "fotos": ["https://example.com/a.jpg"],
+                "enquadramento_fotos": {
+                    "https://example.com/a.jpg": {"x": 50, "y": 50, "zoom": zoom}
+                },
+            }
+            for zoom in (0.99, 3.01)
+        ],
     ],
 )
 def test_erro_de_galeria_nao_publica_vaga(client, contas, dados_vaga, edicao):
@@ -141,8 +157,6 @@ def test_foto_do_rascunho_e_privada_e_outra_ong_nao_consegue_usar(
     dados_vaga,
     senha_hash,
 ):
-    from app.usuarios.models import Organizacao
-
     auth = autenticar(client, contas)
     foto = enviar_foto(client, auth)
     outro = Organizacao(
@@ -203,6 +217,64 @@ def test_modelo_pdf_publicado_tem_metadados_e_download_isolado(
     assert download.headers["content-type"] == "application/pdf"
     assert download.headers["content-disposition"].startswith("attachment;")
     assert client.get(url.replace("/modelos", "")).status_code == 404
+
+    caminho = f"{VAGAS}/{vaga['id']}"
+    editada = client.put(caminho, headers=auth, json={"titulo": "Oficina atualizada"})
+    assert editada.status_code == 200, editada.text
+    assert editada.json()["titulo"] == "Oficina atualizada"
+    assert editada.json()["documentos_exigidos"] == [documento]
+
+    foto = enviar_foto(client, auth)
+    com_foto = client.put(caminho, headers=auth, json={"fotos": [foto]})
+    assert com_foto.status_code == 200, com_foto.text
+    assert com_foto.json()["documentos_exigidos"] == [documento]
+    assert client.get(url).content == conteudo
+    assert client.get(foto).status_code == 200
+
+
+def test_edicao_valida_titularidade_e_substitui_vinculos_de_midia(
+    client, contas, dados_vaga, db, senha_hash
+):
+    auth = autenticar(client, contas)
+    antiga = enviar_foto(client, auth)
+    nova = enviar_foto(client, auth)
+    outra = Organizacao(
+        nome="Outra ONG",
+        email="outra-edicao@example.com",
+        senha_hash=senha_hash,
+    )
+    db.add(outra)
+    db.flush()
+    foto_alheia = enviar_foto(client, autenticar(client, {"organizacao": outra}))
+    vaga = publicar(
+        client,
+        auth,
+        {
+            **dados_vaga,
+            "fotos": [antiga],
+            "enquadramento_fotos": {antiga: {"x": 10, "y": 75}},
+        },
+    )
+    caminho = f"{VAGAS}/{vaga['id']}"
+    assert client.get(nova).status_code == 404
+    assert client.get(antiga).status_code == 200
+
+    negada = client.put(
+        caminho, headers=auth, json={"fotos": [foto_alheia], "titulo": "Outro título"}
+    )
+    assert negada.status_code == 422, negada.text
+    assert client.get(caminho).json() == vaga
+    assert client.get(foto_alheia).status_code == 404
+
+    editada = client.put(caminho, headers=auth, json={"fotos": [nova]})
+    assert editada.status_code == 200, editada.text
+    publica = client.get(caminho).json()
+    assert publica["fotos"] == [nova]
+    assert publica["foto_capa"] == nova
+    assert publica["enquadramento_fotos"] == {}
+    assert client.get(nova).status_code == 200
+    assert client.get(antiga).status_code == 404
+    assert client.get(url_privada(antiga), headers=auth).status_code == 200
 
 
 def test_modelo_pdf_recusa_imagem_falsificada_e_tamanho_acima_do_limite(client, contas):

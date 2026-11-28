@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import { useSavedVagas } from '../hooks/useSavedVagas'
 import { designAssets } from '../utils/designAssets'
 import { initials } from '../utils/initials'
-import { posicaoDaFoto } from '../utils/midia'
 import { proximoEncontro, resumoEncontro } from '../utils/ocorrencias'
 import { MODALIDADES, tomDaCausa } from '../utils/vagaLabels'
 import { Icon } from './ui/Layout'
+import FotoVaga from './FotoVaga'
 import s from './VagaCard.module.css'
 
 export default function VagaCard({ vaga, heading: Heading = 'h3', agora }) {
@@ -26,11 +26,12 @@ export default function VagaCard({ vaga, heading: Heading = 'h3', agora }) {
   return <article className={s.card} aria-labelledby={titleId}>
     <div className={s.media}>
       {foto ? (
-        <img
+        <FotoVaga
+          className={s.foto}
           src={foto}
           alt=""
           loading="lazy"
-          style={posicaoDaFoto(vaga.enquadramento_fotos?.[foto])}
+          enquadramento={vaga.enquadramento_fotos?.[foto]}
         />
       ) : (
         <div className={s.placeholder}>

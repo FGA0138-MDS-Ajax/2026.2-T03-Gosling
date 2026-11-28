@@ -116,8 +116,9 @@ limites de tamanho do Nginx acompanham os da API.
 
 A API limita as imagens a 20 megapixels, corrige a orientação e grava WebP sem os
 metadados do original. A galeria armazena a ordem em `fotos` e usa a primeira como
-`foto_capa`. `enquadramento_fotos` associa cada URL aos eixos `x` e `y`, em
-percentuais de 0 a 100.
+`foto_capa`. `enquadramento_fotos` associa cada URL às posições `x` e `y`, em
+percentuais de 0 a 100. Quando informado, `zoom` varia de 1 a 3 e aplica o
+recorte de proporção 16:9 ajustado no editor.
 
 Cada requisito em `documentos_exigidos` tem ID, tipo, nome, orientação e
 obrigatoriedade. Um requisito do tipo `TERMO` pode usar o PDF enviado em

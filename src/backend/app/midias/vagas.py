@@ -16,15 +16,17 @@ def preparar_midias(
     dados: dict,
     dados_anteriores: dict | None = None,
 ) -> tuple[dict, set[str]]:
+    anteriores = dados_anteriores or {}
     fotos = dados.get("fotos", [])
-    if len(fotos) > 8 or len(fotos) != len(set(fotos)):
+    if fotos != anteriores.get("fotos") and (
+        len(fotos) > 8 or len(fotos) != len(set(fotos))
+    ):
         raise HTTPException(422, "Selecione até oito fotos distintas.")
     if not dados.get("enquadramento_fotos", {}).keys() <= set(fotos):
         raise HTTPException(
             422, "Selecione uma foto válida para ajustar o enquadramento."
         )
 
-    anteriores = dados_anteriores or {}
     referencias_antigas = set(anteriores.get("fotos", []))
     referencias_antigas.update(
         doc.get("modelo_url") for doc in anteriores.get("documentos_exigidos", [])

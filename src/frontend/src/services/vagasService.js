@@ -22,6 +22,16 @@ export async function detalharVaga(id, signal) {
   return data
 }
 
+export async function detalharVagaGestao(id, signal) {
+  const { data } = await http.get(`/vagas/${id}/gestao`, { signal })
+  return data
+}
+
+export async function atualizarVaga(id, payload) {
+  const { data } = await http.put(`/vagas/${id}`, payload)
+  return data
+}
+
 export async function enviarFotoVaga(file) {
   const { data } = await http.post('/vagas/fotos', file, { headers: { 'Content-Type': file.type } })
   return data.url

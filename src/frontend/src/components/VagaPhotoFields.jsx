@@ -1,20 +1,32 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import FotoEnquadramento from './FotoEnquadramento'
+import FotoVaga from './FotoVaga'
 import { carregarMidiaPrivada } from '../services/midiaService'
 import {
   arquivoValido,
   LIMITE_FOTO_VAGA,
   MAX_FOTOS_VAGA,
   nomeMidiaLocal,
-  posicaoDaFoto,
+  PROPORCAO_FOTO_VAGA,
   TIPOS_IMAGEM,
 } from '../utils/midia'
 import s from '../pages/Vagas.module.css'
 
-function FotoRascunho({ foto, numero }) {
+function FotoDaGaleria({ foto, numero, ajustar, disabled }) {
   const { arquivo, url } = foto
   const nome = nomeMidiaLocal(url)
   const [previa, setPrevia] = useState(null)
   const [falhou, setFalhou] = useState(false)
+  const [editando, setEditando] = useState(false)
+  const botaoPrevia = useRef(null)
+  const restaurarFoco = useRef(false)
+
+  useEffect(() => {
+    if (!editando && restaurarFoco.current) {
+      botaoPrevia.current?.focus()
+      restaurarFoco.current = false
+    }
+  }, [editando])
 
   useEffect(() => {
     if (!arquivo && !nome) return
@@ -47,24 +59,58 @@ function FotoRascunho({ foto, numero }) {
 
   const src = arquivo || nome ? previa : url
   const alternativo = arquivo ? `Prévia da foto ${numero}` : `Foto salva ${numero}`
+  const onError = () => setFalhou(true)
+  const formato = { aspectRatio: PROPORCAO_FOTO_VAGA }
+
+  if (!src || falhou) {
+    return (
+      <div className={s.fotoPrevia} style={formato}>
+        <span>{falhou ? 'Prévia indisponível' : 'Carregando foto…'}</span>
+      </div>
+    )
+  }
+
+  if (editando) {
+    return (
+      <FotoEnquadramento
+        src={src}
+        alt={alternativo}
+        numero={numero}
+        enquadramento={foto.enquadramento}
+        disabled={disabled}
+        onChange={atualizar => ajustar(foto.id, atualizar)}
+        onError={onError}
+        onConcluir={() => {
+          restaurarFoco.current = true
+          setEditando(false)
+        }}
+      />
+    )
+  }
 
   return (
-    <div className={s.fotoPrevia}>
-      {src && !falhou ? (
-        <img
-          src={src}
-          alt={alternativo}
-          style={posicaoDaFoto(foto.enquadramento)}
-          onError={() => setFalhou(true)}
-        />
-      ) : (
-        <span>{falhou ? 'Prévia indisponível' : 'Carregando foto…'}</span>
-      )}
-    </div>
+    <button
+      ref={botaoPrevia}
+      type="button"
+      className={s.fotoPrevia}
+      aria-label={`Ajustar enquadramento da foto ${numero}`}
+      style={formato}
+      disabled={disabled}
+      onClick={() => setEditando(true)}
+    >
+      <FotoVaga
+        src={src}
+        alt={alternativo}
+        enquadramento={foto.enquadramento}
+        onError={onError}
+        draggable={false}
+      />
+      <span className={s.abrirRecorte}>Enquadrar</span>
+    </button>
   )
 }
 
-export default function VagaPhotoFields({ fotos, setFotos, onError }) {
+export default function VagaPhotoFields({ fotos, setFotos, onError, disabled }) {
   function selecionar(event) {
     const arquivos = Array.from(event.target.files)
     event.target.value = ''
@@ -82,7 +128,7 @@ export default function VagaPhotoFields({ fotos, setFotos, onError }) {
     const novas = arquivos.map(arquivo => ({
       id: crypto.randomUUID(),
       arquivo,
-      enquadramento: { x: 50, y: 50 },
+      enquadramento: { x: 50, y: 50, zoom: 1 },
     }))
     setFotos(atuais => [...atuais, ...novas])
     onError('')
@@ -102,14 +148,14 @@ export default function VagaPhotoFields({ fotos, setFotos, onError }) {
     onError('')
   }
 
-  function ajustar(id, eixo, valor) {
-    setFotos(atuais =>
-      atuais.map(foto =>
-        foto.id === id
-          ? { ...foto, enquadramento: { ...foto.enquadramento, [eixo]: Number(valor) } }
-          : foto,
-      ),
-    )
+  function ajustar(id, atualizar) {
+    setFotos(atuais => {
+      const foto = atuais.find(item => item.id === id)
+      if (!foto) return atuais
+      const enquadramento = atualizar(foto.enquadramento)
+      if (enquadramento === foto.enquadramento) return atuais
+      return atuais.map(item => item === foto ? { ...foto, enquadramento } : item)
+    })
   }
 
   return (
@@ -133,7 +179,7 @@ export default function VagaPhotoFields({ fotos, setFotos, onError }) {
             const numero = indice + 1
             return (
               <li key={foto.id}>
-                <FotoRascunho foto={foto} numero={numero} />
+                <FotoDaGaleria foto={foto} numero={numero} ajustar={ajustar} disabled={disabled} />
                 <strong>{indice === 0 ? 'Capa' : `Foto ${numero}`}</strong>
                 {foto.arquivo && <span>{foto.arquivo.name}</span>}
                 <div className={s.midiaAcoes}>
@@ -158,29 +204,6 @@ export default function VagaPhotoFields({ fotos, setFotos, onError }) {
                     Remover foto {numero}
                   </button>
                 </div>
-                <details className={s.enquadramento}>
-                  <summary>Ajustar enquadramento da foto {numero}</summary>
-                  <label>
-                    Posição horizontal da foto {numero}
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={foto.enquadramento.x}
-                      onChange={event => ajustar(foto.id, 'x', event.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Posição vertical da foto {numero}
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={foto.enquadramento.y}
-                      onChange={event => ajustar(foto.id, 'y', event.target.value)}
-                    />
-                  </label>
-                </details>
               </li>
             )
           })}

@@ -6,12 +6,13 @@ import { initials } from '../utils/initials'
 import Modal from '../components/ui/Modal'
 import CandidaturaModal from '../components/CandidaturaModal'
 import ConflitoAgendaModal from '../components/ConflitoAgendaModal'
+import FotoVaga from '../components/FotoVaga'
 import { useAuth } from '../hooks/useAuth'
 import { detalharVaga, listarVagas } from '../services/vagasService'
 import { useSavedVagas } from '../hooks/useSavedVagas'
 import { formatarOcorrencia, horarioDoEncontro } from '../utils/ocorrencias'
 import { destinoMapa, textoEndereco } from '../utils/localizacao'
-import { posicaoDaFoto, tamanhoDoArquivo } from '../utils/midia'
+import { tamanhoDoArquivo } from '../utils/midia'
 import s from './VagaDetails.module.css'
 
 const modalities = { PRESENCIAL: 'Presencial', REMOTO: 'Remoto', HIBRIDO: 'Híbrido' }
@@ -266,20 +267,20 @@ function VagaDetails({ id }) {
               >
                 {fotos.length ? (
                   <>
-                    <img
+                    <FotoVaga
                       className={s.heroPhoto}
                       src={capa}
                       alt={`Atividade de voluntariado: ${vaga.titulo}`}
-                      style={posicaoDaFoto(vaga.enquadramento_fotos?.[capa])}
+                      enquadramento={vaga.enquadramento_fotos?.[capa]}
                     />
                     {fotosLaterais.length > 0 && (
                       <div className={s.gallerySide}>
                         {fotosLaterais.map((src, indice) => (
-                          <img
+                          <FotoVaga
                             key={`${src}-${indice}`}
                             src={src}
                             alt=""
-                            style={posicaoDaFoto(vaga.enquadramento_fotos?.[src])}
+                            enquadramento={vaga.enquadramento_fotos?.[src]}
                           />
                         ))}
                       </div>
@@ -517,10 +518,11 @@ function VagaDetails({ id }) {
                   {related.map(v => (
                     <article key={v.id} className={s.relatedCard}>
                       {v.fotos?.[0] && (
-                        <img
+                        <FotoVaga
+                          className={s.fotoRelacionada}
                           src={v.fotos[0]}
                           alt=""
-                          style={posicaoDaFoto(v.enquadramento_fotos?.[v.fotos[0]])}
+                          enquadramento={v.enquadramento_fotos?.[v.fotos[0]]}
                         />
                       )}
                       <div>

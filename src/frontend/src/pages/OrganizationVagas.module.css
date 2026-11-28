@@ -100,6 +100,8 @@
 
 .tabela thead th:first-child { width: 48%; }
 .tabela thead th:nth-child(2) { width: 18%; }
+.tabela[data-rascunhos='false'] thead th:first-child { width: 34%; }
+.tabela[data-rascunhos='false'] thead th:last-child { width: 15%; }
 .titulo { font-size: 15px; font-weight: 650; }
 .detalhes summary {
   cursor: pointer;
@@ -181,6 +183,18 @@
   font-weight: 650;
 }
 
+.acoes button {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--action);
+  cursor: pointer;
+  font: inherit;
+}
+
+.acoes button:hover { text-decoration: underline; }
+
 @media (max-width: 680px) {
   .painel { width: calc(100% - 32px); margin-block: 24px; border-radius: 16px; }
   .heading { padding: 12px; }
@@ -209,6 +223,7 @@
   .situacao { grid-column: 1; grid-row: 2; }
   .data { grid-column: 1; grid-row: 3; }
   .data[data-ausente='true'] { display: none; }
+  .acoes { grid-column: 1 / -1; grid-row: 4; }
   .tabela .candidaturas {
     display: grid;
     justify-items: end;

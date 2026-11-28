@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import PublicacaoVagaDialog from '../components/PublicacaoVagaDialog'
 import { useAuth } from '../hooks/useAuth'
+import { useCausas } from '../hooks/useCausas'
 import { listOrganizationVagas } from '../services/organizationService'
 import { horarioSalvamento } from '../utils/rascunhoVaga'
 import layout from './Vagas.module.css'
@@ -15,7 +17,7 @@ const STATUS = {
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' })
 
-function VagaResumo({ vaga }) {
+function VagaResumo({ vaga, onEditar }) {
   const status = vaga.status ?? vaga.estado_vaga
   const rascunho = status === 'RASCUNHO'
   const titulo = vaga.titulo?.trim() || 'Rascunho sem título'
@@ -52,22 +54,29 @@ function VagaResumo({ vaga }) {
         )}
         {!dataFormatada && 'Indisponível'}
       </td>
-      <td role="cell" className={styles.candidaturas}>
-        {rascunho ? (
+      {rascunho ? (
+        <td role="cell" className={styles.candidaturas}>
           <Link className={styles.editar} to={`/vagas?rascunho=${vaga.id}`}>
             Editar rascunho
           </Link>
-        ) : (
-          <>
+        </td>
+      ) : (
+        <>
+          <td role="cell" className={styles.candidaturas}>
             <span className={styles.contagem} data-disponivel={vaga.total_candidaturas != null}>
               {vaga.total_candidaturas ?? 'Indisponível'}
             </span>
             <span className={styles.rotuloMobile}>
               {vaga.total_candidaturas === 1 ? 'candidatura' : 'candidaturas'}
             </span>
-          </>
-        )}
-      </td>
+          </td>
+          <td role="cell" className={styles.acoes}>
+            <button type="button" onClick={() => onEditar(vaga.id)} aria-label={`Editar ${titulo}`}>
+              Editar
+            </button>
+          </td>
+        </>
+      )}
     </tr>
   )
 }
@@ -77,12 +86,26 @@ export default function OrganizationVagasPage() {
   return <PainelVagas key={usuario.id} podePublicar={usuario.tipo === 'ONG'} />
 }
 
+function EditarVaga({ id, onClose, onEditada }) {
+  const catalogo = useCausas()
+  return (
+    <PublicacaoVagaDialog
+      catalogo={catalogo}
+      vagaId={id}
+      onClose={onClose}
+      onEditada={onEditada}
+    />
+  )
+}
+
 function PainelVagas({ podePublicar }) {
   const [estado, setEstado] = useState(null)
   const rascunhos = estado === 'RASCUNHO'
   const [pagina, setPagina] = useState(1)
   const [tentativa, setTentativa] = useState(0)
   const [resultado, setResultado] = useState(null)
+  const [vagaEmEdicao, setVagaEmEdicao] = useState(null)
+  const [mensagem, setMensagem] = useState('')
   const carregando =
     resultado?.pagina !== pagina ||
     resultado?.tentativa !== tentativa ||
@@ -108,6 +131,17 @@ function PainelVagas({ podePublicar }) {
     if (estado === proximo) return
     setEstado(proximo)
     setPagina(1)
+    setMensagem('')
+  }
+
+  function abrirEdicao(id) {
+    setMensagem('')
+    setVagaEmEdicao(id)
+  }
+
+  function atualizouVaga() {
+    setMensagem('Alterações salvas.')
+    setTentativa(atual => atual + 1)
   }
 
   return (
@@ -144,6 +178,7 @@ function PainelVagas({ podePublicar }) {
             Rascunhos
           </button>
         </div>
+        {mensagem && <p className={styles.feedback} role="status">{mensagem}</p>}
         {carregando ? (
           <p className={styles.feedback} role="status">
             Carregando suas vagas…
@@ -170,7 +205,7 @@ function PainelVagas({ podePublicar }) {
                 : 'Sua organização ainda não tem vagas.'}
           </p>
         ) : (
-          <table className={styles.tabela} role="table" aria-labelledby="suas-vagas">
+          <table className={styles.tabela} data-rascunhos={rascunhos} role="table" aria-labelledby="suas-vagas">
             <thead role="rowgroup">
               <tr role="row">
                 <th role="columnheader" scope="col">
@@ -185,11 +220,12 @@ function PainelVagas({ podePublicar }) {
                 <th role="columnheader" scope="col">
                   {rascunhos ? 'Ações' : 'Candidaturas'}
                 </th>
+                {!rascunhos && <th role="columnheader" scope="col">Ações</th>}
               </tr>
             </thead>
             <tbody role="rowgroup">
               {dados.itens.map(vaga => (
-                <VagaResumo key={vaga.id} vaga={vaga} />
+                <VagaResumo key={vaga.id} vaga={vaga} onEditar={abrirEdicao} />
               ))}
             </tbody>
           </table>
@@ -220,6 +256,13 @@ function PainelVagas({ podePublicar }) {
           </nav>
         )}
       </main>
+      {vagaEmEdicao && (
+        <EditarVaga
+          id={vagaEmEdicao}
+          onClose={() => setVagaEmEdicao(null)}
+          onEditada={atualizouVaga}
+        />
+      )}
     </div>
   )
 }

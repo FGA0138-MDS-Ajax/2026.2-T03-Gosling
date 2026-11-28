@@ -51,6 +51,7 @@ class EnquadramentoFoto(BaseModel):
 
     x: float = Field(ge=0, le=100, allow_inf_nan=False)
     y: float = Field(ge=0, le=100, allow_inf_nan=False)
+    zoom: float | None = Field(default=None, ge=1, le=3, allow_inf_nan=False)
 
 
 class DocumentoExigido(BaseModel):
@@ -254,28 +255,44 @@ class ListaVagasResponse(BaseModel):
 class AtualizarVagaRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    titulo: Optional[str] = Field(None, min_length=3, max_length=150)
-    descricao: Optional[str] = Field(None, min_length=10)
-    cidade: Optional[str] = None
-    estado_uf: Optional[str] = Field(None, min_length=2, max_length=2)
-    data_inicio: Optional[datetime] = None
-    data_fim: Optional[datetime] = None
-    ocorrencias: Optional[list[OcorrenciaRequest]] = Field(
-        None, min_length=1, max_length=100
-    )
-    estado_vaga: Optional[StatusVaga] = Field(
-        None,
-        description="Estado da vaga publicada: ABERTA, ENCERRADA ou SUSPENSA",
-    )
+    titulo: str | None = None
+    descricao: str | None = None
+    atividades: str | None = None
+    causa: str | None = None
+    causa_id: IdCausa | None = None
+    modalidade: Modalidade | None = None
+    local: str | None = None
+    localizacao: Localizacao | None = None
+    origem_localizacao: Literal["PROPRIA", "ORGANIZACAO"] | None = None
+    cidade: str | None = Field(default=None, max_length=100)
+    estado_uf: str | None = Field(default=None, min_length=2, max_length=2)
+    periodo: Periodo | None = None
+    carga_horaria: Decimal | None = None
+    numero_vagas: int | None = Field(default=None, strict=True)
+    ocorrencias: list[OcorrenciaRequest] | None = None
+    fotos: list[str] | None = None
+    enquadramento_fotos: dict[str, EnquadramentoFoto] | None = None
+    documentos_exigidos: list[DocumentoExigido] | None = None
+    estado_vaga: StatusVaga | None = None
 
     @model_validator(mode="after")
-    def validar_ocorrencias(self):
-        if self.ocorrencias:
-            self.ocorrencias.sort(key=lambda item: item.inicio)
-            for anterior, atual in zip(self.ocorrencias, self.ocorrencias[1:]):
-                if atual.inicio < anterior.fim:
-                    raise ValueError("Os encontros da vaga têm horários sobrepostos.")
+    def rejeitar_campos_nulos(self):
+        opcionais = {"localizacao", "origem_localizacao", "cidade", "estado_uf"}
+        if any(
+            getattr(self, campo) is None for campo in self.model_fields_set - opcionais
+        ):
+            raise ValueError("Campos enviados para edição não podem ser nulos.")
         return self
+
+
+class VagaInstitucional(VagaPublica):
+    horarios_bloqueados: bool
+
+    @computed_field
+    @property
+    def estado_vaga(self) -> StatusVaga:
+        return self.status
+
 
 class VagaResumoResponse(BaseModel):
     id: str
