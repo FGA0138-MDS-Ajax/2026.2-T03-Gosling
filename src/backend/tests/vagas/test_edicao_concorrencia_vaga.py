@@ -4,6 +4,9 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
+from app.vagas.enums import StatusVaga
+from app.vagas.models import Vaga
+
 URL_VAGAS = "/api/v1/vagas"
 URL_ORGANIZACOES = "/api/v1/organizacoes"
 METODO_EDICAO = "PUT"
@@ -209,6 +212,59 @@ def test_organizacao_proprietaria_encerra_a_vaga(client, vaga_da_ong):
 
     assert resposta.status_code == status.HTTP_200_OK, resposta.text
     assert resposta.json()[CAMPO_ESTADO] == VALOR_ENCERRADA
+
+
+@pytest.mark.parametrize("estado", ["ABERTA", "SUSPENSA", "RASCUNHO"])
+def test_edicao_nao_reabre_nem_suspende_vaga_encerrada(
+    client, db, vaga_da_ong, estado
+):
+    vaga_id, headers = vaga_da_ong
+    vaga = db.get(Vaga, vaga_id)
+    vaga.status = StatusVaga.ENCERRADA
+    db.commit()
+
+    resposta = editar(
+        client, vaga_id, {CAMPO_ESTADO: estado, "titulo": "Nao salvar"}, headers
+    )
+
+    assert resposta.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+    db.expire_all()
+    assert db.get(Vaga, vaga_id).status == StatusVaga.ENCERRADA
+    assert db.get(Vaga, vaga_id).titulo == "Vaga original"
+
+
+def test_vaga_suspensa_nao_pode_ser_encerrada(client, db, vaga_da_ong):
+    vaga_id, headers = vaga_da_ong
+    vaga = db.get(Vaga, vaga_id)
+    vaga.status = StatusVaga.SUSPENSA
+    db.commit()
+
+    resposta = editar(
+        client,
+        vaga_id,
+        {CAMPO_ESTADO: VALOR_ENCERRADA, "titulo": "Nao salvar"},
+        headers,
+    )
+
+    assert resposta.status_code == status.HTTP_409_CONFLICT
+    assert resposta.json()["detail"] == "Uma vaga suspensa não pode ser encerrada."
+    db.expire_all()
+    assert db.get(Vaga, vaga_id).status == StatusVaga.SUSPENSA
+    assert db.get(Vaga, vaga_id).titulo == "Vaga original"
+
+
+def test_edicao_sem_encerramento_preserva_suspensao(client, db, vaga_da_ong):
+    vaga_id, headers = vaga_da_ong
+    db.get(Vaga, vaga_id).status = StatusVaga.SUSPENSA
+    db.commit()
+
+    resposta = editar(client, vaga_id, {"titulo": "Titulo atualizado"}, headers)
+
+    assert resposta.status_code == status.HTTP_200_OK, resposta.text
+    assert resposta.json()[CAMPO_ESTADO] == StatusVaga.SUSPENSA
+    db.expire_all()
+    assert db.get(Vaga, vaga_id).titulo == "Titulo atualizado"
+    assert db.get(Vaga, vaga_id).status == StatusVaga.SUSPENSA
 
 
 def test_organizacao_terceira_nao_encerra_vaga_alheia(client, vaga_da_ong):

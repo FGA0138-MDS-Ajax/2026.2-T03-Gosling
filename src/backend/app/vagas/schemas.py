@@ -273,7 +273,7 @@ class AtualizarVagaRequest(BaseModel):
     fotos: list[str] | None = None
     enquadramento_fotos: dict[str, EnquadramentoFoto] | None = None
     documentos_exigidos: list[DocumentoExigido] | None = None
-    estado_vaga: StatusVaga | None = None
+    estado_vaga: Literal["ENCERRADA"] | None = None
 
     @model_validator(mode="after")
     def rejeitar_campos_nulos(self):

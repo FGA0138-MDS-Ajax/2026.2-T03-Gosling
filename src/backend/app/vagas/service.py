@@ -358,18 +358,18 @@ class VagaService:
                 self.repository.carregar_ocorrencias_para_edicao(vaga)
                 ativa = self.repository.tem_candidaturas_ativas(vaga.id, bloquear=True)
                 campos = dados.model_dump(exclude_unset=True)
-                estado = campos.pop("estado_vaga", None)
-                if estado == StatusVaga.RASCUNHO:
+                encerrar = campos.pop("estado_vaga", None)
+                if encerrar and vaga.status == StatusVaga.SUSPENSA:
                     raise HTTPException(
-                        409, "Use o editor de rascunhos para essa alteração."
+                        409, "Uma vaga suspensa não pode ser encerrada."
                     )
                 for legado, coluna in (("cidade", "cidade"), ("estado_uf", "estado")):
                     if legado in campos:
                         setattr(vaga, coluna, campos.pop(legado))
                 if campos:
                     self.editar_campos(vaga, campos, ativa)
-                if estado is not None:
-                    vaga.status = estado
+                if encerrar:
+                    vaga.status = StatusVaga.ENCERRADA
                 self.repository.adicionar(vaga)
                 resposta = self.vaga_institucional(vaga, ativa)
                 self.repository.confirmar()
