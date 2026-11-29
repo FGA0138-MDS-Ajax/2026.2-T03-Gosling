@@ -101,7 +101,7 @@
 .tabela thead th:first-child { width: 48%; }
 .tabela thead th:nth-child(2) { width: 18%; }
 .tabela[data-rascunhos='false'] thead th:first-child { width: 34%; }
-.tabela[data-rascunhos='false'] thead th:last-child { width: 15%; }
+.tabela[data-rascunhos='false'] thead th:last-child { width: 170px; }
 .titulo { font-size: 15px; font-weight: 650; }
 .detalhes summary {
   cursor: pointer;

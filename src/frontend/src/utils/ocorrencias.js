@@ -59,7 +59,7 @@ export function encontroDaOcorrencia({ id, inicio, fim }) {
   }
   const [dataInicio, horaInicio] = campos(inicio)
   const [dataFim, horaFim] = campos(fim)
-  return { id, dataInicio, horaInicio, dataFim, horaFim }
+  return { id: id ?? crypto.randomUUID(), dataInicio, horaInicio, dataFim, horaFim }
 }
 
 export function prepararOcorrencias(encontros) {

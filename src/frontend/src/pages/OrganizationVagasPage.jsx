@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import PublicacaoVagaDialog from '../components/PublicacaoVagaDialog'
+import GerenciarVagaDialog from '../components/GerenciarVagaDialog'
 import { useAuth } from '../hooks/useAuth'
-import { useCausas } from '../hooks/useCausas'
 import { listOrganizationVagas } from '../services/organizationService'
 import { horarioSalvamento } from '../utils/rascunhoVaga'
 import layout from './Vagas.module.css'
@@ -17,7 +16,7 @@ const STATUS = {
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' })
 
-function VagaResumo({ vaga, onEditar }) {
+function VagaResumo({ vaga, gerenciar }) {
   const status = vaga.status ?? vaga.estado_vaga
   const rascunho = status === 'RASCUNHO'
   const titulo = vaga.titulo?.trim() || 'Rascunho sem título'
@@ -71,9 +70,14 @@ function VagaResumo({ vaga, onEditar }) {
             </span>
           </td>
           <td role="cell" className={styles.acoes}>
-            <button type="button" onClick={() => onEditar(vaga.id)} aria-label={`Editar ${titulo}`}>
+            <button type="button" onClick={() => gerenciar(vaga, false)} aria-label={`Editar ${titulo}`}>
               Editar
             </button>
+            {status === 'ABERTA' && (
+              <button type="button" onClick={() => gerenciar(vaga, true)} aria-label={`Encerrar ${titulo}`}>
+                Encerrar
+              </button>
+            )}
           </td>
         </>
       )}
@@ -86,25 +90,13 @@ export default function OrganizationVagasPage() {
   return <PainelVagas key={usuario.id} podePublicar={usuario.tipo === 'ONG'} />
 }
 
-function EditarVaga({ id, onClose, onEditada }) {
-  const catalogo = useCausas()
-  return (
-    <PublicacaoVagaDialog
-      catalogo={catalogo}
-      vagaId={id}
-      onClose={onClose}
-      onEditada={onEditada}
-    />
-  )
-}
-
 function PainelVagas({ podePublicar }) {
   const [estado, setEstado] = useState(null)
   const rascunhos = estado === 'RASCUNHO'
   const [pagina, setPagina] = useState(1)
   const [tentativa, setTentativa] = useState(0)
   const [resultado, setResultado] = useState(null)
-  const [vagaEmEdicao, setVagaEmEdicao] = useState(null)
+  const [selecao, setSelecao] = useState(null)
   const [mensagem, setMensagem] = useState('')
   const carregando =
     resultado?.pagina !== pagina ||
@@ -134,13 +126,14 @@ function PainelVagas({ podePublicar }) {
     setMensagem('')
   }
 
-  function abrirEdicao(id) {
+  function gerenciar(vaga, encerrar) {
     setMensagem('')
-    setVagaEmEdicao(id)
+    setSelecao({ vaga, encerrar })
   }
 
   function atualizouVaga() {
-    setMensagem('Alterações salvas.')
+    setMensagem(selecao.encerrar ? 'Vaga encerrada.' : 'Alterações salvas.')
+    setSelecao(null)
     setTentativa(atual => atual + 1)
   }
 
@@ -225,7 +218,7 @@ function PainelVagas({ podePublicar }) {
             </thead>
             <tbody role="rowgroup">
               {dados.itens.map(vaga => (
-                <VagaResumo key={vaga.id} vaga={vaga} onEditar={abrirEdicao} />
+                <VagaResumo key={vaga.id} vaga={vaga} gerenciar={gerenciar} />
               ))}
             </tbody>
           </table>
@@ -256,11 +249,11 @@ function PainelVagas({ podePublicar }) {
           </nav>
         )}
       </main>
-      {vagaEmEdicao && (
-        <EditarVaga
-          id={vagaEmEdicao}
-          onClose={() => setVagaEmEdicao(null)}
-          onEditada={atualizouVaga}
+      {selecao && (
+        <GerenciarVagaDialog
+          {...selecao}
+          fechar={() => setSelecao(null)}
+          concluido={atualizouVaga}
         />
       )}
     </div>
