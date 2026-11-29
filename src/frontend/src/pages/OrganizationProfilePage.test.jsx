@@ -50,9 +50,7 @@ describe('perfil institucional — RF07', () => {
     await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
     expect(await screen.findByText('Perfil atualizado com sucesso.')).toBeVisible()
     const payload = service.updateOrganization.mock.calls[0][0]
-    expect(payload).toEqual({ nome: 'Novo nome', razao_social: organization.razao_social, cnpj: organization.cnpj,
-      area_atuacao: organization.area_atuacao, endereco: organization.endereco, responsavel: organization.responsavel,
-      email: organization.email, telefone: organization.telefone, descricao: 'Nova descrição' })
+    expect(payload).toEqual({ nome: 'Novo nome', descricao: 'Nova descrição' })
     await user.click(screen.getByRole('link', { name: 'Voltar para minha área' }))
     expect(await screen.findByText('Olá, Novo nome.')).toBeVisible()
   })
@@ -137,7 +135,37 @@ describe('perfil institucional — RF07', () => {
     expect(screen.getByText('Pendente')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
     expect(await screen.findByText('Perfil atualizado com sucesso.')).toBeVisible()
-    expect(service.updateOrganization.mock.calls[0][0]).toMatchObject({ cnpj: null, razao_social: null, descricao: '' })
+    expect(service.updateOrganization.mock.calls[0][0]).toEqual({})
+  })
+
+  it('edita outro campo sem truncar ou reenviar um telefone legado', async () => {
+    const legada = { ...organization, telefone: '1234567890123' }
+    service.getOrganization.mockResolvedValue(legada)
+    service.updateOrganization.mockImplementation(async payload => ({ ...legada, ...payload }))
+    const user = userEvent.setup()
+    open()
+    await loaded()
+    expect(screen.getByLabelText('Telefone', { exact: true })).toHaveValue('1234567890123')
+    await user.type(screen.getByLabelText('Descrição (opcional)'), ' atualizada')
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await screen.findByText('Perfil atualizado com sucesso.')
+    expect(service.updateOrganization.mock.calls[0][0]).toEqual({ descricao: 'Nossa causa atualizada' })
+    expect(screen.getByLabelText('Telefone', { exact: true })).toHaveValue(legada.telefone)
+  })
+
+  it('seleciona a área pelo catálogo e mantém os canais públicos separados', async () => {
+    const user = userEvent.setup()
+    open()
+    await loaded()
+    const option = await screen.findByRole('option', { name: 'Meio ambiente' })
+    await user.selectOptions(screen.getByLabelText('Área de atuação'), option)
+    await user.type(screen.getByLabelText('E-mail público'), 'publico@example.com')
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await screen.findByText('Perfil atualizado com sucesso.')
+    expect(service.updateOrganization.mock.calls[0][0]).toEqual({
+      causa_ids: [3], area_atuacao: 'Meio ambiente', email_publico: 'publico@example.com',
+    })
+    expect(screen.getByRole('link', { name: 'Ver perfil público' })).toHaveAttribute('href', '/organizacoes/1')
   })
 
   it('protege a rota de acesso sem sessão', async () => {

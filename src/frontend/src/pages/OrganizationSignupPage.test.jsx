@@ -25,7 +25,10 @@ function open() {
 }
 async function fill(user) {
   for (const [name, value] of Object.entries(values)) {
-    fireEvent.change(document.getElementById(name), { target: { value } })
+    if (name === 'area_atuacao') {
+      const option = await screen.findByRole('option', { name: value })
+      await user.selectOptions(document.getElementById(name), option)
+    } else fireEvent.change(document.getElementById(name), { target: { value } })
   }
   await user.click(screen.getByRole('checkbox'))
 }
@@ -58,7 +61,7 @@ describe('cadastro da ONG — RF02', () => {
     expect(screen.getByRole('status')).toHaveTextContent('aprovada automaticamente')
     expect(requests[0]).toEqual(['/organizacoes', {
       ...values, cnpj: '11222333000181', email: 'ong@example.com', telefone: '61999999999',
-      descricao: '', consentimento_termos: true,
+      descricao: '', consentimento_termos: true, causa_ids: [1],
     }, { publicRequest: true }])
     expect(readSession()).toBeNull()
     expect(screen.getByRole('link', { name: 'Ir para o login' })).toHaveAttribute('href', '/login')

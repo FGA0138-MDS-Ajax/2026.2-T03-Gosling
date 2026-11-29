@@ -327,12 +327,12 @@ function VagaDetails({ id }) {
                     <span className={s.orgAvatar}>{initials(vaga.organizacao.nome)}</span>
                     <div>
                       <strong>
-                        {vaga.organizacao.nome}
+                        <Link to={`/organizacoes/${vaga.organizacao.id}`}>{vaga.organizacao.nome}</Link>
                         {vaga.organizacao.homologada && <Icon group="detalhe" name="imgIcon4" />}
                       </strong>
                       <small>
                         {vaga.organizacao.homologada
-                          ? 'Organização verificada'
+                          ? 'Organização com cadastro aprovado'
                           : 'Organização responsável'}
                       </small>
                     </div>

@@ -82,7 +82,12 @@ def validar_arquivo_local(
         raise HTTPException(422, "O arquivo expirou. Selecione-o novamente.")
     if midia is None and padrao == PADRAO_IMAGEM and url in anteriores:
         return None
-    if midia is None or midia.titular_id != titular_id or midia.uso not in usos:
+    if (
+        titular_id is None
+        or midia is None
+        or midia.titular_id != titular_id
+        or midia.uso not in usos
+    ):
         raise HTTPException(422, "Arquivo indisponível para este uso na sua conta.")
     if midia.url != url:
         raise HTTPException(422, "Selecione um arquivo de mídia válido.")

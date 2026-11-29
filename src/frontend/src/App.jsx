@@ -3,6 +3,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import OrganizationProfilePage from './pages/OrganizationProfilePage'
+import OrganizationPublicPage from './pages/OrganizationPublicPage'
 import OrganizationVagasPage from './pages/OrganizationVagasPage'
 import ProfilePage from './pages/ProfilePage'
 import OrganizationSignupPage from './pages/OrganizationSignupPage'
@@ -24,6 +25,7 @@ export default function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/vagas" element={<VagasPage />} />
       <Route path="/vagas/:id" element={<VagaDetailsPage />} />
+      <Route path="/organizacoes/:id" element={<OrganizationPublicPage />} />
       <Route path="/admin/login" element={<AdminLoginPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/login/projeto-social" element={<ProjetoSocialLoginPage />} />

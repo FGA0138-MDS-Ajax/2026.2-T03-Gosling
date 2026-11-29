@@ -1,15 +1,23 @@
+from datetime import UTC, datetime
+
 from app.usuarios.repository import UsuarioRepository
 from fastapi import HTTPException
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from app.core.security import hash_password
 from app.localizacao.models import aplicar_localizacao
+from app.causas.repository import CausaRepository
+from app.causas.schemas import CausaCatalogo
+from app.causas.service import CatalogoService
+from app.midias.models import UsoMidia
 from app.usuarios.enums import Perfil, TipoOrganizacao
 from app.usuarios.models import Organizacao
 from app.usuarios.schemas import (
     AtualizarOrganizacaoRequest,
     CadastroOrganizacaoRequest,
+    EdicaoOrganizacaoRequest,
     OrganizacaoPublica,
+    PerfilPublicoOrganizacao,
     UsuarioCredenciais,
 )
 
@@ -36,49 +44,117 @@ class OrganizacaoService:
         self.repository = repository
 
     def cadastrar(self, dados: CadastroOrganizacaoRequest) -> OrganizacaoPublica:
+        from app.core.midia import bloqueio_midia
+
         self._verificar_duplicidade(str(dados.email), dados.cnpj)
         organizacao = Organizacao(
-            **dados.model_dump(exclude={"senha", "localizacao"}),
+            nome=dados.nome,
+            email=str(dados.email),
             senha_hash=hash_password(dados.senha.get_secret_value()),
             perfil=Perfil.ORGANIZACAO,
             tipo=TipoOrganizacao.ONG,
             ativo=True,
             homologada=True,
+            homologada_em=datetime.now(UTC),
+            origem_homologacao="AUTOMATICA",
         )
-        aplicar_localizacao(organizacao, dados.localizacao)
-        return self._salvar(organizacao)
+        with bloqueio_midia:
+            try:
+                self._aplicar_dados(organizacao, dados)
+                organizacao.consentimento_termos = dados.consentimento_termos
+                return self._salvar(organizacao)
+            except Exception:
+                self.repository.session.rollback()
+                raise
 
     def consultar(self, usuario_id: int) -> OrganizacaoPublica:
         organizacao = self._obter(usuario_id)
-        return OrganizacaoPublica.model_validate(organizacao)
+        return self._montar_perfil(organizacao)
+
+    def consultar_publico(self, organizacao_id: int) -> PerfilPublicoOrganizacao:
+        organizacao = self._obter(organizacao_id)
+        if not organizacao.ativo or not organizacao.homologada:
+            raise HTTPException(404, "Organização não encontrada.")
+        return self._montar_perfil(organizacao, publico=True)
+
+    def _montar_perfil(self, organizacao, *, publico=False):
+        modelo = PerfilPublicoOrganizacao if publico else OrganizacaoPublica
+        perfil = modelo.model_validate(organizacao)
+        catalogo = CatalogoService(CausaRepository(self.repository.session))
+        ids, _ = catalogo.interesses_atuais(
+            organizacao.causa_ids, [organizacao.area_atuacao or ""]
+        )
+        perfil.causa_ids = ids
+        perfil.causas = [
+            CausaCatalogo.model_validate(catalogo.por_id[id]) for id in ids
+        ]
+        return perfil
 
     def atualizar(
         self,
         usuario_id: int,
-        dados: AtualizarOrganizacaoRequest,
+        dados: AtualizarOrganizacaoRequest | EdicaoOrganizacaoRequest,
     ) -> OrganizacaoPublica:
+        from app.core.midia import bloqueio_midia
+
         organizacao = self._obter(usuario_id)
 
-        if organizacao.tipo == TipoOrganizacao.ONG and (
-            dados.cnpj is None or dados.razao_social is None
+        campos = dados.model_dump(exclude_unset=True)
+        if organizacao.tipo == TipoOrganizacao.ONG and any(
+            campo in campos and campos[campo] is None
+            for campo in ("cnpj", "razao_social")
         ):
             raise HTTPException(
                 status_code=422,
                 detail="ONG precisa informar razão social e CNPJ.",
             )
 
-        self._verificar_duplicidade(str(dados.email), dados.cnpj, usuario_id)
+        self._verificar_duplicidade(
+            str(campos.get("email", organizacao.email)),
+            campos.get("cnpj", organizacao.cnpj),
+            usuario_id,
+        )
+        with bloqueio_midia:
+            try:
+                self._aplicar_dados(organizacao, dados)
+                organizacao.atualizado_em = func.now()
+                return self._salvar(organizacao)
+            except Exception:
+                self.repository.session.rollback()
+                raise
 
+    def _aplicar_dados(self, organizacao, dados):
+        from app.midias.vagas import validar_arquivo_local
+
+        campos = dados.model_dump(
+            exclude_unset=True, exclude={"senha", "consentimento_termos", "localizacao"}
+        )
+        if "causa_ids" in campos:
+            catalogo = CatalogoService(CausaRepository(self.repository.session))
+            ids = catalogo.validar_ids(campos["causa_ids"], organizacao.causa_ids or [])
+            if ids:
+                campos["area_atuacao"] = catalogo.por_id[ids[0]].nome
+        elif "area_atuacao" in campos:
+            catalogo = CatalogoService(CausaRepository(self.repository.session))
+            ids, _ = catalogo.interesses_atuais(None, [campos["area_atuacao"]])
+            campos["causa_ids"] = ids
+
+        for campo, uso in (("logo_url", UsoMidia.LOGO), ("capa_url", UsoMidia.CAPA)):
+            if campo in campos:
+                validar_arquivo_local(
+                    self.repository.session, organizacao.id, campos[campo], {uso}
+                )
+        for url in campos.get("galeria", []):
+            validar_arquivo_local(
+                self.repository.session, organizacao.id, url, {UsoMidia.GALERIA}
+            )
         if "localizacao" in dados.model_fields_set:
             aplicar_localizacao(organizacao, dados.localizacao)
-        elif dados.endereco != organizacao.endereco:
+        elif "endereco" in campos and campos["endereco"] != organizacao.endereco:
             # Um cliente antigo mudou o texto sem confirmar o endereço detalhado.
             aplicar_localizacao(organizacao, None)
-        for campo, valor in dados.model_dump(exclude={"localizacao"}).items():
+        for campo, valor in campos.items():
             setattr(organizacao, campo, valor)
-
-        organizacao.atualizado_em = func.now()
-        return self._salvar(organizacao)
 
     def _obter(self, usuario_id: int) -> Organizacao:
         organizacao = self.repository.buscar_organizacao_por_id(usuario_id)
@@ -119,4 +195,4 @@ class OrganizacaoService:
         except IntegrityError:
             self._verificar_duplicidade(email, cnpj, usuario_id)
             raise
-        return OrganizacaoPublica.model_validate(salvo)
+        return self._montar_perfil(salvo)

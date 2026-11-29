@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import PasswordChecklist from '../components/PasswordChecklist'
 import PhoneInput from '../components/PhoneInput'
 import LocationFields from '../components/LocationFields'
+import OrganizationCauseField from '../components/OrganizationCauseField'
 import { localizacaoPayload, validarLocalizacao } from '../utils/localizacao'
 import { registerOrganization } from '../services/organizationService'
 import styles from './OrganizationSignup.module.css'
@@ -55,6 +56,7 @@ export default function OrganizationSignupPage() {
     payload.telefone = phoneDigits(payload.telefone)
     payload.email = payload.email.toLowerCase()
     payload.descricao = (values.descricao ?? '').trim()
+    if (values.causa_ids) payload.causa_ids = values.causa_ids
     payload.consentimento_termos = Boolean(values.consentimento_termos)
     const endereco = localizacaoPayload(values.localizacao)
     if (endereco) payload.localizacao = endereco
@@ -149,7 +151,9 @@ export default function OrganizationSignupPage() {
             <fieldset disabled={pending}>
               <legend>Dados institucionais e acesso</legend>
               <div className={styles.grid}>
-                {fields.map(({ name, label, hint, ...inputProps }) => (
+                {fields.map(({ name, label, hint, ...inputProps }) => name === 'area_atuacao' ? (
+                  <OrganizationCauseField key={name} ids={values.causa_ids} legado={values.area_atuacao} onChange={(ids, area) => { change('causa_ids', ids); change('area_atuacao', area) }} error={errors.area_atuacao} disabled={pending} />
+                ) : (
                   <div className={styles.field} key={name}>
                     <label htmlFor={name}>{label}</label>
                     {name === 'telefone' ? (

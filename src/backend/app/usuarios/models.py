@@ -14,6 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+from app.core.datetime import UTCDateTime
 from app.localizacao.models import LocalizacaoMixin, restricao_coordenadas
 from app.usuarios.enums import Perfil, TipoOrganizacao
 
@@ -83,6 +84,16 @@ class Organizacao(LocalizacaoMixin, Usuario):
     responsavel: Mapped[str | None] = mapped_column(String(150))
     descricao: Mapped[str | None] = mapped_column(Text)
     telefone: Mapped[str | None] = mapped_column(String(15))
+    causa_ids: Mapped[list[int] | None] = mapped_column(JSON)
+    logo_url: Mapped[str | None] = mapped_column(String(500))
+    capa_url: Mapped[str | None] = mapped_column(String(500))
+    galeria: Mapped[list[str] | None] = mapped_column(JSON)
+    site: Mapped[str | None] = mapped_column(String(2000))
+    instagram: Mapped[str | None] = mapped_column(String(2000))
+    email_publico: Mapped[str | None] = mapped_column(String(254))
+    telefone_publico: Mapped[str | None] = mapped_column(String(20))
+    homologada_em: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    origem_homologacao: Mapped[str | None] = mapped_column(String(20))
 
     consentimento_termos: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default="0"
