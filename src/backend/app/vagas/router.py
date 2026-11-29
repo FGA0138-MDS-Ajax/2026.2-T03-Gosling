@@ -13,11 +13,18 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.midia import salvar_imagem
+from app.core.midia import MidiaResponse, confirmar_upload, salvar_imagem, salvar_modelo
 from app.dependencies import require_perfil
+from app.midias.models import UsoMidia
 from app.usuarios.enums import Perfil
 from app.usuarios.schemas import UsuarioPublico
 from app.vagas.enums import Modalidade, Periodo
+from app.vagas.rascunhos import (
+    AtualizarRascunhoRequest,
+    DadosRascunho,
+    PublicarRascunhoRequest,
+    RascunhoResponse,
+)
 from app.vagas.repository import VagaRepository
 from app.vagas.schemas import (
     AtualizarVagaRequest,
@@ -48,11 +55,17 @@ def listar_vagas(
     pagina: Annotated[int, Query(ge=1)] = 1,
     por_pagina: Annotated[int, Query(ge=1, le=100)] = 20,
     causa: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
+    causa_id: Annotated[int | None, Query(gt=0)] = None,
     modalidade: Modalidade | None = None,
     periodo: Periodo | None = None,
 ) -> ListaVagasResponse:
     return service.listar(
-        pagina, por_pagina, causa=causa, modalidade=modalidade, periodo=periodo
+        pagina,
+        por_pagina,
+        causa=causa,
+        causa_id=causa_id,
+        modalidade=modalidade,
+        periodo=periodo,
     )
 
 
@@ -65,6 +78,57 @@ def publicar_vaga(
     return service.publicar(usuario.id, dados)
 
 
+TitularOrganizacao = Annotated[
+    UsuarioPublico, Depends(require_perfil(Perfil.ORGANIZACAO))
+]
+ServicoVagas = Annotated[VagaService, Depends(get_vaga_service)]
+IdVaga = Annotated[int, Path(gt=0)]
+
+
+@router.post("/rascunhos", response_model=RascunhoResponse, status_code=201)
+def criar_rascunho(
+    dados: DadosRascunho,
+    response: Response,
+    usuario: TitularOrganizacao,
+    service: ServicoVagas,
+) -> RascunhoResponse:
+    response.headers["Cache-Control"] = "no-store"
+    return service.criar_rascunho(usuario.id, dados)
+
+
+@router.get("/rascunhos/{vaga_id}", response_model=RascunhoResponse)
+def consultar_rascunho(
+    vaga_id: IdVaga,
+    response: Response,
+    usuario: TitularOrganizacao,
+    service: ServicoVagas,
+) -> RascunhoResponse:
+    response.headers["Cache-Control"] = "no-store"
+    return service.consultar_rascunho(usuario.id, vaga_id)
+
+
+@router.patch("/rascunhos/{vaga_id}", response_model=RascunhoResponse)
+def atualizar_rascunho(
+    vaga_id: IdVaga,
+    dados: AtualizarRascunhoRequest,
+    response: Response,
+    usuario: TitularOrganizacao,
+    service: ServicoVagas,
+) -> RascunhoResponse:
+    response.headers["Cache-Control"] = "no-store"
+    return service.atualizar_rascunho(usuario.id, vaga_id, dados)
+
+
+@router.post("/rascunhos/{vaga_id}/publicar", response_model=VagaPublica)
+def publicar_rascunho(
+    vaga_id: IdVaga,
+    dados: PublicarRascunhoRequest,
+    usuario: TitularOrganizacao,
+    service: ServicoVagas,
+) -> VagaPublica:
+    return service.publicar_rascunho(usuario.id, vaga_id, dados)
+
+
 @router.get("/{vaga_id}", response_model=VagaPublica)
 def detalhar_vaga(
     vaga_id: Annotated[int, Path(gt=0)],
@@ -73,31 +137,46 @@ def detalhar_vaga(
     return service.detalhar(vaga_id)
 
 
-@router.post("/fotos", status_code=201)
+@router.post("/fotos", status_code=201, response_model=MidiaResponse)
 async def enviar_foto(
     request: Request,
-    usuario: Annotated[UsuarioPublico, Depends(require_perfil(Perfil.ORGANIZACAO))],
-    service: Annotated[VagaService, Depends(get_vaga_service)],
-):
-    service.validar_publicador(usuario.id)
-    return {"url": await salvar_imagem(request)}
+    usuario: TitularOrganizacao,
+    service: ServicoVagas,
+) -> MidiaResponse:
+    service.validar_autor_rascunho(usuario.id)
+    db = service.repository.session
+    arquivo = await salvar_imagem(request, db, usuario.id, UsoMidia.FOTO_VAGA)
+    return confirmar_upload(db, arquivo)
+
+
+@router.post("/modelos-termo", status_code=201, response_model=MidiaResponse)
+async def enviar_modelo_termo(
+    request: Request,
+    usuario: TitularOrganizacao,
+    service: ServicoVagas,
+    nome: Annotated[str, Query(min_length=1, max_length=255)],
+) -> MidiaResponse:
+    service.validar_autor_rascunho(usuario.id)
+    db = service.repository.session
+    arquivo = await salvar_modelo(request, db, usuario.id, nome)
+    return confirmar_upload(db, arquivo)
 
 
 @router.get("/{vaga_id}/gestao", response_model=VagaInstitucional)
 def detalhar_para_edicao(
     vaga_id: str,
     response: Response,
-    usuario: Annotated[UsuarioPublico, Depends(require_perfil(Perfil.ORGANIZACAO))],
-    service: Annotated[VagaService, Depends(get_vaga_service)],
-):
+    usuario: TitularOrganizacao,
+    service: ServicoVagas,
+) -> VagaInstitucional:
     try:
-        resultado = service.detalhar_para_edicao(vaga_id, str(usuario.id))
+        vaga = service.detalhar_para_edicao(vaga_id, str(usuario.id))
     except VagaNaoEncontradaException as e:
         raise HTTPException(404, detail=str(e)) from e
     except AcessoNegadoVagaException as e:
         raise HTTPException(403, detail=str(e)) from e
     response.headers["Cache-Control"] = "no-store"
-    return resultado
+    return vaga
 
 
 @router.put(

@@ -6,6 +6,7 @@ import App from '../App'
 import { useAuth } from '../hooks/useAuth'
 import { getProfile } from '../services/authService'
 import http from '../services/http'
+import { CAUSAS_TESTE } from '../test/fixtures/causas'
 import { VAGAS_TESTE } from '../test/fixtures/vagas'
 
 vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
@@ -13,7 +14,13 @@ vi.mock('../services/authService', () => ({ getProfile: vi.fn() }))
 
 const ong = { id: 1, nome: 'ONG Teste', perfil: 'ORGANIZACAO', tipo: 'ONG' }
 const vagas = [
-  { id: 1, titulo: 'Oficina de leitura', status: 'ABERTA', local: 'Brasília', total_candidaturas: 4 },
+  {
+    id: 1,
+    titulo: 'Oficina de leitura',
+    status: 'ABERTA',
+    local: 'Brasília',
+    total_candidaturas: 4,
+  },
   { id: 2, titulo: 'Apoio escolar', estado_vaga: 'ENCERRADA', total_candidaturas: 0 },
   { id: 3, titulo: 'Mutirão de limpeza', status: 'SUSPENSA', total_candidaturas: null },
 ]
@@ -24,7 +31,11 @@ function resposta(itens, pagina = 1, totalPaginas = 1) {
 
 function abrir(caminho = '/organizacao/vagas', usuario = ong) {
   useAuth.mockReturnValue({ usuario, loading: false })
-  return render(<MemoryRouter initialEntries={[caminho]}><App /></MemoryRouter>)
+  return render(
+    <MemoryRouter initialEntries={[caminho]}>
+      <App />
+    </MemoryRouter>,
+  )
 }
 
 beforeEach(() => {
@@ -59,7 +70,8 @@ describe('painel de vagas da organização', () => {
 
   it('navega entre páginas e repete a página solicitada em caso de falha', async () => {
     const user = userEvent.setup()
-    const listar = vi.spyOn(http, 'get')
+    const listar = vi
+      .spyOn(http, 'get')
       .mockResolvedValueOnce(resposta([vagas[0]], 1, 2))
       .mockRejectedValueOnce(new Error('Sem conexão'))
       .mockResolvedValueOnce(resposta([vagas[1]], 2, 2))
@@ -95,12 +107,43 @@ describe('painel de vagas da organização', () => {
     expect(listar).not.toHaveBeenCalledWith('/organizacoes/me/vagas', expect.anything())
   })
 
+  it('consulta rascunhos na primeira página e oferece a retomada', async () => {
+    const user = userEvent.setup()
+    const rascunho = {
+      id: 19,
+      titulo: 'Mutirão em preparo',
+      estado_vaga: 'RASCUNHO',
+      atualizado_em: '2026-11-23T18:40:00Z',
+    }
+    const listar = vi
+      .spyOn(http, 'get')
+      .mockResolvedValueOnce(resposta(vagas))
+      .mockResolvedValueOnce(resposta([rascunho]))
+    abrir()
+    await screen.findByRole('row', { name: 'Oficina de leitura' })
+
+    await user.click(screen.getByRole('button', { name: 'Rascunhos' }))
+
+    const linha = await screen.findByRole('row', { name: 'Mutirão em preparo' })
+    expect(linha).toHaveTextContent('15:40')
+    expect(within(linha).getByRole('link', { name: 'Editar rascunho' })).toHaveAttribute(
+      'href',
+      '/vagas?rascunho=19',
+    )
+    expect(listar).toHaveBeenLastCalledWith('/organizacoes/me/vagas', {
+      params: { pagina: 1, tamanho_pagina: 10, status: 'RASCUNHO' },
+      signal: expect.any(AbortSignal),
+    })
+  })
+
   it('reutiliza o formulário de publicação com a vaga preenchida e protege os encontros', async () => {
     const user = userEvent.setup()
     const completa = { ...VAGAS_TESTE[0], ...vagas[0], horarios_bloqueados: true }
-    vi.spyOn(http, 'get').mockImplementation(async url => (
-      url === '/vagas/1/gestao' ? { data: completa } : resposta(vagas)
-    ))
+    vi.spyOn(http, 'get').mockImplementation(async url => {
+      if (url === '/vagas/1/gestao') return { data: completa }
+      if (url === '/causas') return { data: CAUSAS_TESTE }
+      return resposta(vagas)
+    })
     const atualizar = vi.spyOn(http, 'put').mockImplementation(async (_, payload) => {
       vagas[0].titulo = payload.titulo
       return { data: { ...completa, ...payload } }
@@ -118,9 +161,10 @@ describe('painel de vagas da organização', () => {
       await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
       expect(await screen.findByRole('row', { name: 'Vaga atualizada' })).toBeVisible()
       expect(atualizar).toHaveBeenCalledExactlyOnceWith('/vagas/1', expect.objectContaining({
-        titulo: 'Vaga atualizada', causa: completa.causa.nome, fotos: [],
+        titulo: 'Vaga atualizada', causa_id: completa.causa.id,
       }))
       expect(atualizar.mock.calls[0][1]).not.toHaveProperty('ocorrencias')
+      expect(atualizar.mock.calls[0][1]).not.toHaveProperty('fotos')
     } finally {
       vagas[0].titulo = original
     }

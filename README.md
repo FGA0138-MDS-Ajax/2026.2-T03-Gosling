@@ -84,7 +84,7 @@ Exemplo de corpo para publicação:
   "titulo": "Oficina de leitura",
   "descricao": "Leitura compartilhada com a comunidade.",
   "atividades": "Organizar livros e apoiar as atividades de leitura.",
-  "causa": "Educação",
+  "causa_id": 1,
   "modalidade": "PRESENCIAL",
   "local": "Brasília, DF",
   "periodo": "MANHA",
@@ -101,7 +101,147 @@ Exemplo de corpo para publicação:
 
 Ao atualizar o sistema, `docker compose up --build -d --wait` aplica a migração de vagas na inicialização da API. As publicações usam o volume persistente já configurado para o MySQL.
 
-As fotos enviadas antes da publicação podem ser reutilizadas em uma nova tentativa. A API verifica a mídia a cada hora e remove uploads sem vínculo com mais de 24 horas, inclusive quando o formulário foi abandonado ou o navegador foi fechado. Fotos de vagas em qualquer estado, avatares e modelos vinculados são preservados. Se um upload já tiver sido removido, a publicação retorna 422 e solicita selecionar as imagens novamente. A limpeza usa o mesmo volume persistente do Compose e uma trava compartilhada com a publicação no processo da API; a implantação atual executa um único worker.
+## Mídia de vagas e perfis
+
+Envie o arquivo no corpo da requisição com o `Content-Type` correspondente. Os
+limites de tamanho do Nginx acompanham os da API.
+
+| Uso | Rota em `/api/v1` | Regra |
+| --- | --- | --- |
+| Galeria da vaga | `POST /vagas/fotos` | Até 8 fotos por vaga, JPG, PNG ou WebP de até 10 MB cada. |
+| Avatar | `PUT /voluntarios/me/foto` | JPG, PNG ou WebP de até 5 MB, com saída de até 512 × 512 px. |
+| Logo e capa | `POST /organizacoes/me/midia/{logo\|capa}` | JPG ou PNG de até 5 MB. Mínimo de 400 × 400 px para o logo e 1600 × 600 px para a capa. |
+| Galeria institucional | `POST /organizacoes/me/midia/galeria` | JPG ou PNG de até 5 MB por imagem. |
+| Modelo de termo | `POST /vagas/modelos-termo?nome=arquivo.pdf` | PDF de até 5 MB. |
+
+A API limita as imagens a 20 megapixels, corrige a orientação e grava WebP sem os
+metadados do original. A galeria armazena a ordem em `fotos` e usa a primeira como
+`foto_capa`. `enquadramento_fotos` associa cada URL às posições `x` e `y`, em
+percentuais de 0 a 100. Quando informado, `zoom` varia de 1 a 3 e aplica o
+recorte de proporção 16:9 ajustado no editor.
+
+Cada requisito em `documentos_exigidos` tem ID, tipo, nome, orientação e
+obrigatoriedade. Um requisito do tipo `TERMO` pode usar o PDF enviado em
+`modelo_url`. A resposta inclui nome, formato e tamanho do modelo. A rota
+`/midia/privada/{arquivo}` exige autenticação do titular. O PDF de uma vaga
+pública é servido como anexo por `/midia/modelos/{arquivo}`. A rota de imagens
+aceita apenas imagens WebP.
+
+A migração `0011_arquivos_midia` adiciona o registro de titularidade e os vínculos
+com vagas. A limpeza remove uploads sem uso há mais de 24 horas, preservando
+arquivos associados a rascunhos, vagas ou avatares. A implantação atual usa um
+worker da API e compartilha a trava da limpeza com o salvamento e a publicação.
+Se um upload expirar, a API pede a seleção do arquivo novamente.
+
+## Catálogo compartilhado de causas
+
+`GET /api/v1/causas` é público e devolve as causas ativas com `id`, `codigo`,
+`nome`, `ativo` e `aliases`. O identificador é opaco: consulte o catálogo antes
+de preencher `causa_id` no exemplo de publicação acima; o valor 1 é ilustrativo.
+`GET /api/v1/causas?incluir_inativas=true` inclui as categorias anteriores para
+exibir interesses e filtros legados.
+
+Publicação usa `causa_id`; cadastro e edição do voluntário usam `causa_ids`.
+O servidor valida existência, estado ativo e duplicidade antes de gravar.
+IDs inválidos/inativos retornam 422 no campo correspondente, sem alteração
+parcial. Um interesse inativo já associado ao titular pode ser preservado ou
+removido, mas não pode ser adicionado novamente depois de removido.
+
+Os nomes retornam somente para exibição. A busca principal usa
+`GET /api/v1/vagas?causa_id={id}`; URLs antigas com `causa=nome` continuam aceitas.
+O cliente usa o mesmo catálogo em home, publicação, filtros, cadastro e perfil,
+sem listas alternativas de categorias e sem criação livre a cada publicação.
+
+A migração `0008_catalogo_causas` preserva IDs existentes quando o rótulo já é
+canônico e mapeia explicitamente `Animais` → `Proteção animal`, `Idosos` →
+`Pessoas idosas` e `Esportes` → `Esporte`. As referências das vagas e os IDs
+dos interesses são migrados; registros anteriores permanecem no catálogo como
+inativos. `Assistência Social`, `Direitos Humanos` e outras categorias diferentes
+não são unidas automaticamente às oito causas padronizadas.
+
+O JSON anterior do voluntário é preservado. Interesses sem correspondência
+aparecem somente no perfil privado em `causas_legadas`; não viram categorias
+públicas. A edição aceita apenas preservar ou remover esses valores existentes.
+O novo cliente envia IDs para as causas e essa lista privada para manter os
+interesses antigos que ainda precisam de tratamento.
+
+Durante a transição, os campos antigos `causa` e `causas` aceitam nomes do
+catálogo e seus aliases. `causas` também pode preservar os interesses anteriores
+do próprio titular. Textos novos fora do catálogo são recusados; não envie o
+campo legado e o campo de IDs no mesmo recurso. A normalização NFKC/casefold e
+as restrições únicas do nome normalizado e do código continuam protegendo a
+identidade das categorias.
+
+## Localização e consulta de CEP
+
+Organizações, voluntários e vagas podem enviar `localizacao` com `cep`,
+`logradouro`, `numero`, `complemento`, `bairro`, `regiao_administrativa`,
+`cidade`, `estado`, `latitude`, `longitude` e `origem_coordenadas`.
+Os campos são opcionais; coordenadas devem formar um par válido, com até
+sete casas decimais. `origem_coordenadas` aceita `MANUAL` ou `NAVEGADOR`.
+CEP não produz coordenadas. Bairro e região administrativa são campos distintos.
+
+O texto de exibição continua em `endereco` da organização e `local` da vaga.
+A migração `0009_localizacao` preserva esses textos e a cidade/UF do voluntário;
+não tenta extrair CEP, inferir endereço ou inventar um ponto no mapa.
+Endereços sem coordenadas continuam válidos.
+
+Na publicação presencial/híbrida, `origem_localizacao: "PROPRIA"` acompanha
+o objeto `localizacao`. `"ORGANIZACAO"` usa uma cópia do endereço cadastrado
+da organização, sem enviar outro objeto. A cópia não muda se a sede for
+alterada depois. Sem objeto/origem, clientes antigos continuam usando o texto
+legado. A resposta informa `PROPRIA`, `ORGANIZACAO`, `LEGADO` ou `REMOTA`.
+Atividades remotas usam o texto para a plataforma/orientação e recusam endereço
+presencial e coordenadas.
+
+No perfil do voluntário, `localizacao` é privado e só retorna para o titular
+autenticado, com `Cache-Control: no-store`. A sessão resumida, os dados públicos
+das vagas e a prévia do perfil não incluem endereço residencial nem coordenadas.
+`localizacao: null` remove a localização estruturada. Os campos antigos
+`cidade`/`estado` continuam aceitos; mudar a região por esse contrato invalida
+o endereço detalhado e o ponto anteriores. Ao enviar os dois formatos, a região
+deve ser consistente. Alterar o texto institucional por um cliente antigo também
+invalida os detalhes anteriores quando não houver um novo objeto confirmado.
+
+Os formulários consultam o [ViaCEP](https://viacep.com.br/) somente ao clicar
+em **Consultar CEP**, sem enviar o JWT. Diferenciam formato inválido, CEP não
+encontrado e indisponibilidade; permitem correção/preenchimento manual e descartam
+respostas atrasadas após uma edição. O retorno preenchido deve ser conferido
+antes de salvar. A localização do navegador depende de clique e permissão;
+recusar não impede o preenchimento manual. Alterar o endereço limpa um ponto
+anterior para evitar associá-lo a outro lugar.
+
+## Rascunhos de vagas
+
+Uma ONG pode salvar um formulário incompleto e retomá-lo em **Minhas vagas →
+Rascunhos**. A API registra o horário do último salvamento, exibido no fuso de
+Brasília. Rascunhos ficam disponíveis só para sua organização e não aparecem na
+exploração, nos detalhes públicos nem nos salvos.
+
+| Operação | Contrato |
+| --- | --- |
+| Criar | `POST /api/v1/vagas/rascunhos` com os campos parciais. Aceita `{}`. |
+| Retomar | `GET /api/v1/vagas/rascunhos/{id}`. |
+| Salvar | `PATCH /api/v1/vagas/rascunhos/{id}` com `versao` e `dados`. Campos omitidos são preservados. |
+| Publicar | `POST /api/v1/vagas/rascunhos/{id}/publicar` com `versao` obrigatória e `dados` opcionais. |
+| Listar no painel | `GET /api/v1/organizacoes/me/vagas?status=RASCUNHO`. Sem `status`, lista as vagas já publicadas. |
+
+`dados.ocorrencias` no rascunho guarda `data_inicio`, `hora_inicio`, `data_fim`
+e `hora_fim` separadamente para preservar preenchimento parcial. Na publicação,
+o servidor converte para UTC e aplica os mesmos requisitos de uma vaga nova.
+Uma resposta 422 preserva a versão e os dados salvos. Uma aba desatualizada
+recebe 409 e pode carregar a versão atual. A publicação mantém o ID e remove o
+conteúdo de rascunho após preencher a vaga.
+
+A migração `0010_rascunhos_vagas` preserva as vagas e encontros anteriores.
+Datas antigas de criação que nunca foram registradas aparecem como indisponíveis.
+O retorno à versão anterior exige resolver os rascunhos existentes, pois aquela
+versão não consegue representá-los. A publicação direta continua disponível em
+`POST /api/v1/vagas`.
+
+RF24 trata a homologação da **organização**. Uma ONG sem homologação pode manter
+um rascunho, mas só publica quando o servidor libera o acesso. O rótulo “Em
+revisão” do Figma não representa um estado de vaga no fluxo atual.
 
 ## Calendário do voluntário
 

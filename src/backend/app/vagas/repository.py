@@ -1,8 +1,7 @@
 import unicodedata
 from typing import Any
 
-from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, lazyload
 from sqlalchemy.orm.attributes import set_committed_value
 
@@ -21,36 +20,27 @@ class VagaRepository:
     def buscar_organizacao(self, usuario_id: int) -> Organizacao | None:
         return self.session.get(Organizacao, usuario_id)
 
-    def obter_ou_criar_causa(self, nome: str) -> Causa:
-        normalizado = unicodedata.normalize("NFKC", nome).casefold()
-        consulta = select(Causa).where(Causa.nome_normalizado == normalizado)
-        causa = self.session.scalar(consulta)
-        if causa is not None:
-            return causa
-        try:
-            with self.session.begin_nested():
-                causa = Causa(nome=nome, nome_normalizado=normalizado)
-                self.session.add(causa)
-                self.session.flush()
-        except IntegrityError:
-            causa = self.session.scalar(consulta.with_for_update())
-            if causa is None:
-                raise
-        return causa
-
     def adicionar(self, vaga: Vaga) -> None:
         self.session.add(vaga)
         self.session.flush()
 
     def listar_publicas(
-        self, pagina: int, por_pagina: int, causa=None, modalidade=None, periodo=None
+        self,
+        pagina: int,
+        por_pagina: int,
+        causa=None,
+        modalidade=None,
+        periodo=None,
+        causa_id=None,
     ):
         filtros = [
             Vaga.status == StatusVaga.ABERTA,
             Organizacao.ativo.is_(True),
             Organizacao.homologada.is_(True),
         ]
-        if causa:
+        if causa_id is not None:
+            filtros.append(Vaga.causa_id == causa_id)
+        elif causa:
             normalizado = unicodedata.normalize("NFKC", causa.strip()).casefold()
             filtros.append(
                 Vaga.causa_id.in_(
@@ -86,33 +76,74 @@ class VagaRepository:
             )
         )
 
+    def buscar_vaga_do_titular(self, vaga_id: int, organizacao_id: int) -> Vaga | None:
+        return self.session.scalar(
+            select(Vaga)
+            .options(lazyload("*"))
+            .where(Vaga.id == vaga_id, Vaga.organizacao_id == organizacao_id)
+        )
+
+    def reservar_edicao_rascunho(self, vaga: Vaga, versao: int) -> bool:
+        alteracao = self.session.execute(
+            update(Vaga)
+            .where(
+                Vaga.id == vaga.id,
+                Vaga.organizacao_id == vaga.organizacao_id,
+                Vaga.status == StatusVaga.RASCUNHO,
+                Vaga.versao == versao,
+            )
+            .values(versao=versao + 1)
+            .execution_options(synchronize_session=False)
+        )
+        if alteracao.rowcount != 1:
+            return False
+
+        self.session.refresh(vaga, attribute_names=["versao", "atualizado_em"])
+        return True
+
     def listar_vagas_por_organizacao(
-        self, organizacao_id: int, pagina: int = 1, tamanho_pagina: int = 10
+        self,
+        organizacao_id: int,
+        pagina: int = 1,
+        tamanho_pagina: int = 10,
+        estado: StatusVaga | None = None,
     ) -> tuple[list[dict[str, Any]], int]:
-        da_organizacao = Vaga.organizacao_id == organizacao_id
+        filtros = [Vaga.organizacao_id == organizacao_id]
+        if estado is None:
+            filtros.append(Vaga.status != StatusVaga.RASCUNHO)
+        else:
+            filtros.append(Vaga.status == estado)
         total_itens = self.session.execute(
-            select(func.count(Vaga.id)).where(da_organizacao)
+            select(func.count(Vaga.id)).where(*filtros)
         ).scalar_one()
-        total_candidaturas = (
+
+        candidaturas = (
             select(func.count(Candidatura.id))
             .where(Candidatura.vaga_id == Vaga.id)
             .scalar_subquery()
         )
-        consulta = (
-            select(
-                Vaga.id,
-                Vaga.titulo,
-                Vaga.descricao,
-                Vaga.status.label("estado_vaga"),
-                Vaga.local,
-                total_candidaturas.label("total_candidaturas"),
+        consulta = select(
+            Vaga.id,
+            Vaga.titulo,
+            Vaga.descricao,
+            Vaga.status.label("estado_vaga"),
+            Vaga.local,
+            Vaga.cidade,
+            Vaga.estado.label("estado_uf"),
+            Vaga.criado_em.label("data_criacao"),
+            Vaga.atualizado_em,
+            Vaga.rascunho,
+            candidaturas.label("total_candidaturas"),
+        ).where(*filtros)
+        linhas = (
+            self.session.execute(
+                consulta.order_by(Vaga.atualizado_em.desc(), Vaga.id.desc())
+                .limit(tamanho_pagina)
+                .offset((pagina - 1) * tamanho_pagina)
             )
-            .where(da_organizacao)
-            .order_by(Vaga.id.desc())
-            .offset((pagina - 1) * tamanho_pagina)
-            .limit(tamanho_pagina)
+            .mappings()
+            .all()
         )
-        linhas = self.session.execute(consulta).mappings().all()
         return [dict(linha) for linha in linhas], total_itens
 
     def confirmar(self) -> None:
@@ -125,11 +156,7 @@ class VagaRepository:
         consulta = select(Vaga).where(Vaga.id == vaga_id)
         if bloquear:
             consulta = (
-                consulta.options(
-                    lazyload(Vaga.organizacao),
-                    lazyload(Vaga.causa),
-                    lazyload(Vaga.ocorrencias),
-                )
+                consulta.options(lazyload("*"))
                 .with_for_update()
                 .execution_options(populate_existing=True)
             )
@@ -141,6 +168,7 @@ class VagaRepository:
             .where(OcorrenciaVaga.vaga_id == vaga.id)
             .order_by(OcorrenciaVaga.inicio)
             .with_for_update()
+            .execution_options(populate_existing=True)
         )
         set_committed_value(vaga, "ocorrencias", list(self.session.scalars(consulta)))
 
@@ -148,13 +176,11 @@ class VagaRepository:
         consulta = (
             select(Candidatura.id)
             .where(
-                Candidatura.vaga_id == vaga_id, Candidatura.status.in_(STATUS_ATIVOS)
+                Candidatura.vaga_id == vaga_id,
+                Candidatura.status.in_(STATUS_ATIVOS),
             )
             .limit(1)
         )
         if bloquear:
             consulta = consulta.with_for_update()
         return self.session.scalar(consulta) is not None
-
-    def descarregar(self) -> None:
-        self.session.flush()

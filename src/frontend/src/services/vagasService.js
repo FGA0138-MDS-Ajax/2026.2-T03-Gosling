@@ -1,7 +1,8 @@
 import http from './http'
+import { TIPO_MODELO_TERMO } from '../utils/midia'
 
-export async function listarVagas({ pagina = 1, porPagina = 20, causa, modalidade, periodo, signal } = {}) {
-  const filtros = Object.fromEntries(Object.entries({ causa, modalidade, periodo }).filter(([, valor]) => valor))
+export async function listarVagas({ pagina = 1, porPagina = 20, causa, causaId, modalidade, periodo, signal } = {}) {
+  const filtros = Object.fromEntries(Object.entries({ causa, causa_id: causaId, modalidade, periodo }).filter(([, valor]) => valor))
   const { data } = await http.get('/vagas', {
     params: { pagina, por_pagina: porPagina, ...filtros },
     publicRequest: true,
@@ -21,11 +22,6 @@ export async function detalharVaga(id, signal) {
   return data
 }
 
-export async function enviarFotoVaga(file) {
-  const { data } = await http.post('/vagas/fotos', file, { headers: { 'Content-Type': file.type } })
-  return data.url
-}
-
 export async function detalharVagaGestao(id, signal) {
   const { data } = await http.get(`/vagas/${id}/gestao`, { signal })
   return data
@@ -33,5 +29,18 @@ export async function detalharVagaGestao(id, signal) {
 
 export async function atualizarVaga(id, payload) {
   const { data } = await http.put(`/vagas/${id}`, payload)
+  return data
+}
+
+export async function enviarFotoVaga(file) {
+  const { data } = await http.post('/vagas/fotos', file, { headers: { 'Content-Type': file.type } })
+  return data.url
+}
+
+export async function enviarModeloTermo(arquivo) {
+  const { data } = await http.post('/vagas/modelos-termo', arquivo, {
+    headers: { 'Content-Type': TIPO_MODELO_TERMO },
+    params: { nome: arquivo.name },
+  })
   return data
 }

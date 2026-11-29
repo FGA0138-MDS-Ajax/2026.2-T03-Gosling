@@ -1,7 +1,7 @@
 import { criarEncontro } from '../utils/ocorrencias'
 import styles from '../pages/Vagas.module.css'
 
-export default function EncontrosEditor({ encontros, onChange, erro }) {
+export default function EncontrosEditor({ encontros, onChange, erro, bloqueado = false }) {
   function atualizar(id, campo, valor) {
     onChange(encontros.map((item) => {
       if (item.id !== id) return item
@@ -14,7 +14,11 @@ export default function EncontrosEditor({ encontros, onChange, erro }) {
   }
 
   return (
-    <fieldset className={styles.schedule} aria-describedby={erro ? 'encontros-erro' : undefined}>
+    <fieldset
+      className={styles.schedule}
+      disabled={bloqueado}
+      aria-describedby={erro ? 'encontros-erro' : undefined}
+    >
       <legend>Datas e horários dos encontros</legend>
       <p className={styles.scheduleHelp}>
         Selecione cada dia pelo calendário e informe início e fim.

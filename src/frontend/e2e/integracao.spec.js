@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test as base } from '@playwright/test'
 
@@ -45,10 +46,50 @@ function cnpjFicticio() {
   return numeros.join('')
 }
 
-async function captura(page, nome) {
+async function captura(page, nome, { fullPage = true } = {}) {
   const path = test.info().outputPath(nome)
-  await page.screenshot({ path, fullPage: true })
+  await page.screenshot({ path, fullPage })
   await test.info().attach(nome, { path, contentType: 'image/png' })
+}
+
+function botaoEnquadrar(modal) {
+  return modal.getByRole('button', { name: 'Ajustar enquadramento da foto 1', exact: true })
+}
+
+async function abrirEnquadramento(modal) {
+  await botaoEnquadrar(modal).click()
+  const area = modal.getByRole('group', { name: 'Enquadramento da foto 1', exact: true })
+  await expect(area).toHaveAttribute('aria-busy', 'false')
+  return area
+}
+
+async function arrastarFoto(page, area, sentido) {
+  const { x, y, width, height } = await area.boundingBox()
+  const centroX = x + width / 2
+  const centroY = y + height / 2
+  await page.mouse.move(centroX, centroY)
+  await page.mouse.down()
+  await page.mouse.move(centroX + sentido * width, centroY, { steps: 8 })
+  await page.mouse.up()
+}
+
+function modeloTermo(nome) {
+  const objetos = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << >> >>',
+  ]
+  let conteudo = '%PDF-1.4\n'
+  const offsets = []
+  for (const [indice, objeto] of objetos.entries()) {
+    offsets.push(conteudo.length)
+    conteudo += `${indice + 1} 0 obj\n${objeto}\nendobj\n`
+  }
+  const inicioXref = conteudo.length
+  const registros = offsets.map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`)
+  conteudo += `xref\n0 4\n0000000000 65535 f \n${registros.join('')}`
+  conteudo += `trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n${inicioXref}\n%%EOF\n`
+  return { name: nome, mimeType: 'application/pdf', buffer: Buffer.from(conteudo, 'ascii') }
 }
 
 async function cargaSemanal(page, horas) {
@@ -296,7 +337,7 @@ test('publicação mostra erros por campo e salva local longo, carga decimal e e
   await page.getByLabel(/Título da vaga/).fill(titulo)
   await page.getByLabel(/Descrição/).fill('Leitura compartilhada com a comunidade.')
   await page.getByLabel(/Atividades do voluntário/).fill('Organizar livros e apoiar as atividades de leitura.')
-  await page.getByLabel(/Causa/).fill('Educação')
+  await page.getByLabel(/Causa/).selectOption({ label: 'Educação' })
   const local = 'Centro comunitário, Brasília. '.repeat(10).trim()
   expect(local.length).toBeGreaterThan(200)
   await page.getByLabel(/Local ou atividade remota/).fill(local)
@@ -347,4 +388,305 @@ test('publicação mostra erros por campo e salva local longo, carga decimal e e
   await expect(linha.getByText('0', { exact: true })).toBeVisible()
   await linha.locator('summary').click()
   await expect(linha.getByText('Leitura compartilhada com a comunidade.')).toBeVisible()
+})
+
+test('salva rascunho incompleto, protege edição em duas abas e edita mídia da vaga publicada', async ({
+  browser,
+  page,
+  request,
+  ambiente,
+}) => {
+  const cadastro = await request.post(`${api}/api/v1/admin/usuarios`, {
+    headers: ambiente.headers,
+    data: {
+      perfil: 'ORGANIZACAO',
+      nome: 'ONG Rascunhos Teste',
+      email: `rascunhos-${randomUUID()}@example.com`,
+      senha: ambiente.senha,
+      razao_social: 'ONG Rascunhos Teste',
+      cnpj: cnpjFicticio(),
+      area_atuacao: 'Educação',
+      endereco: 'Brasília, Distrito Federal',
+      responsavel: 'Responsável Teste',
+      telefone: '61999990000',
+    },
+  })
+  expect(cadastro.status()).toBe(201)
+  const conta = await cadastro.json()
+  ambiente.criados.push(conta.id)
+
+  const login = await request.post(`${api}/api/v1/auth/login`, {
+    data: { email: conta.email, senha: ambiente.senha },
+  })
+  expect(login.status()).toBe(200)
+  const { access_token, expires_at } = await login.json()
+  await page.context().addInitScript(sessao => {
+    sessionStorage.setItem('volunja:session', JSON.stringify(sessao))
+  }, { access_token, expires_at })
+
+  const titulo = `Rascunho de oficina ${randomUUID().slice(0, 8)}`
+  const data = '2099-11-16'
+  const modal = page.getByRole('dialog')
+
+  const rascunho = await test.step('Salvar a galeria, o termo e o encontro incompleto', async () => {
+    await page.goto('/organizacao/vagas')
+    await page.getByRole('link', { name: 'Publicar vaga', exact: true }).click()
+    await modal.getByLabel('Título da vaga', { exact: true }).fill(titulo)
+    await modal.getByLabel('Data de início do encontro 1', { exact: true }).fill(data)
+    const fotos = [
+      {
+        name: 'comunidade.jpg',
+        mimeType: 'image/jpeg',
+        buffer: await readFile(new URL('../public/design/home-hero.jpg', import.meta.url)),
+      },
+      {
+        name: 'oficina.jpg',
+        mimeType: 'image/jpeg',
+        buffer: await readFile(new URL('../public/design/detalhe-imgImagemDaVaga.png', import.meta.url)),
+      },
+    ]
+    await modal.getByLabel('Fotos da atividade', { exact: true }).setInputFiles(fotos)
+    await modal.getByRole('button', { name: 'Definir foto 2 como capa' }).click()
+    const galeria = modal.getByRole('list', { name: 'Ordem das fotos da vaga' })
+    await expect(galeria.getByRole('listitem').first()).toContainText('oficina.jpg')
+    const capa = botaoEnquadrar(modal).locator('img')
+    await expect(capa).toHaveJSProperty('complete', true)
+    const area = await abrirEnquadramento(modal)
+    const zoom = modal.getByRole('group', { name: 'Zoom da foto 1', exact: true })
+    await area.hover()
+    await page.mouse.wheel(0, -325)
+    await expect(zoom).toContainText('165%')
+    await page.mouse.wheel(0, 325)
+    await expect(zoom).toContainText('100%')
+    await page.mouse.wheel(0, -325)
+    await expect(zoom).toContainText('165%')
+    await arrastarFoto(page, area, 1)
+    await modal.getByRole('button', { name: 'Concluir', exact: true }).click()
+    await expect(capa).toHaveCSS('object-position', '0% 50%')
+    await modal.getByRole('button', { name: 'Adicionar documento exigido' }).click()
+    await modal.getByLabel('Tipo do documento 1', { exact: true }).selectOption('TERMO')
+    await modal.getByLabel('Orientação para o documento 1', { exact: true }).fill('Assine o termo.')
+    await modal.getByLabel('Documento 1 obrigatório', { exact: true }).uncheck()
+    await modal.getByLabel('Anexar PDF do termo 1', { exact: true }).setInputFiles(
+      modeloTermo('modelo-inicial.pdf'),
+    )
+
+    const resposta = page.waitForResponse(response =>
+      response.request().method() === 'POST' && response.url().endsWith('/vagas/rascunhos'),
+    )
+    await modal.getByRole('button', { name: 'Salvar rascunho', exact: true }).click()
+    const resultado = await resposta
+    expect(resultado.status()).toBe(201)
+    const salvo = await resultado.json()
+    expect(salvo.dados.fotos).toHaveLength(2)
+    expect(salvo.dados.enquadramento_fotos[salvo.dados.fotos[0]]).toEqual({
+      x: 0, y: 50, zoom: 1.649,
+    })
+    const termo = salvo.dados.documentos_exigidos[0]
+    expect(termo).toMatchObject({
+      tipo: 'TERMO',
+      obrigatorio: false,
+      orientacao: 'Assine o termo.',
+      modelo: { nome: 'modelo-inicial.pdf', formato: 'application/pdf' },
+    })
+    await expect(modal.getByRole('status')).toContainText('Rascunho salvo em')
+    expect((await request.get(`${api}/api/v1/vagas/${salvo.id}`)).status()).toBe(404)
+    expect((await request.get(`${api}${salvo.dados.fotos[0]}`)).status()).toBe(404)
+    expect((await request.get(`${api}${termo.modelo_url}`)).status()).toBe(404)
+    return salvo
+  })
+
+  await test.step('Reabrir pelo painel e preservar a versão salva em outra aba', async () => {
+    await page.goto('/organizacao/vagas')
+    await page.getByRole('button', { name: 'Rascunhos', exact: true }).click()
+    const linha = page.getByRole('row', { name: titulo })
+    await expect(linha.locator('time')).toBeVisible()
+    await captura(page, 'rascunhos-no-painel.png')
+    await linha.getByRole('link', { name: 'Editar rascunho' }).click()
+    await expect(modal.getByLabel('Data de início do encontro 1')).toHaveValue(data)
+    const capa = botaoEnquadrar(modal).locator('img')
+    await expect.poll(() => capa.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+    await expect(capa).toHaveCSS('object-position', '0% 50%')
+    await expect(modal.getByText(/modelo-inicial\.pdf/)).toBeVisible()
+    const download = page.waitForEvent('download')
+    await modal.getByRole('button', { name: 'Baixar modelo 1', exact: true }).click()
+    expect((await download).suggestedFilename()).toBe('modelo-inicial.pdf')
+
+    const desktop = page.viewportSize()
+    await page.setViewportSize({ width: 390, height: 844 })
+    const area = await abrirEnquadramento(modal)
+    const zoom = modal.getByRole('group', { name: 'Zoom da foto 1', exact: true })
+    await modal.getByRole('button', { name: 'Aumentar zoom da foto 1', exact: true }).click()
+    await expect(zoom).toContainText('175%')
+    await modal.getByRole('button', { name: 'Diminuir zoom da foto 1', exact: true }).click()
+    await expect(zoom).toContainText('165%')
+    await expect
+      .poll(() => modal.evaluate(dialogo => dialogo.scrollWidth <= dialogo.clientWidth))
+      .toBe(true)
+    await area.scrollIntoViewIfNeeded()
+    await captura(page, 'edicao-midia-mobile.png')
+    await area.press('Escape')
+    await expect(botaoEnquadrar(modal)).toBeFocused()
+    await page.setViewportSize(desktop)
+
+    const outra = await page.context().newPage()
+    try {
+      await outra.goto(page.url())
+      const editor = outra.getByRole('dialog')
+      await editor.getByLabel('Descrição', { exact: true }).fill('Descrição salva pela outra aba.')
+      const alteracao = outra.waitForResponse(response =>
+        response.request().method() === 'PATCH' && response.url().endsWith(`/rascunhos/${rascunho.id}`),
+      )
+      await editor.getByRole('button', { name: 'Salvar rascunho', exact: true }).click()
+      expect((await alteracao).status()).toBe(200)
+
+      await modal.getByLabel('Descrição', { exact: true }).fill('Alteração ainda aberta nesta aba.')
+      await modal.getByRole('button', { name: 'Salvar rascunho', exact: true }).click()
+      await expect(modal.getByRole('alert')).toContainText('alterado em outra aba')
+      await expect(modal.getByLabel('Descrição', { exact: true })).toHaveValue('Alteração ainda aberta nesta aba.')
+      await modal.getByRole('button', { name: 'Carregar versão salva' }).click()
+      await expect(modal.getByLabel('Descrição', { exact: true })).toHaveValue('Descrição salva pela outra aba.')
+    } finally {
+      await outra.close()
+    }
+  })
+
+  await test.step('Concluir as informações e tornar a mesma vaga pública', async () => {
+    const campos = [
+      ['Atividades do voluntário', 'Apoiar a oficina de leitura da comunidade.'],
+      ['Local ou atividade remota', 'Biblioteca comunitária'],
+      ['Carga horária (horas)', '3'],
+      ['Número de vagas', '2'],
+      ['Hora de início do encontro 1', '09:00'],
+      ['Data de término do encontro 1', data],
+      ['Hora de término do encontro 1', '12:00'],
+      ['Nome do documento 1', 'Termo de participação'],
+    ]
+    for (const [rotulo, valor] of campos) {
+      await modal.getByLabel(rotulo, { exact: true }).fill(valor)
+    }
+    await modal.getByLabel('Causa', { exact: true }).selectOption({ label: 'Educação' })
+    await modal.getByLabel('Trocar PDF do termo 1', { exact: true }).setInputFiles(
+      modeloTermo('modelo-atualizado.pdf'),
+    )
+
+    const publicacao = page.waitForResponse(response =>
+      response.request().method() === 'POST' && response.url().endsWith(`/rascunhos/${rascunho.id}/publicar`),
+    )
+    await modal.getByRole('button', { name: 'Publicar vaga', exact: true }).click()
+    expect((await publicacao).status()).toBe(200)
+    const publica = await request.get(`${api}/api/v1/vagas/${rascunho.id}`)
+    expect(publica.status()).toBe(200)
+    expect(await publica.json()).toMatchObject({
+      id: rascunho.id,
+      titulo,
+      status: 'ABERTA',
+      fotos: rascunho.dados.fotos,
+      foto_capa: rascunho.dados.fotos[0],
+      documentos_exigidos: [
+        {
+          id: rascunho.dados.documentos_exigidos[0].id,
+          nome: 'Termo de participação',
+          orientacao: 'Assine o termo.',
+          obrigatorio: false,
+          modelo: { nome: 'modelo-atualizado.pdf' },
+        },
+      ],
+    })
+    await expect(modal).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: titulo, exact: true })).toBeVisible()
+  })
+
+  await test.step('Ver a galeria publicada e baixar o termo atualizado', async () => {
+    await page.goto(`/vagas/${rascunho.id}`)
+    const capa = page.getByRole('img', { name: `Atividade de voluntariado: ${titulo}` })
+    await expect.poll(() => capa.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+    await expect(capa).toHaveCSS('object-position', '0% 50%')
+    await page.getByRole('button', { name: 'Ver as 2 fotos' }).click()
+    const galeria = page.getByRole('dialog')
+    await expect(galeria.getByRole('img')).toHaveAttribute('src', rascunho.dados.fotos[0])
+    await galeria.getByRole('button', { name: 'Próxima' }).click()
+    await expect(galeria.getByRole('img')).toHaveAttribute('src', rascunho.dados.fotos[1])
+    await page.keyboard.press('Escape')
+    await expect(page.getByText('Assine o termo.', { exact: true })).toBeVisible()
+    const download = page.waitForEvent('download')
+    await page.getByRole('link', { name: 'Baixar modelo', exact: true }).click()
+    expect((await download).suggestedFilename()).toBe('modelo-atualizado.pdf')
+    await captura(page, 'galeria-e-termo-publicados.png')
+  })
+
+  await test.step('Editar a galeria e trocar o PDF pelo painel de vagas publicadas', async () => {
+    await page.goto('/organizacao/vagas')
+    await page.getByRole('button', { name: `Editar ${titulo}`, exact: true }).click()
+    await expect(modal).toHaveAccessibleName('Editar vaga')
+    await expect(modal.getByText(/modelo-atualizado\.pdf/)).toBeVisible()
+    const tituloEditado = 'Oficina de leitura comunitária'
+    await modal.getByLabel('Título da vaga', { exact: true }).fill(tituloEditado)
+    await modal.getByRole('button', { name: 'Remover foto 1', exact: true }).click()
+    await modal.getByLabel('Fotos da atividade', { exact: true }).setInputFiles({
+      name: 'atividade.jpg',
+      mimeType: 'image/jpeg',
+      buffer: await readFile(new URL('../public/design/detalhe-imgImagemDaVaga1.png', import.meta.url)),
+    })
+    await modal.getByRole('button', { name: 'Definir foto 2 como capa' }).click()
+    const area = await abrirEnquadramento(modal)
+    await area.hover()
+    await page.mouse.wheel(0, -325)
+    await expect(modal.getByRole('group', { name: 'Zoom da foto 1', exact: true }))
+      .toContainText('165%')
+    await arrastarFoto(page, area, -1)
+    await modal.getByRole('button', { name: 'Concluir', exact: true }).click()
+    await modal.getByLabel('Trocar PDF do termo 1', { exact: true }).setInputFiles(
+      modeloTermo('termo-de-participacao.pdf'),
+    )
+
+    const edicao = page.waitForResponse(response =>
+      response.request().method() === 'PUT' && response.url().endsWith(`/vagas/${rascunho.id}`),
+    )
+    await modal.getByRole('button', { name: 'Salvar alterações', exact: true }).click()
+    const salva = await edicao
+    expect(salva.status(), await salva.text()).toBe(200)
+    await expect(page.getByText('Alterações salvas.', { exact: true })).toBeVisible()
+
+    const publica = await (await request.get(`${api}/api/v1/vagas/${rascunho.id}`)).json()
+    expect(publica.titulo).toBe(tituloEditado)
+    expect(publica.fotos).toEqual([publica.foto_capa, rascunho.dados.fotos[1]])
+    expect(publica.enquadramento_fotos[publica.foto_capa]).toEqual({
+      x: 100, y: 50, zoom: 1.649,
+    })
+    expect(publica.documentos_exigidos[0]).toMatchObject({
+      id: rascunho.dados.documentos_exigidos[0].id,
+      modelo: { nome: 'termo-de-participacao.pdf' },
+    })
+    expect((await request.get(`${api}${publica.foto_capa}`)).status()).toBe(200)
+    expect((await request.get(`${api}${rascunho.dados.fotos[0]}`)).status()).toBe(404)
+
+    await page.getByRole('button', { name: `Editar ${tituloEditado}`, exact: true }).click()
+    await expect(botaoEnquadrar(modal).locator('img')).toHaveCSS('object-position', '100% 50%')
+    await expect(modal.getByText(/termo-de-participacao\.pdf/)).toBeVisible()
+    await page.setViewportSize({ width: 1440, height: 1450 })
+    await abrirEnquadramento(modal)
+    await modal.getByRole('button', { name: 'Salvar alterações', exact: true })
+      .scrollIntoViewIfNeeded()
+    await captura(page, 'review-108-editar-vaga.png')
+
+    const visitante = await browser.newPage({ viewport: { width: 1440, height: 1660 } })
+    try {
+      await visitante.goto(new URL(`/vagas/${rascunho.id}`, page.url()).href)
+      const capa = visitante.getByRole('img', { name: `Atividade de voluntariado: ${tituloEditado}` })
+      await expect.poll(() => capa.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+      await expect(capa).toHaveCSS('object-position', '100% 50%')
+      await expect(capa).toHaveCSS('transform', 'matrix(1.649, 0, 0, 1.649, 0, 0)')
+      await expect.poll(() => capa.evaluate(img => {
+        const moldura = img.parentElement
+        return moldura.offsetWidth / moldura.offsetHeight
+      })).toBeCloseTo(16 / 9, 2)
+      const download = visitante.waitForEvent('download')
+      await visitante.getByRole('link', { name: 'Baixar modelo', exact: true }).click()
+      expect((await download).suggestedFilename()).toBe('termo-de-participacao.pdf')
+      await captura(visitante, 'review-108-vaga-publica.png', { fullPage: false })
+    } finally {
+      await visitante.close()
+    }
+  })
 })

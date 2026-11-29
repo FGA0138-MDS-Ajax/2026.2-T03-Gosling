@@ -52,6 +52,13 @@ class Cenario:
         self.sufixo = sufixo
         self.causa = f"Causa concorrência {sufixo}"
         self.usuarios: list[int] = []
+        with sessionmaker(engine)() as sessao:
+            causa = Causa(
+                nome=self.causa, nome_normalizado=self.causa.casefold(), ativo=True
+            )
+            sessao.add(causa)
+            sessao.commit()
+            self.causa_id = causa.id
 
     def criar_conta(self, modelo, nome: str) -> dict:
         with sessionmaker(self.engine)() as sessao:
@@ -74,7 +81,7 @@ class Cenario:
                 "titulo": titulo,
                 "descricao": "Vaga criada pelo teste de concorrência",
                 "atividades": "Atividades de apoio realizadas pelo voluntário",
-                "causa": self.causa,
+                "causa_id": self.causa_id,
                 "modalidade": "PRESENCIAL",
                 "local": "Brasília - DF",
                 "periodo": "MANHA",
@@ -90,7 +97,7 @@ class Cenario:
         with sessionmaker(self.engine)() as sessao:
             # As vagas, os encontros e as candidaturas saem em cascata.
             sessao.execute(delete(Usuario).where(Usuario.id.in_(self.usuarios)))
-            sessao.execute(delete(Causa).where(Causa.nome == self.causa))
+            sessao.execute(delete(Causa).where(Causa.id == self.causa_id))
             sessao.commit()
 
 

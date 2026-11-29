@@ -2,7 +2,7 @@
 .card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px #0000000d, 0 16px 40px #0000001a; }
 .card:focus-within { outline: 3px solid var(--action); outline-offset: 3px; }
 .media { position: relative; aspect-ratio: 16 / 10; background: #e8e8ed; flex: none; }
-.media > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media > .foto { position: absolute; inset: 0; }
 .placeholder { height: 100%; display: grid; place-items: center; background: linear-gradient(135deg, #e3f4f1, #bfe9e3); }
 .chip { position: absolute; top: 14px; left: 14px; height: 30px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; background: #ffffffc7; backdrop-filter: blur(20px) saturate(180%); font-size: 13px; font-weight: 600; color: #1d1d1f; }
 .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }

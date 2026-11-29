@@ -1,40 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
-import { atualizarVaga, detalharVagaGestao } from '../services/vagasService'
+import { useRef, useState } from 'react'
+import { useCausas } from '../hooks/useCausas'
+import { atualizarVaga } from '../services/vagasService'
 import styles from '../pages/Vagas.module.css'
 import Modal from './ui/Modal'
-import VagaFormDialog from './VagaFormDialog'
+import PublicacaoVagaDialog from './PublicacaoVagaDialog'
 
 export default function GerenciarVagaDialog({ vaga, encerrar, fechar, concluido }) {
   if (encerrar) return <EncerrarVaga vaga={vaga} fechar={fechar} concluido={concluido} />
-  return <CarregarEdicao id={vaga.id} fechar={fechar} concluido={concluido} />
+  return <EditarVaga id={vaga.id} fechar={fechar} concluido={concluido} />
 }
 
-function CarregarEdicao({ id, fechar, concluido }) {
-  const [tentativa, tentar] = useState(0)
-  const [resposta, setResposta] = useState(null)
-  useEffect(() => {
-    const controller = new AbortController()
-    detalharVagaGestao(id, controller.signal)
-      .then(vaga => { if (!controller.signal.aborted) setResposta({ tentativa, vaga }) })
-      .catch(failure => {
-        if (!controller.signal.aborted) setResposta({ tentativa, failure })
-      })
-    return () => controller.abort()
-  }, [id, tentativa])
-
-  if (resposta?.tentativa === tentativa && resposta.vaga) {
-    return <VagaFormDialog vaga={resposta.vaga} fechar={fechar} concluido={concluido} />
-  }
-
+function EditarVaga({ id, fechar, concluido }) {
+  const catalogo = useCausas()
   return (
-    <Modal title="Editar vaga" onClose={fechar}>
-      {resposta?.tentativa === tentativa ? (
-        <>
-          <p role="alert" className={styles.error}>Não foi possível carregar os dados da vaga.</p>
-          <button type="button" onClick={() => tentar(atual => atual + 1)}>Tentar novamente</button>
-        </>
-      ) : <p role="status">Carregando os dados da vaga…</p>}
-    </Modal>
+    <PublicacaoVagaDialog
+      catalogo={catalogo}
+      vagaId={id}
+      onClose={fechar}
+      onEditada={concluido}
+    />
   )
 }
 

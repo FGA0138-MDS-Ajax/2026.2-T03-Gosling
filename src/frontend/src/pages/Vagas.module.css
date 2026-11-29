@@ -133,8 +133,190 @@
   .formGrid { grid-template-columns: 1fr; }
   .formActions { align-items: stretch; flex-direction: column-reverse; }
 }
-.mediaFields { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 24px; }
+.mediaFields {
+  display: grid;
+  gap: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: 24px;
+}
 .mediaFields h3 { font-size: 17px; margin: 0 0 16px; }
 .mediaFields small, .mediaFields li { font-size: 13px; color: var(--muted); line-height: 1.5; }
-.documentFields { border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px; margin: 16px 0; }
+.documentFields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.documentFields legend {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.documentFields :is(input[type='text'], input[type='url'], input:not([type]), select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.documentRequired {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.nomeModelo {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 650;
+}
+
 .documentFields button { align-self: flex-start; }
+.fotosDaVaga {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 12px;
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.fotosDaVaga li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.fotoPrevia {
+  position: relative;
+  display: grid;
+  width: 100%;
+  place-items: center;
+  background: var(--page);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+button.fotoPrevia {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.abrirRecorte {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.fotoPrevia:hover:not(:disabled) .abrirRecorte {
+  background: var(--action);
+  color: var(--surface);
+}
+
+.midiaAcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.editorFoto {
+  display: grid;
+  gap: 8px;
+}
+
+.areaRecorte {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #172725;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.areaRecorte:active { cursor: grabbing; }
+.areaRecorte[aria-disabled='true'] { cursor: default; touch-action: auto; }
+.areaRecorte:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+
+.molduraRecorte {
+  position: relative;
+  width: 88%;
+  pointer-events: none;
+}
+
+.molduraRecorte img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  opacity: 0;
+}
+
+.molduraRecorte img[style] { opacity: 1; }
+
+.molduraRecorte::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid white;
+  box-shadow: 0 0 0 200vmax rgb(0 0 0 / 54%);
+  content: '';
+}
+
+.acoesRecorte,
+.controleZoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acoesRecorte {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.controleZoom { gap: 4px; }
+.controleZoom span { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
+
+.acoesRecorte button {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+}
+
+.controleZoom button { width: 44px; font-size: 19px; }
+.acoesRecorte button:hover:not(:disabled) { background: var(--page); }
+.acoesRecorte button:disabled { opacity: .5; }
+.acoesRecorte .concluirRecorte {
+  color: var(--action);
+  border-color: var(--action);
+}
