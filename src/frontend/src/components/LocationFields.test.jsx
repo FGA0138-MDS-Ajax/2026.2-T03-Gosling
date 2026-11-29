@@ -23,6 +23,25 @@ function Form({ inicial = {}, onChange = () => {} }) {
 }
 
 describe('endereço detalhado', () => {
+  it('formata o CEP salvo e colado e remove o endereço do CEP anterior ao trocar', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Form inicial={{ cep: '70000001', logradouro: 'Rua anterior', numero: '12',
+      complemento: 'Sala antiga', bairro: 'Bairro anterior', cidade: 'Brasília',
+      estado: 'DF', latitude: '-15.8', longitude: '-48.1' }} onChange={onChange} />)
+    const cep = screen.getByLabelText('CEP')
+    expect(cep).toHaveValue('70000-001')
+    await user.clear(cep)
+    await user.paste('70910-900')
+    expect(cep).toHaveValue('70910-900')
+    expect(screen.getByLabelText('Logradouro')).toHaveValue('')
+    expect(screen.getByLabelText('Número ou S/N')).toHaveValue('')
+    expect(screen.getByLabelText('Complemento')).toHaveValue('')
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+      cep: '70910900', latitude: '', longitude: '', cidade: '', estado: '',
+    }))
+  })
+
   it('consulta somente por ação explícita e mantém correção manual', async () => {
     const user = userEvent.setup()
     consultarCep.mockResolvedValue({
@@ -43,6 +62,30 @@ describe('endereço detalhado', () => {
     await user.clear(screen.getByLabelText('Logradouro'))
     await user.type(screen.getByLabelText('Logradouro'), 'Rua corrigida')
     expect(screen.getByLabelText('Logradouro')).toHaveValue('Rua corrigida')
+  })
+  it('permite apagar junto ao hífen e limita a colagem a oito dígitos', async () => {
+    const user = userEvent.setup()
+    render(<Form inicial={{ cep: '70910900' }} />)
+    const cep = screen.getByLabelText('CEP')
+    await user.click(cep)
+    cep.setSelectionRange(6, 6)
+    await user.keyboard('{Backspace}')
+    expect(cep).toHaveValue('70919-00')
+    await user.clear(cep)
+    await user.paste('709109001234')
+    expect(cep).toHaveValue('70910-900')
+  })
+  it('preserva endereço e coordenadas ao colar o mesmo CEP com máscara', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<Form inicial={{ cep: '70910900', logradouro: 'Rua salva', latitude: '-15.8', longitude: '-48.1' }} onChange={onChange} />)
+    const cep = screen.getByLabelText('CEP')
+    await user.click(cep)
+    await user.keyboard('{Control>}a{/Control}')
+    await user.paste('70910-900')
+    expect(cep).toHaveValue('70910-900')
+    expect(screen.getByLabelText('Logradouro')).toHaveValue('Rua salva')
+    expect(onChange).not.toHaveBeenCalled()
   })
   it('não confirma falha e permite preencher sem o serviço', async () => {
     consultarCep.mockRejectedValue(new Error('CEP não encontrado. Preencha manualmente.'))

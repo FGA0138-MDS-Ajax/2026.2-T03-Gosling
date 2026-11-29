@@ -11,6 +11,10 @@ export const CAMPOS_ENDERECO = {
   estado: 2,
 }
 
+export function formatarCep(valor) {
+  return String(valor ?? '').replace(/\D/g, '').slice(0, 8).replace(/^(\d{5})(\d)/, '$1-$2')
+}
+
 export function localizacaoInicial(valor, cidade = '', estado = '') {
   return Object.fromEntries(
     [...Object.keys(CAMPOS_ENDERECO), 'latitude', 'longitude', 'origem_coordenadas'].map(campo => [
@@ -90,7 +94,7 @@ export function textoEndereco(localizacao) {
     bairro,
     regiao_administrativa !== bairro ? regiao_administrativa : '',
     [cidade, estado].filter(Boolean).join(' / '),
-    cep,
+    formatarCep(cep),
   ]
     .filter(Boolean)
     .join(' · ')

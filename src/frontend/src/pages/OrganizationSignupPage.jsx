@@ -4,7 +4,7 @@ import PasswordChecklist from '../components/PasswordChecklist'
 import PhoneInput from '../components/PhoneInput'
 import LocationFields from '../components/LocationFields'
 import OrganizationCauseField from '../components/OrganizationCauseField'
-import { localizacaoPayload, validarLocalizacao } from '../utils/localizacao'
+import { CAMPOS_ENDERECO, localizacaoPayload, textoEndereco, validarLocalizacao } from '../utils/localizacao'
 import { registerOrganization } from '../services/organizationService'
 import styles from './OrganizationSignup.module.css'
 import { organizationFields as fields, validCnpj } from '../utils/organizationFields'
@@ -32,6 +32,14 @@ export default function OrganizationSignupPage() {
       const next = { ...current }
       delete next[name]
       return next
+    })
+  }
+
+  function changeLocation(localizacao) {
+    setValues(current => {
+      const mudou = Object.keys(CAMPOS_ENDERECO).some(campo =>
+        (localizacao?.[campo] ?? '') !== (current.localizacao?.[campo] ?? ''))
+      return { ...current, localizacao, ...(mudou && { endereco: textoEndereco(localizacao) }) }
     })
   }
 
@@ -203,7 +211,7 @@ export default function OrganizationSignupPage() {
               </div>
               <LocationFields
                 value={values.localizacao}
-                onChange={value => change('localizacao', value)}
+                onChange={changeLocation}
                 errors={errors}
                 disabled={pending}
               />

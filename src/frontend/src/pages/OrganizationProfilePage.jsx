@@ -4,7 +4,7 @@ import PhoneInput from '../components/PhoneInput'
 import LocationFields from '../components/LocationFields'
 import OrganizationCauseField from '../components/OrganizationCauseField'
 import OrganizationMediaFields from '../components/OrganizationMediaFields'
-import { localizacaoPayload, validarLocalizacao } from '../utils/localizacao'
+import { CAMPOS_ENDERECO, localizacaoPayload, textoEndereco, validarLocalizacao } from '../utils/localizacao'
 import { useAuth } from '../hooks/useAuth'
 import { getOrganization, updateOrganization } from '../services/organizationService'
 import { organizationFields, validCnpj } from '../utils/organizationFields'
@@ -12,6 +12,7 @@ import { PHONE_ERROR, phoneDigits, validPhone } from '../utils/accountFields'
 import styles from './OrganizationSignup.module.css'
 
 const fields = organizationFields.filter(field => field.name !== 'senha')
+const dateFormatter = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' })
 
 export default function OrganizationProfilePage() {
   const [organization, setOrganization] = useState(null)
@@ -57,6 +58,16 @@ export default function OrganizationProfilePage() {
 
   function change(name, value) {
     setValues(current => ({ ...current, [name]: value }))
+    setSaved(false)
+    setMessage('')
+  }
+
+  function changeLocation(localizacao) {
+    setValues(current => {
+      const mudou = Object.keys(CAMPOS_ENDERECO).some(campo =>
+        (localizacao?.[campo] ?? '') !== (current.localizacao?.[campo] ?? ''))
+      return { ...current, localizacao, ...(mudou && { endereco: textoEndereco(localizacao) }) }
+    })
     setSaved(false)
     setMessage('')
   }
@@ -180,13 +191,15 @@ export default function OrganizationProfilePage() {
         )}
         {!loading && !loadError && organization && (
           <>
-            <dl>
-              <dt>Tipo de organização</dt>
-              <dd>{organization.tipo === 'ONG' ? 'ONG' : 'Projeto social'}</dd>
-              <dt>Homologação</dt>
-              <dd>{organization.homologada ? 'Homologada' : 'Pendente'}</dd>
+            <dl className={styles.accountSummary}>
+              <div><dt>Tipo de organização</dt>
+                <dd>{organization.tipo === 'ONG' ? 'ONG' : 'Projeto social'}</dd></div>
+              <div><dt>Situação do cadastro</dt>
+                <dd>{!organization.homologada ? 'Aguardando aprovação'
+                  : organization.origem_homologacao === 'AUTOMATICA' ? 'Aprovado automaticamente'
+                    : organization.origem_homologacao === 'ADMIN' ? 'Aprovado pela administração' : 'Aprovado'}</dd></div>
             </dl>
-            <p>Tipo de organização e homologação são definidos pelo sistema.</p>
+            {organization.homologada_em && <p>Aprovação em {dateFormatter.format(new Date(organization.homologada_em))}.</p>}
             {organization.homologada && <Link to={`/organizacoes/${organization.id}`}>Ver perfil público</Link>}
             <form
               ref={formRef}
@@ -257,7 +270,7 @@ export default function OrganizationProfilePage() {
                 </div>
                 <LocationFields
                   value={values.localizacao}
-                  onChange={value => change('localizacao', value)}
+                  onChange={changeLocation}
                   errors={errors}
                   disabled={pending}
                 />
@@ -290,7 +303,8 @@ export default function OrganizationProfilePage() {
                       ['telefone_publico', 'Telefone público', 'tel', 20],
                     ].map(([name, label, type, maxLength]) => <div className={styles.field} key={name}>
                       <label htmlFor={name}>{label}</label>
-                      <input id={name} name={name} type={type} maxLength={maxLength} value={values[name] ?? ''} onChange={event => change(name, event.target.value)} aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `${name}-error` : undefined} />
+                      {name === 'telefone_publico' ? <PhoneInput id={name} name={name} value={values[name] ?? ''} onValueChange={value => change(name, value)} aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `${name}-error` : undefined} />
+                        : <input id={name} name={name} type={type} maxLength={maxLength} value={values[name] ?? ''} onChange={event => change(name, event.target.value)} aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `${name}-error` : undefined} />}
                       {errors[name] && <span className={styles.error} id={`${name}-error`}>{errors[name]}</span>}
                     </div>)}
                   </div>
