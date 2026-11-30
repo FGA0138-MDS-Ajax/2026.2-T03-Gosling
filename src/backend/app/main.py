@@ -1,4 +1,6 @@
 import asyncio
+import logging
+import os
 from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
@@ -16,6 +18,21 @@ from app.usuarios.router import router as usuarios_router
 from app.usuarios.voluntarios import router as voluntarios_router
 from app.vagas.router import router as vagas_router
 from app.organizacoes.router import router as organizacoes_router
+
+
+def configurar_logs() -> None:
+    """Mostra os registros da aplicação junto aos do uvicorn."""
+    logger = logging.getLogger("app")
+    if not logger.handlers:
+        saida = logging.StreamHandler()
+        saida.setFormatter(
+            logging.Formatter("%(levelname)s:     %(name)s - %(message)s")
+        )
+        logger.addHandler(saida)
+    logger.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
+
+
+configurar_logs()
 
 
 @asynccontextmanager
@@ -43,6 +60,7 @@ app.include_router(midia_router, prefix="/api/v1")
 app.include_router(notificacoes_router, prefix="/api/v1")
 
 app.include_router(organizacoes_router, prefix="/api/v1")
+
 
 @app.get("/api/v1/health")
 def health() -> dict[str, str]:

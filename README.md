@@ -308,6 +308,8 @@ apenas registrado no log da API, que é o comportamento do desenvolvimento e do
 CI. Em produção, use um serviço de envio pela porta 587 com STARTTLS
 (`SMTP_SEGURANCA=ssl` usa a porta 465) e configure SPF e DKIM do domínio do
 remetente. `APP_URL` define o endereço público usado nos links dos e-mails.
+Os registros da aplicação, inclusive os de envio, aparecem em
+`docker compose logs api`; `LOG_LEVEL` (padrão `INFO`) controla o nível.
 
 A migração `0013_notificacoes` cria a tabela `notificacoes`, ligada ao
 destinatário com exclusão em cascata e indexada por destinatário e leitura.
