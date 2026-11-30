@@ -1,0 +1,167 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import App from '../App'
+import { useAuth } from '../hooks/useAuth'
+import { getProfile } from '../services/authService'
+import http from '../services/http'
+
+vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
+vi.mock('../services/authService', () => ({ getProfile: vi.fn() }))
+
+const ong = { id: 1, nome: 'ONG Teste', perfil: 'ORGANIZACAO', tipo: 'ONG' }
+const voluntario = { id: 2, nome: 'Ana', perfil: 'VOLUNTARIO' }
+
+function aviso(id, campos = {}) {
+  return {
+    id,
+    tipo: 'NOVA_CANDIDATURA',
+    titulo: 'Nova candidatura recebida',
+    mensagem: `Uma pessoa voluntária se candidatou à vaga “Vaga ${id}”.`,
+    link: '/organizacao/vagas',
+    lida: false,
+    lida_em: null,
+    criado_em: '2026-11-29T13:30:00Z',
+    ...campos,
+  }
+}
+
+function lista(itens, { total = itens.length, naoLidas, pagina = 1 } = {}) {
+  return {
+    data: {
+      itens,
+      total,
+      total_nao_lidas: naoLidas ?? itens.filter((item) => !item.lida).length,
+      pagina,
+      por_pagina: 20,
+    },
+  }
+}
+
+function abrir(caminho, usuario = ong) {
+  useAuth.mockReturnValue({ usuario, loading: false })
+  return render(
+    <MemoryRouter initialEntries={[caminho]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+beforeEach(() => {
+  vi.restoreAllMocks()
+  getProfile.mockResolvedValue({})
+})
+
+describe('notificações', () => {
+  it('lista os avisos da organização, com data de Brasília e link interno', async () => {
+    const get = vi.spyOn(http, 'get').mockResolvedValue(lista([aviso(2), aviso(1, { lida: true })]))
+    abrir('/organizacao/notificacoes')
+
+    const itens = await screen.findAllByRole('listitem')
+    expect(get).toHaveBeenCalledWith('/notificacoes/me', expect.objectContaining({ params: { pagina: 1, por_pagina: 20 } }))
+    expect(screen.getByRole('status')).toHaveTextContent('1 aviso não lido.')
+    expect(itens).toHaveLength(2)
+    expect(within(itens[0]).getByText('Não lido')).toBeInTheDocument()
+    expect(within(itens[0]).getByText('29/11/2026, 10:30')).toBeInTheDocument()
+    expect(within(itens[0]).getByRole('link', { name: 'Abrir' })).toHaveAttribute('href', '/organizacao/vagas')
+    expect(within(itens[1]).queryByText('Não lido')).not.toBeInTheDocument()
+    expect(within(itens[1]).queryByRole('button', { name: 'Marcar como lido' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Notificações' })).toHaveAttribute('href', '/organizacao/notificacoes')
+  })
+
+  it('marca um aviso e depois todos como lidos', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(http, 'get').mockResolvedValue(lista([aviso(3), aviso(2)]))
+    const post = vi.spyOn(http, 'post').mockImplementation(async (url) => (
+      url === '/notificacoes/3/leitura'
+        ? { data: aviso(3, { lida: true, lida_em: '2026-11-29T14:00:00Z' }) }
+        : { data: { marcadas: 1 } }
+    ))
+    abrir('/organizacao/notificacoes')
+
+    const [primeiro] = await screen.findAllByRole('listitem')
+    await user.click(within(primeiro).getByRole('button', { name: 'Marcar como lido' }))
+    expect(post).toHaveBeenCalledWith('/notificacoes/3/leitura')
+    expect(within(primeiro).queryByText('Não lido')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('1 aviso não lido.')
+
+    await user.click(screen.getByRole('button', { name: 'Marcar todos como lidos' }))
+    expect(post).toHaveBeenCalledWith('/notificacoes/me/leitura')
+    expect(screen.queryByText('Não lido')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Nenhum aviso pendente.')
+    expect(screen.queryByRole('button', { name: 'Marcar todos como lidos' })).not.toBeInTheDocument()
+  })
+
+  it('mantém o aviso como não lido quando a marcação falha', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(http, 'get').mockResolvedValue(lista([aviso(1)]))
+    vi.spyOn(http, 'post').mockRejectedValue(new Error('rede'))
+    abrir('/organizacao/notificacoes')
+
+    const [item] = await screen.findAllByRole('listitem')
+    await user.click(within(item).getByRole('button', { name: 'Marcar como lido' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível marcar o aviso como lido')
+    expect(within(item).getByText('Não lido')).toBeInTheDocument()
+  })
+
+  it('mostra a falha de carregamento e permite tentar novamente', async () => {
+    const user = userEvent.setup()
+    const get = vi.spyOn(http, 'get')
+      .mockRejectedValueOnce(new Error('rede'))
+      .mockResolvedValueOnce(lista([aviso(1)]))
+    abrir('/organizacao/notificacoes')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar seus avisos.')
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    expect(await screen.findAllByRole('listitem')).toHaveLength(1)
+    expect(get).toHaveBeenCalledTimes(2)
+  })
+
+  it('carrega a próxima página sem repetir avisos', async () => {
+    const user = userEvent.setup()
+    const primeiros = Array.from({ length: 20 }, (_, indice) => aviso(30 - indice))
+    const get = vi.spyOn(http, 'get')
+      .mockResolvedValueOnce(lista(primeiros, { total: 21 }))
+      .mockResolvedValueOnce(lista([aviso(10)], { total: 21, naoLidas: 21, pagina: 2 }))
+    abrir('/organizacao/notificacoes')
+
+    expect(await screen.findAllByRole('listitem')).toHaveLength(20)
+    await user.click(screen.getByRole('button', { name: 'Carregar mais' }))
+    expect(await screen.findByText(/Vaga 10/)).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(21)
+    expect(get).toHaveBeenLastCalledWith('/notificacoes/me', expect.objectContaining({ params: { pagina: 2, por_pagina: 20 } }))
+    expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument()
+  })
+
+  it('não transforma link externo em atalho', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue(lista([
+      aviso(1, { link: 'https://exemplo.com' }),
+      aviso(2, { link: '//exemplo.com' }),
+    ]))
+    abrir('/organizacao/notificacoes')
+
+    expect(await screen.findAllByRole('listitem')).toHaveLength(2)
+    expect(screen.queryByRole('link', { name: 'Abrir' })).not.toBeInTheDocument()
+  })
+
+  it('substitui a página provisória do voluntário pela lista real', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue(lista([]))
+    abrir('/voluntario/notificacoes', voluntario)
+
+    expect(await screen.findByText('Você ainda não recebeu avisos.')).toBeInTheDocument()
+    expect(screen.queryByText('Este recurso ainda está em desenvolvimento.')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Notificações' })).toHaveAttribute('href', '/voluntario/notificacoes')
+    expect(screen.getByRole('navigation', { name: 'Navegação do voluntário' })).toBeInTheDocument()
+  })
+
+  it('leva da área da organização até as notificações', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(http, 'get').mockResolvedValue(lista([]))
+    abrir('/organizacao')
+
+    const painel = screen.getByRole('region', { name: 'Painel da organização' })
+    await user.click(within(painel).getByRole('link', { name: 'Notificações' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Notificações' })).toBeInTheDocument()
+  })
+})

@@ -30,6 +30,13 @@ services:
       DATABASE_URL: mysql+pymysql://volunja:${MYSQL_PASSWORD:?Defina MYSQL_PASSWORD}@db:3306/volunja
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY no arquivo .env da raiz}
       UPLOAD_DIR: /app/uploads
+      APP_URL: ${APP_URL:-http://localhost:${WEB_PORT:-8080}}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORTA: ${SMTP_PORTA:-}
+      SMTP_SEGURANCA: ${SMTP_SEGURANCA:-starttls}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_SENHA: ${SMTP_SENHA:-}
+      SMTP_REMETENTE: ${SMTP_REMETENTE:-}
     volumes:
       - media_data:/app/uploads
     depends_on:
