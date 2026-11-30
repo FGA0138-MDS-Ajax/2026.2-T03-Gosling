@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 
@@ -51,6 +53,8 @@ class AdminService:
                 perfil=Perfil.ORGANIZACAO,
                 tipo=TipoOrganizacao.ONG,
                 consentimento_termos=False,
+                homologada_em=datetime.now(UTC) if dados.homologada else None,
+                origem_homologacao="ADMIN" if dados.homologada else None,
             )
             aplicar_localizacao(usuario, dados.localizacao)
         elif dados.perfil == Perfil.VOLUNTARIO:

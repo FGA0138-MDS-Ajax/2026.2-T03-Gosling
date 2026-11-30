@@ -8,7 +8,9 @@ from app.usuarios.repository import UsuarioRepository
 from app.usuarios.schemas import (
     AtualizarOrganizacaoRequest,
     CadastroOrganizacaoRequest,
+    EdicaoOrganizacaoRequest,
     OrganizacaoPublica,
+    PerfilPublicoOrganizacao,
     UsuarioPublico,
 )
 from app.usuarios.service import OrganizacaoService
@@ -53,6 +55,27 @@ def atualizar_organizacao_me(
 ) -> OrganizacaoPublica:
     response.headers["Cache-Control"] = "no-store"
     return service.atualizar(usuario.id, payload)
+
+
+@router.patch("/organizacoes/me", response_model=OrganizacaoPublica)
+def editar_organizacao_me(
+    payload: EdicaoOrganizacaoRequest,
+    response: Response,
+    usuario: Annotated[UsuarioPublico, Depends(require_perfil(Perfil.ORGANIZACAO))],
+    service: Annotated[OrganizacaoService, Depends(get_organizacao_service)],
+) -> OrganizacaoPublica:
+    response.headers["Cache-Control"] = "no-store"
+    return service.atualizar(usuario.id, payload)
+
+
+@router.get("/organizacoes/{organizacao_id}", response_model=PerfilPublicoOrganizacao)
+def consultar_organizacao_publica(
+    organizacao_id: int,
+    response: Response,
+    service: Annotated[OrganizacaoService, Depends(get_organizacao_service)],
+) -> PerfilPublicoOrganizacao:
+    response.headers["Cache-Control"] = "public, no-cache"
+    return service.consultar_publico(organizacao_id)
 
 
 @router.get("/admin/me", response_model=UsuarioPublico)

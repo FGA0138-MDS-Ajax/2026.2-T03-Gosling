@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PhoneInput from '../components/PhoneInput'
 import LocationFields from '../components/LocationFields'
-import { localizacaoPayload, validarLocalizacao } from '../utils/localizacao'
+import OrganizationCauseField from '../components/OrganizationCauseField'
+import OrganizationMediaFields from '../components/OrganizationMediaFields'
+import { CAMPOS_ENDERECO, localizacaoPayload, textoEndereco, validarLocalizacao } from '../utils/localizacao'
 import { useAuth } from '../hooks/useAuth'
 import { getOrganization, updateOrganization } from '../services/organizationService'
 import { organizationFields, validCnpj } from '../utils/organizationFields'
@@ -10,6 +12,7 @@ import { PHONE_ERROR, phoneDigits, validPhone } from '../utils/accountFields'
 import styles from './OrganizationSignup.module.css'
 
 const fields = organizationFields.filter(field => field.name !== 'senha')
+const dateFormatter = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' })
 
 export default function OrganizationProfilePage() {
   const [organization, setOrganization] = useState(null)
@@ -18,6 +21,7 @@ export default function OrganizationProfilePage() {
   const [loadError, setLoadError] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [pending, setPending] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
   const [saved, setSaved] = useState(false)
@@ -58,20 +62,43 @@ export default function OrganizationProfilePage() {
     setMessage('')
   }
 
+  function changeLocation(localizacao) {
+    setValues(current => {
+      const mudou = Object.keys(CAMPOS_ENDERECO).some(campo =>
+        (localizacao?.[campo] ?? '') !== (current.localizacao?.[campo] ?? ''))
+      return { ...current, localizacao, ...(mudou && { endereco: textoEndereco(localizacao) }) }
+    })
+    setSaved(false)
+    setMessage('')
+  }
+
   async function submit(event) {
     event.preventDefault()
-    if (submitting.current) return
+    if (submitting.current || uploading) return
     const payload = Object.fromEntries(
-      fields.map(({ name }) => [name, (values[name] ?? '').trim()]),
+      fields.filter(({ name }) => values[name] !== organization[name])
+        .map(({ name }) => [name, (values[name] ?? '').trim()]),
     )
-    payload.cnpj = payload.cnpj.toUpperCase().replace(/[./-]/g, '')
-    payload.telefone = phoneDigits(payload.telefone)
-    payload.email = payload.email.toLowerCase()
-    payload.descricao = (values.descricao ?? '').trim()
-    if (Object.hasOwn(values, 'localizacao'))
+    const publicFields = ['descricao', 'logo_url', 'capa_url', 'galeria', 'causa_ids',
+      'site', 'instagram', 'email_publico', 'telefone_publico']
+    for (const name of publicFields) {
+      if (JSON.stringify(values[name]) !== JSON.stringify(organization[name]))
+        payload[name] = typeof values[name] === 'string' ? values[name].trim() : values[name]
+    }
+    if (Object.hasOwn(payload, 'cnpj')) payload.cnpj = payload.cnpj.toUpperCase().replace(/[./-]/g, '') || null
+    if (Object.hasOwn(payload, 'razao_social')) payload.razao_social ||= null
+    if (Object.hasOwn(payload, 'telefone')) payload.telefone = phoneDigits(payload.telefone)
+    if (Object.hasOwn(payload, 'email')) payload.email = payload.email.toLowerCase()
+    for (const name of ['site', 'instagram', 'email_publico', 'telefone_publico']) {
+      if (Object.hasOwn(payload, name)) payload[name] ||= null
+    }
+    if (payload.telefone_publico) payload.telefone_publico = phoneDigits(payload.telefone_publico)
+    const locationChanged = JSON.stringify(values.localizacao) !== JSON.stringify(organization.localizacao)
+    if (locationChanged)
       payload.localizacao = localizacaoPayload(values.localizacao)
-    const invalid = validarLocalizacao(values.localizacao)
+    const invalid = locationChanged ? validarLocalizacao(values.localizacao) : {}
     for (const field of fields) {
+      if (!Object.hasOwn(payload, field.name)) continue
       const value = payload[field.name]
       const optional = organization.tipo !== 'ONG' && ['cnpj', 'razao_social'].includes(field.name)
       if (!value && optional) continue
@@ -85,13 +112,22 @@ export default function OrganizationProfilePage() {
     if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email))
       invalid.email = 'Informe um e-mail válido.'
     if (payload.telefone && !validPhone(payload.telefone)) invalid.telefone = PHONE_ERROR
-    if (payload.descricao.length > 5000) invalid.descricao = 'Use até 5000 caracteres.'
+    if (payload.descricao?.length > 5000) invalid.descricao = 'Use até 5000 caracteres.'
+    if (payload.email_publico && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email_publico))
+      invalid.email_publico = 'Informe um e-mail válido.'
+    if (payload.telefone_publico && !validPhone(payload.telefone_publico)) invalid.telefone_publico = PHONE_ERROR
+    for (const name of ['site', 'instagram']) {
+      if (!payload[name]) continue
+      try {
+        const url = new URL(payload[name])
+        if (url.protocol !== 'https:' || url.username || url.password) throw new Error()
+        if (name === 'instagram' && !['instagram.com', 'www.instagram.com'].includes(url.hostname)) throw new Error()
+      } catch { invalid[name] = name === 'instagram' ? 'Informe o endereço HTTPS do perfil no Instagram.' : 'Informe um endereço HTTPS válido.' }
+    }
     setErrors(invalid)
     setMessage('')
     setSaved(false)
     if (Object.keys(invalid).length) return
-    payload.cnpj = payload.cnpj || null
-    payload.razao_social = payload.razao_social || null
     submitting.current = true
     setPending(true)
     try {
@@ -109,7 +145,8 @@ export default function OrganizationProfilePage() {
         for (const issue of detail) {
           const name = issue.loc?.[1]
           if (name === 'localizacao') invalidFields[issue.loc.slice(1).join('.')] = issue.msg
-          else if (fields.some(field => field.name === name) || name === 'descricao')
+          else if (name === 'causa_ids') invalidFields.area_atuacao = issue.msg
+          else if (fields.some(field => field.name === name) || publicFields.includes(name))
             invalidFields[name] = issue.msg
         }
         setErrors(invalidFields)
@@ -154,13 +191,16 @@ export default function OrganizationProfilePage() {
         )}
         {!loading && !loadError && organization && (
           <>
-            <dl>
-              <dt>Tipo de organização</dt>
-              <dd>{organization.tipo === 'ONG' ? 'ONG' : 'Projeto social'}</dd>
-              <dt>Homologação</dt>
-              <dd>{organization.homologada ? 'Homologada' : 'Pendente'}</dd>
+            <dl className={styles.accountSummary}>
+              <div><dt>Tipo de organização</dt>
+                <dd>{organization.tipo === 'ONG' ? 'ONG' : 'Projeto social'}</dd></div>
+              <div><dt>Situação do cadastro</dt>
+                <dd>{!organization.homologada ? 'Aguardando aprovação'
+                  : organization.origem_homologacao === 'AUTOMATICA' ? 'Aprovado automaticamente'
+                    : organization.origem_homologacao === 'ADMIN' ? 'Aprovado pela administração' : 'Aprovado'}</dd></div>
             </dl>
-            <p>Tipo de organização e homologação são definidos pelo sistema.</p>
+            {organization.homologada_em && <p>Aprovação em {dateFormatter.format(new Date(organization.homologada_em))}.</p>}
+            {organization.homologada && <Link to={`/organizacoes/${organization.id}`}>Ver perfil público</Link>}
             <form
               ref={formRef}
               noValidate
@@ -168,10 +208,19 @@ export default function OrganizationProfilePage() {
               aria-busy={pending}
               onSubmit={submit}
             >
-              <fieldset disabled={pending}>
+              <fieldset disabled={pending || uploading}>
                 <legend>Dados institucionais e contatos</legend>
+                <p>O e-mail de acesso, o telefone e os dados do responsável são reservados. Para divulgar um contato, use os canais públicos abaixo.</p>
                 <div className={styles.grid}>
                   {fields.map(({ name, label, hint, ...props }) => {
+                    if (name === 'area_atuacao') return <OrganizationCauseField
+                      key={name}
+                      ids={values.causa_ids}
+                      legado={values.area_atuacao}
+                      onChange={(ids, area) => { change('causa_ids', ids); change('area_atuacao', area) }}
+                      error={errors.area_atuacao}
+                      disabled={pending || uploading}
+                    />
                     const required =
                       organization.tipo === 'ONG' || !['cnpj', 'razao_social'].includes(name)
                     return (
@@ -180,7 +229,7 @@ export default function OrganizationProfilePage() {
                           {label}
                           {!required && ' (opcional)'}
                         </label>
-                        {name === 'telefone' ? (
+                        {name === 'telefone' && String(organization.telefone ?? '').replace(/\D/g, '').length <= 11 ? (
                           <PhoneInput
                             {...props}
                             id={name}
@@ -221,7 +270,7 @@ export default function OrganizationProfilePage() {
                 </div>
                 <LocationFields
                   value={values.localizacao}
-                  onChange={value => change('localizacao', value)}
+                  onChange={changeLocation}
                   errors={errors}
                   disabled={pending}
                 />
@@ -243,6 +292,24 @@ export default function OrganizationProfilePage() {
                     </span>
                   )}
                 </div>
+                <fieldset>
+                  <legend>Canais públicos (opcional)</legend>
+                  <p>Estes canais serão exibidos para qualquer visitante. Os contatos reservados acima não são copiados para cá.</p>
+                  <div className={styles.grid}>
+                    {[
+                      ['site', 'Site', 'url', 2000],
+                      ['instagram', 'Instagram', 'url', 2000],
+                      ['email_publico', 'E-mail público', 'email', 254],
+                      ['telefone_publico', 'Telefone público', 'tel', 20],
+                    ].map(([name, label, type, maxLength]) => <div className={styles.field} key={name}>
+                      <label htmlFor={name}>{label}</label>
+                      {name === 'telefone_publico' ? <PhoneInput id={name} name={name} value={values[name] ?? ''} onValueChange={value => change(name, value)} aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `${name}-error` : undefined} />
+                        : <input id={name} name={name} type={type} maxLength={maxLength} value={values[name] ?? ''} onChange={event => change(name, event.target.value)} aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `${name}-error` : undefined} />}
+                      {errors[name] && <span className={styles.error} id={`${name}-error`}>{errors[name]}</span>}
+                    </div>)}
+                  </div>
+                </fieldset>
+                <OrganizationMediaFields value={values} onChange={change} disabled={pending} onPendingChange={setUploading} />
                 {message && (
                   <p role="alert" className={styles.error}>
                     {message}

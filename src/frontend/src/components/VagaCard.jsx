@@ -49,7 +49,7 @@ export default function VagaCard({ vaga, heading: Heading = 'h3', agora }) {
     <div className={s.body}>
       <p className={s.org}><span className={s.orgAvatar} aria-hidden="true">{initials(vaga.organizacao.nome)}</span>
         <span className={s.orgName}>{vaga.organizacao.nome}</span>
-        {vaga.organizacao.homologada && <Icon group="detalhe" name="imgIcon4" width="14" height="14" alt="Organização verificada" aria-hidden={false} />}</p>
+        {vaga.organizacao.homologada && <Icon group="detalhe" name="imgIcon4" width="14" height="14" alt="Organização com cadastro aprovado" aria-hidden={false} />}</p>
       <Heading id={titleId} className={s.title}><Link to={`/vagas/${vaga.id}`}>{vaga.titulo}</Link></Heading>
       <p className={s.meta}><Icon group="detalhe" name="imgIcon19" />{proximo ? <time dateTime={proximo.inicio}>{resumoEncontro(proximo)}</time> : 'Encontros encerrados'}</p>
       <p className={s.meta}><Icon group="detalhe" name="imgIcon20" /><span className={s.ellipsis}>{vaga.local}</span></p>

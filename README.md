@@ -345,6 +345,43 @@ Credenciais inválidas ou conta inativa retornam HTTP 401 com a mesma mensagem. 
 
 O JWT utiliza HS256, com os campos obrigatórios `sub`, `perfil`, `iat` e `exp`. A chave vem de `JWT_SECRET_KEY`, com pelo menos 32 bytes.
 
+## Perfil público institucional
+
+`GET /api/v1/organizacoes/{id}` é público e retorna nome, tipo, descrição,
+causas do catálogo, cidade/UF, logo, capa, galeria e canais institucionais
+explicitamente preenchidos. Contas inativas ou sem aprovação retornam 404.
+E-mail de acesso, telefone reservado, responsável, CNPJ, endereço completo e
+coordenadas não fazem parte dessa resposta. A página está em `/organizacoes/{id}`.
+
+`PATCH /api/v1/organizacoes/me` exige uma sessão da própria organização e
+recebe somente os campos alterados. O `PUT` anterior continua disponível para
+clientes existentes. Omissão preserva o valor salvo, inclusive telefone legado;
+`null` remove canais públicos, logo ou capa, e `galeria: []` remove a galeria.
+O formulário separa os contatos reservados dos campos `email_publico` e
+`telefone_publico`. Não há publicação automática dos contatos anteriores.
+
+`causa_ids` usa o catálogo compartilhado. Novas seleções devem ser ativas;
+causas anteriores desativadas podem ser mantidas. `site` exige HTTPS sem
+credenciais e `instagram` exige um endereço HTTPS em `instagram.com`.
+Logo, capa e galeria aceitam somente arquivos enviados pela própria conta
+para o uso correspondente. São publicados após salvar o perfil e preservados
+pela limpeza enquanto estiverem vinculados; uploads abandonados expiram em 24 horas.
+
+Enquanto RF24 estiver desativado, novos cadastros continuam aprovados
+automaticamente. `homologada_em` registra a data real dessa aprovação e
+`origem_homologacao` distingue `AUTOMATICA` de `ADMIN`. Contas antigas mantêm
+essas informações nulas, sem inferir uma revisão humana nem uma data pelo
+ingresso no sistema. Esses campos e o tipo da conta não são editáveis pelo titular.
+Quando RF24 for implementado, a transição entre aguardando, aprovado e recusado
+deverá ser controlada pela administração: novos cadastros entram aguardando,
+o aceite registra aprovado com data e autoria administrativa, e a recusa
+registra recusado com motivo acessível apenas ao titular e à administração.
+Cadastros aguardando ou recusados não aparecem na consulta pública. Essa
+transição futura exige um estado próprio, pois o booleano atual não distingue
+aguardando de recusado. Não há prazo de análise prometido nem mudança retroativa
+silenciosa das aprovações existentes.
+O cadastro de projeto social por CPF continua reservado às issues #16–#19.
+
 ## Cliente
 
 - Axios centraliza os pedidos em `services/http.js`.

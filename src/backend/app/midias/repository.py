@@ -20,6 +20,18 @@ def arquivo_publicado(db: Session, midia: ArquivoMidia) -> bool:
             is not None
         )
 
+    if midia.uso in {UsoMidia.LOGO, UsoMidia.CAPA, UsoMidia.GALERIA}:
+        if midia.titular_id is None:
+            return False
+        organizacao = db.get(Organizacao, midia.titular_id)
+        if not organizacao or not organizacao.ativo or not organizacao.homologada:
+            return False
+        if midia.uso == UsoMidia.LOGO:
+            return organizacao.logo_url == midia.url
+        if midia.uso == UsoMidia.CAPA:
+            return organizacao.capa_url == midia.url
+        return midia.url in (organizacao.galeria or [])
+
     return (
         db.scalar(
             select(MidiaVaga.vaga_id)
@@ -39,6 +51,11 @@ def arquivo_publicado(db: Session, midia: ArquivoMidia) -> bool:
 
 def urls_referenciadas(db: Session) -> set[str]:
     referenciadas = set(db.scalars(select(Voluntario.foto_url)))
+    for logo, capa, galeria in db.execute(
+        select(Organizacao.logo_url, Organizacao.capa_url, Organizacao.galeria)
+    ):
+        referenciadas.update((logo, capa))
+        referenciadas.update(galeria or [])
     for fotos in db.scalars(select(Vaga.fotos)):
         referenciadas.update(fotos or [])
     for documentos in db.scalars(select(Vaga.documentos_exigidos)):

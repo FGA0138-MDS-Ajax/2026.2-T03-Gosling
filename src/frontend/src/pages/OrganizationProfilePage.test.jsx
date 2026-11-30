@@ -7,9 +7,11 @@ import AuthProvider from '../contexts/AuthProvider'
 import * as auth from '../services/authService'
 import * as service from '../services/organizationService'
 import { writeSession } from '../services/sessionStore'
+import { consultarCep } from '../services/cepService'
 
 vi.mock('../services/vagasService', () => ({ listarVagas: async () => ({ itens: [], total: 0, pagina: 1, por_pagina: 20 }) }))
 vi.mock('../services/authService', () => ({ getSession: vi.fn(), getProfile: vi.fn() }))
+vi.mock('../services/cepService', () => ({ consultarCep: vi.fn() }))
 vi.mock('../services/organizationService', () => ({ getOrganization: vi.fn(), updateOrganization: vi.fn(), registerOrganization: vi.fn() }))
 const organization = {
   id: 1, nome: 'ONG Exemplo', razao_social: 'Associação Exemplo', cnpj: '11222333000181',
@@ -37,7 +39,7 @@ describe('perfil institucional — RF07', () => {
     open('/organizacao')
     await user.click(await screen.findByRole('link', { name: 'Editar perfil institucional' }))
     expect(await loaded()).toHaveValue('ONG Exemplo')
-    expect(screen.getByText('Homologada')).toBeVisible()
+    expect(screen.getByText('Aprovado')).toBeVisible()
     expect(screen.queryByLabelText('Senha')).not.toBeInTheDocument()
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
@@ -50,9 +52,7 @@ describe('perfil institucional — RF07', () => {
     await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
     expect(await screen.findByText('Perfil atualizado com sucesso.')).toBeVisible()
     const payload = service.updateOrganization.mock.calls[0][0]
-    expect(payload).toEqual({ nome: 'Novo nome', razao_social: organization.razao_social, cnpj: organization.cnpj,
-      area_atuacao: organization.area_atuacao, endereco: organization.endereco, responsavel: organization.responsavel,
-      email: organization.email, telefone: organization.telefone, descricao: 'Nova descrição' })
+    expect(payload).toEqual({ nome: 'Novo nome', descricao: 'Nova descrição' })
     await user.click(screen.getByRole('link', { name: 'Voltar para minha área' }))
     expect(await screen.findByText('Olá, Novo nome.')).toBeVisible()
   })
@@ -134,10 +134,87 @@ describe('perfil institucional — RF07', () => {
     open()
     await loaded()
     expect(screen.getByText('Projeto social')).toBeVisible()
-    expect(screen.getByText('Pendente')).toBeVisible()
+    expect(screen.getByText('Aguardando aprovação')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
     expect(await screen.findByText('Perfil atualizado com sucesso.')).toBeVisible()
-    expect(service.updateOrganization.mock.calls[0][0]).toMatchObject({ cnpj: null, razao_social: null, descricao: '' })
+    expect(service.updateOrganization.mock.calls[0][0]).toEqual({})
+  })
+
+  it('edita outro campo sem truncar ou reenviar um telefone legado', async () => {
+    const legada = { ...organization, telefone: '1234567890123' }
+    service.getOrganization.mockResolvedValue(legada)
+    service.updateOrganization.mockImplementation(async payload => ({ ...legada, ...payload }))
+    const user = userEvent.setup()
+    open()
+    await loaded()
+    expect(screen.getByLabelText('Telefone', { exact: true })).toHaveValue('1234567890123')
+    await user.type(screen.getByLabelText('Descrição (opcional)'), ' atualizada')
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await screen.findByText('Perfil atualizado com sucesso.')
+    expect(service.updateOrganization.mock.calls[0][0]).toEqual({ descricao: 'Nossa causa atualizada' })
+    expect(screen.getByLabelText('Telefone', { exact: true })).toHaveValue(legada.telefone)
+  })
+
+  it('formata o telefone público e envia somente seus dígitos', async () => {
+    const user = userEvent.setup()
+    open()
+    await loaded()
+    const telefone = screen.getByLabelText('Telefone público')
+    await user.type(telefone, '619999900001234')
+    expect(telefone).toHaveValue('(61) 99999-0000')
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await screen.findByText('Perfil atualizado com sucesso.')
+    expect(service.updateOrganization.mock.calls[0][0]).toEqual({ telefone_publico: '61999990000' })
+    expect(telefone).toHaveValue('(61) 99999-0000')
+  })
+
+  it('sincroniza endereço e CEP, persiste e reabre os novos dados', async () => {
+    const antiga = { ...organization, endereco: 'Rua anterior, 12', localizacao: {
+      cep: '70000001', logradouro: 'Rua anterior', numero: '12', bairro: 'Bairro anterior',
+      cidade: 'Brasília', estado: 'DF',
+    } }
+    service.getOrganization.mockResolvedValue(antiga)
+    service.updateOrganization.mockImplementation(async payload => {
+      const salva = { ...antiga, ...payload }
+      service.getOrganization.mockResolvedValue(salva)
+      return salva
+    })
+    consultarCep.mockResolvedValue({ cep: '70910900', logradouro: 'Campus Universitário Darcy Ribeiro', bairro: 'Asa Norte', cidade: 'Brasília', estado: 'DF' })
+    const user = userEvent.setup()
+    open()
+    await loaded()
+    await user.clear(screen.getByLabelText('CEP'))
+    await user.type(screen.getByLabelText('CEP'), '70910900')
+    await user.click(screen.getByRole('button', { name: 'Consultar CEP' }))
+    await screen.findByText('CEP consultado. Confira e corrija os campos antes de salvar.')
+    expect(screen.getByLabelText('Endereço', { exact: true }).value).toContain('Campus Universitário Darcy Ribeiro')
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await screen.findByText('Perfil atualizado com sucesso.')
+    expect(service.updateOrganization.mock.calls[0][0]).toMatchObject({
+      endereco: expect.stringContaining('70910-900'),
+      localizacao: { cep: '70910900', logradouro: 'Campus Universitário Darcy Ribeiro', numero: null },
+    })
+    await user.click(screen.getByRole('link', { name: 'Voltar para minha área' }))
+    await user.click(await screen.findByRole('link', { name: 'Editar perfil institucional' }))
+    await loaded()
+    expect(screen.getByLabelText('CEP')).toHaveValue('70910-900')
+    expect(screen.getByLabelText('Logradouro')).toHaveValue('Campus Universitário Darcy Ribeiro')
+    expect(screen.getByLabelText('Endereço', { exact: true })).not.toHaveValue(antiga.endereco)
+  })
+
+  it('seleciona a área pelo catálogo e mantém os canais públicos separados', async () => {
+    const user = userEvent.setup()
+    open()
+    await loaded()
+    const option = await screen.findByRole('option', { name: 'Meio ambiente' })
+    await user.selectOptions(screen.getByLabelText('Área de atuação'), option)
+    await user.type(screen.getByLabelText('E-mail público'), 'publico@example.com')
+    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await screen.findByText('Perfil atualizado com sucesso.')
+    expect(service.updateOrganization.mock.calls[0][0]).toEqual({
+      causa_ids: [3], area_atuacao: 'Meio ambiente', email_publico: 'publico@example.com',
+    })
+    expect(screen.getByRole('link', { name: 'Ver perfil público' })).toHaveAttribute('href', '/organizacoes/1')
   })
 
   it('protege a rota de acesso sem sessão', async () => {

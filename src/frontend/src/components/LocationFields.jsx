@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { consultarCep } from '../services/cepService'
+import CepInput from './CepInput'
 import { CAMPOS_ENDERECO } from '../utils/localizacao'
 import { ESTADOS, NOMES_ESTADOS } from '../utils/volunteerProfile'
 import s from './LocationFields.module.css'
@@ -36,8 +37,16 @@ export default function LocationFields({
   }
 
   function mudar(campo, novo) {
+    if (campo === 'cep' && novo === (value?.cep ?? '').replace('-', '')) return
     cancelar()
     setAviso(null)
+    if (campo === 'cep' && value?.cep?.replace('-', '').length === 8
+      && novo !== value.cep.replace('-', '')) {
+      const limpos = Object.fromEntries(Object.keys(CAMPOS_ENDERECO).map(nome => [nome, '']))
+      onChange({ ...value, ...limpos, cep: novo, latitude: '', longitude: '', origem_coordenadas: '' })
+      setAviso({ texto: 'CEP alterado. Consulte o novo CEP ou preencha o endereço manualmente.' })
+      return
+    }
     const ponto = ['latitude', 'longitude'].includes(campo)
       ? { origem_coordenadas: 'MANUAL' }
       : { latitude: '', longitude: '', origem_coordenadas: '' }
@@ -133,6 +142,8 @@ export default function LocationFields({
               </option>
             ))}
           </select>
+        ) : nome === 'cep' ? (
+          <CepInput {...attrs} {...props} onValueChange={novo => mudar(nome, novo)} />
         ) : (
           <input {...attrs} maxLength={CAMPOS_ENDERECO[nome]} {...props} />
         )}

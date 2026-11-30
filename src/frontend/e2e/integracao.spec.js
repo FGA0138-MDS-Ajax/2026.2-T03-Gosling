@@ -37,6 +37,129 @@ function cpfFicticio() {
   return numeros.join('')
 }
 
+test('perfil institucional persiste imagens e canais públicos sem expor contatos reservados', async ({ page, request, ambiente, browser }) => {
+  const cadastro = await request.post(`${api}/api/v1/admin/usuarios`, {
+    headers: ambiente.headers,
+    data: {
+      perfil: 'ORGANIZACAO', nome: 'Instituto Caminhos do Amanhã',
+      email: `institucional-${randomUUID()}@example.com`, senha: ambiente.senha,
+      razao_social: 'Instituto Caminhos do Amanhã', cnpj: cnpjFicticio(),
+      area_atuacao: 'Educação', endereco: 'Endereço reservado do responsável',
+      responsavel: 'Responsável reservado', telefone: '61999990000',
+    },
+  })
+  expect(cadastro.status()).toBe(201)
+  const conta = await cadastro.json()
+  ambiente.criados.push(conta.id)
+  const login = await request.post(`${api}/api/v1/auth/login`, {
+    data: { email: conta.email, senha: ambiente.senha },
+  })
+  expect(login.status()).toBe(200)
+  await page.goto('/login')
+  await page.evaluate(sessao => {
+    sessionStorage.setItem('volunja:session', JSON.stringify({
+      access_token: sessao.access_token, expires_at: sessao.expires_at,
+    }))
+  }, await login.json())
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/organizacao/perfil')
+  await expect(page.getByLabel('Nome da organização')).toHaveValue(conta.nome)
+  await expect(page.getByText('Aprovado pela administração', { exact: true })).toBeVisible()
+  await page.route('https://viacep.com.br/ws/**', route => route.fulfill({ json:
+    route.request().url().includes('/70000001/')
+      ? { cep: '70000-001', logradouro: 'Rua anterior', bairro: 'Bairro anterior', localidade: 'Brasília', uf: 'DF' }
+      : { cep: '70910-900', logradouro: 'Campus Universitário Darcy Ribeiro', bairro: 'Asa Norte', localidade: 'Brasília', uf: 'DF' },
+  }))
+  await page.getByLabel('CEP', { exact: true }).fill('70000001')
+  await page.getByRole('button', { name: 'Consultar CEP', exact: true }).click()
+  await expect(page.getByLabel('Logradouro')).toHaveValue('Rua anterior')
+  await page.getByLabel('Número ou S/N').fill('12')
+  await page.getByRole('button', { name: 'Salvar alterações', exact: true }).click()
+  await expect(page.getByText('Perfil atualizado com sucesso.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('CEP', { exact: true })).toHaveValue('70000-001')
+  await page.getByLabel('CEP', { exact: true }).fill('70910-900')
+  await expect(page.getByLabel('Logradouro')).toHaveValue('')
+  await expect(page.getByLabel('Número ou S/N')).toHaveValue('')
+  await page.getByRole('button', { name: 'Consultar CEP', exact: true }).click()
+  await expect(page.getByLabel('Logradouro')).toHaveValue('Campus Universitário Darcy Ribeiro')
+  await expect(page.getByLabel('Endereço', { exact: true })).toHaveValue(/Campus Universitário Darcy Ribeiro/)
+  await page.getByLabel('Área de atuação').selectOption({ label: 'Meio ambiente' })
+  await page.getByLabel('Descrição (opcional)').fill('Cuidamos de espaços verdes e aproximamos pessoas da comunidade.')
+  await page.getByLabel('Site', { exact: true }).fill('https://example.com/instituto')
+  await page.getByLabel('Instagram', { exact: true }).fill('https://www.instagram.com/instituto/')
+  await page.getByLabel('E-mail público').fill('comunidade@example.com')
+  await page.getByLabel('Telefone público').fill('6133334444')
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1600
+    canvas.height = 600
+    const context = canvas.getContext('2d')
+    context.fillStyle = '#0f615b'
+    context.fillRect(0, 0, 1600, 600)
+    context.fillStyle = '#fff'
+    context.font = '64px sans-serif'
+    context.fillText('Instituto Caminhos do Amanhã', 100, 340)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  const imagem = { name: 'identidade-teste.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }
+  for (const [campo, previa] of [['Logo', 'Prévia da logo'], ['Capa', 'Prévia da capa'], ['Galeria da organização', 'Prévia da imagem 1']]) {
+    await page.getByLabel(campo, { exact: true }).setInputFiles(imagem)
+    await expect.poll(() => page.getByRole('img', { name: previa, exact: true }).evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+    await expect(page.getByRole('button', { name: 'Salvar alterações', exact: true })).toBeEnabled()
+  }
+  const salvamento = page.waitForResponse(resposta => resposta.url().endsWith('/organizacoes/me') && resposta.request().method() === 'PATCH')
+  await page.getByRole('button', { name: 'Salvar alterações', exact: true }).click()
+  const salva = await salvamento
+  expect(salva.status()).toBe(200)
+  const perfil = await salva.json()
+  expect(perfil.telefone).toBe(conta.telefone)
+  expect(perfil.email).toBe(conta.email)
+  expect(perfil.localizacao.cep).toBe('70910900')
+  expect(perfil.localizacao.logradouro).toBe('Campus Universitário Darcy Ribeiro')
+  expect(perfil.endereco).toContain('Campus Universitário Darcy Ribeiro')
+  expect(perfil.endereco).not.toContain('Rua anterior')
+  expect(perfil.causas[0].nome).toBe('Meio ambiente')
+  await expect(page.getByText('Perfil atualizado com sucesso.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('E-mail público')).toHaveValue('comunidade@example.com')
+  await expect(page.getByLabel('Telefone público')).toHaveValue('(61) 3333-4444')
+  await expect(page.getByLabel('CEP', { exact: true })).toHaveValue('70910-900')
+  await expect(page.getByLabel('Logradouro')).toHaveValue('Campus Universitário Darcy Ribeiro')
+  await expect(page.getByRole('img', { name: 'Prévia da logo', exact: true })).toBeVisible()
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+  await captura(page, 'issue-77-edicao-desktop.png')
+
+  const respostaPublica = await request.get(`${api}/api/v1/organizacoes/${conta.id}`)
+  expect(respostaPublica.status()).toBe(200)
+  const publico = await respostaPublica.json()
+  for (const campo of ['email', 'telefone', 'responsavel', 'endereco', 'cnpj', 'localizacao', 'senha_hash'])
+    expect(publico).not.toHaveProperty(campo)
+  for (const url of [publico.logo_url, publico.capa_url, ...publico.galeria])
+    expect((await request.get(`${api}${url}`)).status()).toBe(200)
+
+  const contextoVisitante = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  const visitante = await contextoVisitante.newPage()
+  try {
+    await visitante.goto(new URL(`/organizacoes/${conta.id}`, page.url()).href)
+    await expect(visitante.getByRole('heading', { name: conta.nome, exact: true })).toBeVisible()
+    await expect(visitante.getByRole('link', { name: 'comunidade@example.com' })).toBeVisible()
+    await expect(visitante.getByText(conta.email, { exact: true })).toHaveCount(0)
+    await expect(visitante.getByText('Responsável reservado', { exact: true })).toHaveCount(0)
+    await expect(visitante.getByRole('img', { name: `Logo de ${conta.nome}` })).toBeVisible()
+    expect((await new AxeBuilder({ page: visitante }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+    await captura(visitante, 'issue-77-publico-desktop.png')
+    await visitante.setViewportSize({ width: 390, height: 844 })
+    expect(await visitante.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await captura(visitante, 'issue-77-publico-mobile.png')
+    await page.setViewportSize({ width: 390, height: 844 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await captura(page, 'issue-77-edicao-mobile.png')
+  } finally {
+    await contextoVisitante.close()
+  }
+})
+
 function cnpjFicticio() {
   const numeros = Array.from({ length: 12 }, () => randomInt(10))
   for (const pesos of [[5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2], [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]]) {
