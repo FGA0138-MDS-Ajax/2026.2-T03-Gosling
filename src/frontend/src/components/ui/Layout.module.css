@@ -8,6 +8,8 @@
 .nav a[aria-current=page] { color: #0f766e; }
 .actions { gap: 24px; }
 .actions a { text-decoration: none; }
+.avisos { position: relative; display: inline-flex; }
+.contador { position: absolute; top: -7px; right: -9px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #e0315a; color: white; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px white; }
 .primary { display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; background: #0f766e; border-radius: 999px; color: white; font-weight: 600; border: 0; text-decoration: none; }
 .smallAvatar { display: grid; place-items: center; width: 28px; height: 28px; color: white; background: linear-gradient(135deg,#ff82a5,#e92d61); border-radius: 50%; font-size: 11px; }
 .back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
@@ -28,7 +30,7 @@
  .header { padding: 0 20px; height: 64px; gap: 14px; }
  .nav { display: none; }
  .actions { gap: 18px; }
- .actions > a[aria-label='Notificações'] { display: none; }
+ .actions > .avisos { display: none; }
  .actions .primary { padding: 10px 16px; }
  .bottomNav { position: fixed; z-index: 10; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; padding: 12px 8px max(12px, env(safe-area-inset-bottom)); background: #fffffff5; border-top: 1px solid #e8e8ed; backdrop-filter: blur(16px); }
  .bottomNav a { display: flex; flex-direction: column; align-items: center; gap: 5px; text-decoration: none; color: #6e6e73; font-size: 10px; flex: 1; }

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,6 +6,7 @@ import App from '../App'
 import { useAuth } from '../hooks/useAuth'
 import { getProfile } from '../services/authService'
 import http from '../services/http'
+import { contarNaoLidas, NOTIFICACOES_ALTERADAS } from '../services/notificacoesService'
 
 vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../services/authService', () => ({ getProfile: vi.fn() }))
@@ -39,6 +40,10 @@ function lista(itens, { total = itens.length, naoLidas, pagina = 1 } = {}) {
   }
 }
 
+function resposta(itens) {
+  return { data: { itens, pagina: 1, total_paginas: 1 } }
+}
+
 function abrir(caminho, usuario = ong) {
   useAuth.mockReturnValue({ usuario, loading: false })
   return render(
@@ -51,6 +56,7 @@ function abrir(caminho, usuario = ong) {
 beforeEach(() => {
   vi.restoreAllMocks()
   getProfile.mockResolvedValue({})
+  contarNaoLidas.mockResolvedValue(0)
 })
 
 describe('notificações', () => {
@@ -163,5 +169,114 @@ describe('notificações', () => {
     const painel = screen.getByRole('region', { name: 'Painel da organização' })
     await user.click(within(painel).getByRole('link', { name: 'Notificações' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Notificações' })).toBeInTheDocument()
+  })
+})
+
+describe('abrir um aviso', () => {
+  function respostasPorRota(avisos) {
+    return async (url) => (url === '/notificacoes/me' ? lista(avisos) : resposta([]))
+  }
+
+  it('marca como lido ao abrir e leva ao destino', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(http, 'get').mockImplementation(respostasPorRota([aviso(7)]))
+    const post = vi.spyOn(http, 'post').mockResolvedValue({ data: aviso(7, { lida: true }) })
+    abrir('/organizacao/notificacoes')
+
+    await user.click(await screen.findByRole('link', { name: 'Abrir' }))
+    expect(post).toHaveBeenCalledWith('/notificacoes/7/leitura')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Suas vagas' })).toBeInTheDocument()
+  })
+
+  it('não repete a marcação de um aviso já lido', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(http, 'get').mockImplementation(respostasPorRota([aviso(7, { lida: true })]))
+    const post = vi.spyOn(http, 'post')
+    abrir('/organizacao/notificacoes')
+
+    await user.click(await screen.findByRole('link', { name: 'Abrir' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Suas vagas' })).toBeInTheDocument()
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('abre o destino mesmo se a marcação falhar e pede nova contagem ao sino', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(http, 'get').mockImplementation(respostasPorRota([aviso(7)]))
+    vi.spyOn(http, 'post').mockRejectedValue(new Error('rede'))
+    const eventos = []
+    const registrar = (evento) => eventos.push(evento.detail)
+    window.addEventListener(NOTIFICACOES_ALTERADAS, registrar)
+    try {
+      abrir('/organizacao/notificacoes')
+      await user.click(await screen.findByRole('link', { name: 'Abrir' }))
+      expect(await screen.findByRole('heading', { level: 1, name: 'Suas vagas' })).toBeInTheDocument()
+      // Primeiro desconta na hora; depois da falha, pede a contagem real ao servidor.
+      await vi.waitFor(() => expect(eventos.at(-1)).toBeNull())
+      expect(eventos).toContainEqual({ naoLidas: 0 })
+    } finally {
+      window.removeEventListener(NOTIFICACOES_ALTERADAS, registrar)
+    }
+  })
+})
+
+// O painel da organização também tem um link "Notificações"; o sino fica no cabeçalho.
+const cabecalho = () => within(screen.getByRole('banner'))
+
+describe('sino do cabeçalho', () => {
+  it('mostra a quantidade de avisos não lidos e limita a exibição em 9+', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue(resposta([]))
+    contarNaoLidas.mockResolvedValue(3)
+    const { unmount } = abrir('/organizacao')
+
+    const sino = await cabecalho().findByRole('link', { name: 'Notificações, 3 não lidas' })
+    expect(sino).toHaveAttribute('href', '/organizacao/notificacoes')
+    expect(sino).toHaveTextContent('3')
+    unmount()
+
+    contarNaoLidas.mockResolvedValue(12)
+    abrir('/organizacao')
+    expect(await cabecalho().findByRole('link', { name: 'Notificações, 12 não lidas' })).toHaveTextContent('9+')
+  })
+
+  it('não mostra contador quando tudo foi lido', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue(resposta([]))
+    contarNaoLidas.mockResolvedValue(0)
+    abrir('/organizacao')
+
+    const sino = await cabecalho().findByRole('link', { name: 'Notificações' })
+    await act(async () => {})
+    expect(sino).toHaveTextContent('')
+  })
+
+  it('zera o contador quando a página marca todos como lidos', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(http, 'get').mockResolvedValue(lista([aviso(2), aviso(1)]))
+    vi.spyOn(http, 'post').mockResolvedValue({ data: { marcadas: 2 } })
+    contarNaoLidas.mockResolvedValue(2)
+    abrir('/organizacao/notificacoes')
+
+    expect(await cabecalho().findByRole('link', { name: 'Notificações, 2 não lidas' })).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Marcar todos como lidos' }))
+    expect(await cabecalho().findByRole('link', { name: 'Notificações' })).toHaveTextContent('')
+  })
+
+  it('consulta de novo ao voltar para a janela', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue(resposta([]))
+    contarNaoLidas.mockResolvedValue(0)
+    abrir('/organizacao')
+    await cabecalho().findByRole('link', { name: 'Notificações' })
+
+    contarNaoLidas.mockResolvedValue(1)
+    fireEvent.focus(window)
+    expect(await cabecalho().findByRole('link', { name: 'Notificações, 1 não lida' })).toHaveTextContent('1')
+  })
+
+  it('não consulta avisos para o administrador', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue({ data: { itens: [], total: 0 } })
+    abrir('/vagas', { id: 9, nome: 'Admin', perfil: 'ADMINISTRADOR' })
+
+    await cabecalho().findByRole('link', { name: 'Buscar vagas' })
+    expect(screen.queryByRole('link', { name: /Notificações/ })).not.toBeInTheDocument()
+    expect(contarNaoLidas).not.toHaveBeenCalled()
   })
 })

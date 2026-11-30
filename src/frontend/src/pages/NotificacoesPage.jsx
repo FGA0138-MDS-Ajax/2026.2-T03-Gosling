@@ -6,6 +6,7 @@ import {
   listarNotificacoes,
   marcarNotificacaoLida,
   marcarTodasLidas,
+  NOTIFICACOES_ALTERADAS,
 } from '../services/notificacoesService'
 import s from './Notificacoes.module.css'
 
@@ -26,7 +27,22 @@ function contagem(naoLidas) {
   return naoLidas === 1 ? '1 aviso não lido.' : `${naoLidas} avisos não lidos.`
 }
 
-function Aviso({ aviso, marcar, ocupado }) {
+// Mantém o sino do cabeçalho com a mesma contagem exibida na página.
+function avisarSino(naoLidas) {
+  window.dispatchEvent(new CustomEvent(NOTIFICACOES_ALTERADAS, { detail: { naoLidas } }))
+}
+
+// Abrir o aviso conta como leitura. A navegação não espera a API; quando a
+// marcação termina (ou falha), o sino da próxima tela consulta a contagem real.
+function abrirAviso(aviso, naoLidas) {
+  if (aviso.lida) return
+  avisarSino(Math.max(0, naoLidas - 1))
+  marcarNotificacaoLida(aviso.id)
+    .catch(() => {})
+    .finally(() => window.dispatchEvent(new CustomEvent(NOTIFICACOES_ALTERADAS)))
+}
+
+function Aviso({ aviso, marcar, ocupado, naoLidas }) {
   // Só caminhos internos viram link: o aviso nunca leva para fora do sistema.
   const destino = aviso.link?.startsWith('/') && !aviso.link.startsWith('//') ? aviso.link : null
   return (
@@ -39,7 +55,7 @@ function Aviso({ aviso, marcar, ocupado }) {
       <div className={s.rodape}>
         <time dateTime={aviso.criado_em}>{quando(aviso.criado_em)}</time>
         <div className={s.acoes}>
-          {destino && <Link to={destino}>Abrir</Link>}
+          {destino && <Link to={destino} onClick={() => abrirAviso(aviso, naoLidas)}>Abrir</Link>}
           {!aviso.lida && (
             <button type="button" className={s.botao} disabled={ocupado} onClick={() => marcar(aviso.id)}>
               Marcar como lido
@@ -128,6 +144,10 @@ export default function NotificacoesPage() {
   }
 
   const { carregando, erro, itens, total, naoLidas } = estado
+
+  useEffect(() => {
+    if (!carregando && !erro) avisarSino(naoLidas)
+  }, [carregando, erro, naoLidas])
   const primeiraCarga = carregando && itens.length === 0
 
   return (
@@ -158,7 +178,7 @@ export default function NotificacoesPage() {
         )}
         {itens.length > 0 && (
           <ul className={s.lista}>
-            {itens.map((aviso) => <Aviso key={aviso.id} aviso={aviso} marcar={marcar} ocupado={ocupado} />)}
+            {itens.map((aviso) => <Aviso key={aviso.id} aviso={aviso} marcar={marcar} ocupado={ocupado} naoLidas={naoLidas} />)}
           </ul>
         )}
         {!erro && itens.length < total && (

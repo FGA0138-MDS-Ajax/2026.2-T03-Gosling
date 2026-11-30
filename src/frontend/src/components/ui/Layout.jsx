@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { useNotificacoesNaoLidas } from '../../hooks/useNotificacoesNaoLidas'
 import { profileRoute } from '../../utils/profileRoutes'
 import { designAssets } from '../../utils/designAssets'
 import s from './Layout.module.css'
@@ -17,6 +18,19 @@ export function Brand() {
 
 const AVISOS = { VOLUNTARIO: '/voluntario/notificacoes', ORGANIZACAO: '/organizacao/notificacoes' }
 
+function rotuloAvisos(quantidade) {
+  if (quantidade === 0) return 'Notificações'
+  return `Notificações, ${quantidade} ${quantidade === 1 ? 'não lida' : 'não lidas'}`
+}
+
+function Sino({ destino }) {
+  const naoLidas = useNotificacoesNaoLidas(Boolean(destino))
+  return <Link to={destino} className={s.avisos} aria-label={rotuloAvisos(naoLidas)}>
+    <Icon name="imgIcon1" />
+    {naoLidas > 0 && <span className={s.contador} aria-hidden="true">{naoLidas > 9 ? '9+' : naoLidas}</span>}
+  </Link>
+}
+
 export function Header({ children, minimal = false }) {
   const { usuario } = useAuth()
   const { pathname } = useLocation()
@@ -30,7 +44,7 @@ export function Header({ children, minimal = false }) {
       </nav>
       <div className={s.actions}>{usuario ? <>
         <Link to="/vagas" aria-label="Buscar vagas"><Icon /></Link>
-        {AVISOS[usuario.perfil] && <Link to={AVISOS[usuario.perfil]} aria-label="Notificações"><Icon name="imgIcon1" /></Link>}
+        {AVISOS[usuario.perfil] && <Sino destino={AVISOS[usuario.perfil]} />}
         <Link to={usuario.perfil === 'VOLUNTARIO' ? '/voluntario/perfil' : profileRoute(usuario.perfil)} className={s.smallAvatar} aria-label="Minha conta">{initials(usuario.nome)}</Link>
       </> : <><Link to="/login" state={{ from: pathname }}>Entrar</Link><Link className={s.primary} to="/cadastro">Criar conta</Link></>}</div>
     </>)}
