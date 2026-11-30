@@ -1,25 +1,28 @@
-"""Disputa real entre a candidatura e a edição ou o encerramento da vaga.
+"""Disputa real entre candidaturas e a edição ou o encerramento da vaga.
 
 Os demais testes rodam dentro de uma transação revertida ao final, o que
 impede duas requisições de concorrerem pelo mesmo bloqueio. Aqui cada
 requisição usa a própria conexão com o MySQL e confirma sua transação.
 
 Para fixar a ordem sem depender de sorte, a primeira operação pausa logo
-depois de bloquear a linha da vaga. A segunda só é liberada depois que o
-MySQL mostra que ela está esperando por esse bloqueio.
+depois de bloquear a linha da vaga ou do voluntário. A pausa só termina quando
+o MySQL mostra a consulta concorrente esperando por esse bloqueio.
 """
 
 import os
 import time
 import uuid
 from concurrent.futures import Future, ThreadPoolExecutor
+from io import BytesIO
 from threading import Event
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, delete, text
+from PIL import Image
+from sqlalchemy import create_engine, delete, select, text
 from sqlalchemy.orm import sessionmaker
 
+from app.candidaturas.models import Candidatura, DocumentoCandidatura
 from app.candidaturas.repository import CandidaturaRepository
 from app.core.database import get_db
 from app.core.security import create_access_token, hash_password
@@ -73,7 +76,7 @@ class Cenario:
             token = create_access_token(conta.id, conta.perfil.value)
             return {"id": conta.id, "headers": {"Authorization": f"Bearer {token}"}}
 
-    def publicar(self, ong: dict, titulo: str, horario: dict) -> int:
+    def publicar(self, ong: dict, titulo: str, horario: dict, **campos) -> int:
         resposta = TestClient(app).post(
             "/api/v1/vagas",
             headers=ong["headers"],
@@ -88,7 +91,8 @@ class Cenario:
                 "carga_horaria": 4,
                 "numero_vagas": 3,
                 "ocorrencias": [horario],
-            },
+            }
+            | campos,
         )
         assert resposta.status_code == 201, resposta.text
         return resposta.json()["id"]
@@ -121,7 +125,7 @@ def cenario(jwt_secret):
 
 
 def pausar_apos_bloqueio(monkeypatch, classe, metodo: str, *, so_com_bloqueio=False):
-    """Faz o método parar com a linha da vaga bloqueada até ser liberado."""
+    """Faz o método parar com a linha bloqueada até ser liberado."""
     original = getattr(classe, metodo)
     bloqueou, liberar = Event(), Event()
 
@@ -136,8 +140,8 @@ def pausar_apos_bloqueio(monkeypatch, classe, metodo: str, *, so_com_bloqueio=Fa
     return bloqueou, liberar
 
 
-def aguardar_espera_pela_vaga(engine, segunda: Future) -> None:
-    """Confirma no MySQL que a segunda requisição espera o bloqueio da vaga."""
+def aguardar_espera_pelo_bloqueio(engine, segunda: Future, tabela: str) -> None:
+    """Espera a consulta concorrente enquanto a primeira mantém o bloqueio."""
     with engine.connect() as monitor:
         propria = monitor.execute(text("SELECT CONNECTION_ID()")).scalar_one()
         prazo = time.monotonic() + LIMITE_ESPERA
@@ -147,15 +151,15 @@ def aguardar_espera_pela_vaga(engine, segunda: Future) -> None:
                 consulta = conexao["Info"] or ""
                 if (
                     conexao["Id"] != propria
-                    and "FROM vagas" in consulta
+                    and (f"FROM {tabela}" in consulta or f"JOIN {tabela}" in consulta)
                     and "FOR UPDATE" in consulta
                 ):
                     return
             time.sleep(0.02)
-    pytest.fail("A segunda requisição não chegou a esperar pelo bloqueio da vaga.")
+    pytest.fail(f"A segunda requisição não esperou pelo bloqueio de {tabela}.")
 
 
-def disputar(engine, pausa, primeira, segunda):
+def disputar(engine, pausa, primeira, segunda, *, tabela="vagas"):
     """Executa as duas requisições em paralelo, na ordem definida pela pausa."""
     bloqueou, liberar = pausa
     with ThreadPoolExecutor(max_workers=2) as executor:
@@ -163,7 +167,7 @@ def disputar(engine, pausa, primeira, segunda):
             futura_primeira = executor.submit(primeira)
             assert bloqueou.wait(LIMITE_ESPERA), "A primeira operação não bloqueou."
             futura_segunda = executor.submit(segunda)
-            aguardar_espera_pela_vaga(engine, futura_segunda)
+            aguardar_espera_pelo_bloqueio(engine, futura_segunda, tabela)
         finally:
             liberar.set()
         return (
@@ -227,9 +231,7 @@ def test_candidatura_primeiro_impede_a_mudanca_de_horario(cenario, monkeypatch):
     assert salva["ocorrencias"] == original["ocorrencias"]
 
 
-def test_edicao_primeiro_faz_a_candidatura_validar_o_novo_horario(
-    cenario, monkeypatch
-):
+def test_edicao_primeiro_faz_a_candidatura_validar_o_novo_horario(cenario, monkeypatch):
     ong = cenario.criar_conta(Organizacao, "Ong")
     voluntario = cenario.criar_conta(Voluntario, "Voluntario")
     vaga_id = cenario.publicar(ong, "Vaga disputada", HORARIO_ORIGINAL)
@@ -281,3 +283,91 @@ def test_encerramento_primeiro_recusa_a_candidatura_e_mantem_a_agenda(
     assert agenda(inscrito) == compromissos
     assert [item["vaga_id"] for item in compromissos] == [vaga_id]
     assert agenda(atrasado) == []
+
+
+@pytest.mark.parametrize("caso", ["sobrepostas", "consecutivas", "duplicadas"])
+def test_duas_candidaturas_simultaneas_do_mesmo_voluntario(
+    cenario, monkeypatch, tmp_path, caso
+):
+    monkeypatch.setenv("UPLOAD_DIR", str(tmp_path))
+    ong = cenario.criar_conta(Organizacao, "Ong")
+    voluntario = cenario.criar_conta(Voluntario, "Voluntario")
+    documentos = [{"nome": "Identidade"}, {"nome": "Termo"}]
+    primeira_vaga = cenario.publicar(
+        ong,
+        "Primeira candidatura",
+        HORARIO_ORIGINAL,
+        documentos_exigidos=documentos,
+    )
+    outra_vaga = primeira_vaga
+    if caso != "duplicadas":
+        horario = {
+            "inicio": "2027-03-10T12:00:00-03:00"
+            if caso == "consecutivas"
+            else "2027-03-10T10:00:00-03:00",
+            "fim": "2027-03-10T14:00:00-03:00",
+        }
+        outra_vaga = cenario.publicar(
+            ong, "Segunda candidatura", horario, documentos_exigidos=documentos
+        )
+    imagem = BytesIO()
+    Image.new("RGB", (2, 2), "white").save(imagem, "PNG")
+    conteudo = imagem.getvalue()
+
+    def enviar(vaga_id):
+        return lambda: TestClient(app).post(
+            f"/api/v1/vagas/{vaga_id}/candidaturas",
+            headers=voluntario["headers"],
+            data={"documentos_exigidos": ["0", "1"]},
+            files=[
+                ("arquivos", ("identidade.png", conteudo, "image/png")),
+                ("arquivos", ("termo.png", conteudo, "image/png")),
+            ],
+        )
+
+    primeira, segunda = disputar(
+        cenario.engine,
+        pausar_apos_bloqueio(monkeypatch, CandidaturaRepository, "bloquear_voluntario"),
+        enviar(primeira_vaga),
+        enviar(outra_vaga),
+        tabela="voluntarios",
+    )
+
+    assert primeira.status_code == 201, primeira.text
+    assert primeira.json()["comprovante"]["codigo"]
+    confirmadas = 2 if caso == "consecutivas" else 1
+    if caso == "consecutivas":
+        assert segunda.status_code == 201, segunda.text
+        assert segunda.json()["comprovante"]["codigo"]
+    else:
+        assert segunda.status_code == 409, segunda.text
+        detalhe = segunda.json()["detail"]
+        assert detalhe["codigo"] == (
+            "CANDIDATURA_DUPLICADA" if caso == "duplicadas" else "CONFLITO_HORARIO"
+        )
+        if caso == "sobrepostas":
+            assert {item["vaga_id"] for item in detalhe["conflitos"]} == {primeira_vaga}
+        assert "comprovante" not in segunda.json()
+
+    with sessionmaker(cenario.engine)() as sessao:
+        candidaturas = sessao.scalars(
+            select(Candidatura).where(Candidatura.voluntario_id == voluntario["id"])
+        ).all()
+        assert len(candidaturas) == confirmadas
+        anexos = sessao.scalars(
+            select(DocumentoCandidatura).where(
+                DocumentoCandidatura.candidatura_id.in_(
+                    [item.id for item in candidaturas]
+                )
+            )
+        ).all()
+        assert len(anexos) == confirmadas * 2
+        assert {item.name for item in (tmp_path / "candidaturas").iterdir()} == {
+            documento.arquivo for documento in anexos
+        }
+        assert all(
+            (tmp_path / "candidaturas" / documento.arquivo).read_bytes() == conteudo
+            for documento in anexos
+        )
+    esperadas = {primeira_vaga, outra_vaga} if confirmadas == 2 else {primeira_vaga}
+    assert {item["vaga_id"] for item in agenda(voluntario)} == esperadas
