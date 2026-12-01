@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -48,7 +48,7 @@ describe('painel de vagas da organização', () => {
     const user = userEvent.setup()
     const listar = vi.spyOn(http, 'get').mockResolvedValue(resposta(vagas))
     abrir('/organizacao')
-    await user.click(screen.getByRole('link', { name: 'Minhas vagas' }))
+    await user.click(await screen.findByRole('link', { name: 'Minhas vagas' }))
 
     const aberta = await screen.findByRole('row', { name: 'Oficina de leitura' })
     expect(aberta).toHaveTextContent('Aberta')
@@ -70,15 +70,18 @@ describe('painel de vagas da organização', () => {
 
   it('navega entre páginas e repete a página solicitada em caso de falha', async () => {
     const user = userEvent.setup()
+    let concluirPrimeiraPagina
+    const primeiraPagina = new Promise(resolve => { concluirPrimeiraPagina = resolve })
     const listar = vi
       .spyOn(http, 'get')
-      .mockResolvedValueOnce(resposta([vagas[0]], 1, 2))
+      .mockReturnValueOnce(primeiraPagina)
       .mockRejectedValueOnce(new Error('Sem conexão'))
       .mockResolvedValueOnce(resposta([vagas[1]], 2, 2))
       .mockResolvedValueOnce(resposta([vagas[0]], 1, 2))
     abrir()
 
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando suas vagas')
+    expect(await screen.findByText('Carregando suas vagas…')).toHaveAttribute('role', 'status')
+    await act(async () => concluirPrimeiraPagina(resposta([vagas[0]], 1, 2)))
     await screen.findByRole('row', { name: 'Oficina de leitura' })
     expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'Próxima' }))
@@ -156,6 +159,7 @@ describe('painel de vagas da organização', () => {
       expect(titulo).toHaveValue(original)
       expect(screen.getByLabelText('Atividades do voluntário')).toHaveValue(completa.atividades)
       expect(screen.getByLabelText('Data de início do encontro 1')).toBeDisabled()
+      expect(screen.getByText(/horários estão bloqueados/)).toHaveTextContent('participações já validadas')
       await user.clear(titulo)
       await user.type(titulo, 'Vaga atualizada')
       await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))

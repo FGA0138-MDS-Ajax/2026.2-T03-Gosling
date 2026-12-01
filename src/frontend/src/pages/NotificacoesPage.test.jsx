@@ -186,7 +186,7 @@ describe('notificações', () => {
     vi.spyOn(http, 'get').mockResolvedValue(lista([]))
     abrir('/organizacao')
 
-    const painel = screen.getByRole('region', { name: 'Sua organização' })
+    const painel = await screen.findByRole('region', { name: 'Sua organização' })
     await user.click(within(painel).getByRole('link', { name: 'Notificações' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Notificações' })).toBeInTheDocument()
   })

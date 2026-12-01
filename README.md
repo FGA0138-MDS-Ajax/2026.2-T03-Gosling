@@ -458,9 +458,7 @@ O proxy permite uma média de 5 pedidos por minuto e por IP aos endpoints de log
 
 Cabeçalhos enviados pelo visitante, como `X-Forwarded-For`, não definem a chave do limitador. Ao acrescentar Cloudflare Tunnel, configure `real_ip` somente para o proxy confiável antes de usar o IP encaminhado. O túnel não faz parte deste pacote.
 
-## Testes locais
-
-### Indicadores, triagem e horas realizadas
+## Indicadores, triagem e horas realizadas
 
 `GET /api/v1/indicadores/publicos` conta todo o catálogo visível, as organizações
 ativas/homologadas e as contas ativas de voluntários, inclusive quem não publicou
@@ -511,7 +509,7 @@ ordena vagas com encontros futuros pelos critérios reais de causa e dia/turno
 do perfil, em todo o catálogo. A interface explica os critérios, sem percentuais
 artificiais de compatibilidade.
 
-### Denúncias e recursos
+## Denúncias e recursos
 
 Contas autenticadas podem denunciar uma vaga aberta pelos detalhes da vaga
 (`POST /api/v1/vagas/{id}/denuncias`). O motivo e um relato de 10 a 2.000
@@ -546,7 +544,7 @@ Consultas privadas retornam `Cache-Control: no-store`.
 Os testes incluem falha de persistência, isolamento entre organizações, revogação
 parcial, token restrito e disputas reais no MySQL entre decisões e recursos.
 
-### Busca avançada de vagas
+## Busca avançada de vagas
 
 `GET /api/v1/vagas` combina texto (`q`, sem distinguir acentos/maiúsculas),
 `causa_ids` repetidos (união entre causas), modalidade, período, `local`,
@@ -573,35 +571,65 @@ filtros e a página carregada ao voltar dos detalhes. A home encaminha os campos
 Causa/Onde/Quando ao mesmo contrato. O catálogo nunca expõe rascunhos, vagas
 suspensas ou vagas de organizações inativas/não homologadas.
 
-No PowerShell, em `src/backend`, usando a sua virtualenv existente:
+## Testes locais
+
+No PowerShell, na raiz do repositório, usando a virtualenv `.venv` da raiz:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m ruff check app tests migrations
-.\.venv\Scripts\python.exe -m ruff format --check app tests migrations
-.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m pip install -r src/backend/requirements-dev.txt
+.\.venv\Scripts\python.exe -m ruff check src/backend/app src/backend/tests src/backend/migrations
+Push-Location src/backend
+try {
+    ..\..\.venv\Scripts\python.exe -m pytest -p no:cacheprovider
+} finally {
+    Pop-Location
+}
 ```
 
 Os testes locais usam um banco SQLite efêmero por caso, quando `TEST_DATABASE_URL` não está definida. A integração contínua aplica as migrações e executa os mesmos testes em MySQL 8.4. A meta de cobertura de `app` continua em 80%.
 
-Em `src/frontend`:
+Para lint, testes e build do frontend, também a partir da raiz:
 
 ```powershell
-npm ci
-npm run lint
-npm test
-npm run build
+Push-Location src/frontend
+try {
+    npm.cmd ci
+    npm.cmd run lint
+    npm.cmd test
+    npm.cmd run build
+} finally {
+    Pop-Location
+}
 ```
 
-Com o sistema completo e as contas fictícias já iniciados em `localhost:8080`:
+Com o sistema completo e as contas fictícias já iniciados, execute toda a suíte
+de navegador. Ajuste `E2E_BASE_URL` para a porta escolhida no `.env`:
 
 ```powershell
-npx playwright install chromium
-$env:DEMO_PASSWORD = 'SenhaDeTeste123!'
-npm run test:e2e
+Push-Location src/frontend
+try {
+    npx.cmd playwright install chromium
+    $env:DEMO_PASSWORD = 'SenhaDeTeste123!'
+    $env:E2E_BASE_URL = 'http://127.0.0.1:8080'
+    npm.cmd run test:e2e
+    npx.cmd playwright show-report
+} finally {
+    Pop-Location
+}
 ```
 
-Os testes Playwright validam os três perfis, erros de entrada, restauração, logout, 401 global, limitação real no proxy e acessibilidade/responsividade em 360, 768 e 1280 px.
+Os testes Playwright validam os três perfis, cadastro em três etapas, persistência
+e isolamento no MySQL, edição por diálogo, busca, moderação/recurso e indicadores
+com triagem e horas realizadas. Incluem erros de entrada, restauração, logout,
+401 global, limitação real no proxy e acessibilidade/responsividade em desktop
+e celular. O login é analisado pelo axe-core nos estados normal, inválido,
+carregando e erro de autenticação; o estado pendente retém uma resposta real da
+API, sem substituir o resultado por um mock.
+
+As capturas ficam em `src/frontend/test-results` e o relatório em
+`src/frontend/playwright-report`, ambos ignorados pelo Git. Anexe as capturas
+às PRs com o link da execução do CI. Resultados locais em SQLite não substituem
+os testes de concorrência executados no MySQL pelo CI.
 
 Para executar a API fora do Docker, configure `src/backend/.env` a partir do exemplo, apontando `DATABASE_URL` para seu MySQL. Execute `python -m alembic upgrade head` antes do Uvicorn. O Vite encaminha `/api` para `127.0.0.1:8000`.
 

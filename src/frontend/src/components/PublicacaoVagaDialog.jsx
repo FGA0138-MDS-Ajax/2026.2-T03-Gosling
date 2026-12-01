@@ -627,7 +627,7 @@ function FormularioVaga({
           </p>
         )}
         {horariosBloqueados && (
-          <p role="status">Os horários estão bloqueados porque há candidaturas pendentes ou aceitas.</p>
+          <p role="status">Os horários estão bloqueados porque há candidaturas pendentes ou aceitas, ou participações já validadas.</p>
         )}
         <EncontrosEditor
           encontros={encontros}
