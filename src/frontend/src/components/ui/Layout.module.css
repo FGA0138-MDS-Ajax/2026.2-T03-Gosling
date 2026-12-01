@@ -9,7 +9,7 @@
 .actions { gap: 24px; }
 .actions a { text-decoration: none; }
 .avisos { position: relative; display: inline-flex; }
-.contador { position: absolute; top: -7px; right: -9px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #e0315a; color: white; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px white; }
+.contador { position: absolute; top: -7px; right: -9px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #c4001a; color: white; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px white; }
 .primary { display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; background: #0f766e; border-radius: 999px; color: white; font-weight: 600; border: 0; text-decoration: none; }
 .smallAvatar { display: grid; place-items: center; width: 28px; height: 28px; color: white; background: linear-gradient(135deg,#ff82a5,#e92d61); border-radius: 50%; font-size: 11px; }
 .back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
