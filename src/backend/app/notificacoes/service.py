@@ -34,7 +34,12 @@ class NotificacaoService:
         self.session = session
 
     def listar(
-        self, usuario_id: int, *, nao_lidas: bool, pagina: int, por_pagina: int
+        self,
+        usuario_id: int,
+        *,
+        nao_lidas: bool,
+        antes_de: int | None,
+        por_pagina: int,
     ) -> ListaNotificacoes:
         do_usuario = Notificacao.destinatario_id == usuario_id
         pendentes = Notificacao.lida_em.is_(None)
@@ -43,18 +48,23 @@ class NotificacaoService:
         total_nao_lidas = self.session.scalar(
             select(func.count(Notificacao.id)).where(do_usuario, pendentes)
         )
-        itens = self.session.scalars(
-            select(Notificacao)
-            .where(*filtros)
-            .order_by(Notificacao.id.desc())
-            .limit(por_pagina)
-            .offset((pagina - 1) * por_pagina)
+        # Cursor pelo id: avisos que chegam entre uma página e outra têm id
+        # maior e não deslocam as próximas páginas (offset repetiria itens).
+        consulta = select(Notificacao).where(*filtros)
+        if antes_de is not None:
+            consulta = consulta.where(Notificacao.id < antes_de)
+        itens = list(
+            self.session.scalars(
+                consulta.order_by(Notificacao.id.desc()).limit(por_pagina + 1)
+            )
         )
         return ListaNotificacoes(
-            itens=[NotificacaoPublica.model_validate(item) for item in itens],
+            itens=[
+                NotificacaoPublica.model_validate(item) for item in itens[:por_pagina]
+            ],
             total=total,
             total_nao_lidas=total_nao_lidas,
-            pagina=pagina,
+            tem_mais=len(itens) > por_pagina,
             por_pagina=por_pagina,
         )
 

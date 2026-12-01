@@ -20,7 +20,8 @@ class ListaNotificacoes(BaseModel):
     itens: list[NotificacaoPublica]
     total: int
     total_nao_lidas: int
-    pagina: int
+    # Há avisos mais antigos; a próxima página usa antes_de=<id do último item>.
+    tem_mais: bool
     por_pagina: int
 
 

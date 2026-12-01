@@ -32,11 +32,14 @@ def listar_notificacoes(
     sessao: Sessao,
     service: Servico,
     nao_lidas: bool = False,
-    pagina: Annotated[int, Query(ge=1)] = 1,
+    antes_de: Annotated[int | None, Query(gt=0)] = None,
     por_pagina: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> ListaNotificacoes:
     return service.listar(
-        sessao.usuario.id, nao_lidas=nao_lidas, pagina=pagina, por_pagina=por_pagina
+        sessao.usuario.id,
+        nao_lidas=nao_lidas,
+        antes_de=antes_de,
+        por_pagina=por_pagina,
     )
 
 

@@ -294,7 +294,7 @@ organização depois da triagem.
 
 | Método e rota | Uso |
 |---|---|
-| `GET /api/v1/notificacoes/me?pagina=1&por_pagina=20&nao_lidas=false` | Lista os avisos do titular, do mais recente ao mais antigo, com `total` e `total_nao_lidas`. |
+| `GET /api/v1/notificacoes/me?por_pagina=20&nao_lidas=false&antes_de=<id>` | Lista os avisos do titular, do mais recente ao mais antigo, com `total`, `total_nao_lidas` e `tem_mais`. Para a próxima página, envie em `antes_de` o id do último aviso recebido. Assim, avisos novos não repetem itens. |
 | `POST /api/v1/notificacoes/{id}/leitura` | Marca um aviso como lido; repetir não altera a data da leitura. |
 | `POST /api/v1/notificacoes/me/leitura` | Marca todos os avisos pendentes como lidos e retorna `{"marcadas": n}`. |
 

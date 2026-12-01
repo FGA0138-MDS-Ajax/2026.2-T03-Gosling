@@ -1,9 +1,12 @@
 import http from './http'
 
 // Avisos internos do titular da sessão (issue #44). Cada conta só vê os próprios.
-export async function listarNotificacoes({ pagina = 1, porPagina = 20 } = {}, signal) {
+// A paginação usa o id do último aviso exibido: avisos novos não deslocam a lista.
+export async function listarNotificacoes({ antesDe = null, porPagina = 20 } = {}, signal) {
+  const params = { por_pagina: porPagina }
+  if (antesDe != null) params.antes_de = antesDe
   const { data } = await http.get('/notificacoes/me', {
-    params: { pagina, por_pagina: porPagina },
+    params,
     signal,
   })
   return data

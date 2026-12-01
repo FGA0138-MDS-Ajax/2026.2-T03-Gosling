@@ -10,6 +10,7 @@ from app.candidaturas import router as candidaturas_router
 from app.candidaturas.models import Candidatura
 from app.core.security import create_access_token
 from app.notificacoes.models import Notificacao
+from app.notificacoes.service import registrar_notificacao
 from app.usuarios.models import Organizacao
 from tests.candidaturas.test_criar_candidatura import (
     criar_vaga,
@@ -209,12 +210,14 @@ def test_titular_lista_e_marca_os_proprios_avisos(client, contas, headers, email
     primeiro = corpo["itens"][0]
     assert primeiro["lida"] is False
 
+    assert corpo["tem_mais"] is False
     pagina = client.get(
         f"{URL}/me",
-        params={"por_pagina": 2, "pagina": 2},
+        params={"por_pagina": 2, "antes_de": ids[1]},
         headers=headers["organizacao"],
     ).json()
     assert [item["id"] for item in pagina["itens"]] == ids[2:]
+    assert pagina["tem_mais"] is False
 
     lido = client.post(
         f"{URL}/{primeiro['id']}/leitura", headers=headers["organizacao"]
@@ -237,6 +240,53 @@ def test_titular_lista_e_marca_os_proprios_avisos(client, contas, headers, email
     final = client.get(f"{URL}/me", headers=headers["organizacao"]).json()
     assert final["total"] == 3
     assert final["total_nao_lidas"] == 0
+
+
+def test_aviso_novo_entre_paginas_nao_repete_nem_pula_itens(
+    client, db, contas, headers
+):
+    organizacao_id = contas["organizacao"].id
+    for numero in range(5):
+        registrar_notificacao(
+            db,
+            destinatario_id=organizacao_id,
+            tipo="TESTE",
+            titulo=f"Aviso {numero}",
+            mensagem="Aviso de teste.",
+        )
+    db.commit()
+    originais = sorted((aviso.id for aviso in avisos(db)), reverse=True)
+
+    def pagina(**params):
+        resposta = client.get(
+            f"{URL}/me",
+            params={"por_pagina": 2, **params},
+            headers=headers["organizacao"],
+        )
+        assert resposta.status_code == 200, resposta.text
+        return resposta.json()
+
+    primeira = pagina()
+    assert primeira["tem_mais"] is True
+    vistos = [item["id"] for item in primeira["itens"]]
+
+    # Chega um aviso novo antes de o titular pedir a próxima página.
+    registrar_notificacao(
+        db,
+        destinatario_id=organizacao_id,
+        tipo="TESTE",
+        titulo="Aviso novo",
+        mensagem="Aviso de teste.",
+    )
+    db.commit()
+
+    atual = primeira
+    while atual["tem_mais"] and len(vistos) < 20:
+        atual = pagina(antes_de=vistos[-1])
+        vistos += [item["id"] for item in atual["itens"]]
+
+    assert vistos == originais
+    assert atual["total"] == 6
 
 
 def test_avisos_sao_isolados_entre_contas(client, db, contas, headers, emails):

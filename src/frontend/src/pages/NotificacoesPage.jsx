@@ -70,24 +70,29 @@ function Aviso({ aviso, marcar, ocupado, naoLidas }) {
 // Avisos internos do titular da sessão (RF16, issue #44).
 export default function NotificacoesPage() {
   const { usuario } = useAuth()
-  const [estado, setEstado] = useState({ carregando: true, erro: '', itens: [], total: 0, naoLidas: 0 })
-  const [pagina, setPagina] = useState(1)
+  const [estado, setEstado] = useState({ carregando: true, erro: '', itens: [], temMais: false, naoLidas: 0 })
+  // null carrega os mais recentes; um id carrega os avisos anteriores a ele.
+  const [cursor, setCursor] = useState(null)
   const [versao, setVersao] = useState(0)
   const [ocupado, setOcupado] = useState(false)
   const [falhaAcao, setFalhaAcao] = useState('')
 
   useEffect(() => {
     const controle = new AbortController()
-    listarNotificacoes({ pagina, porPagina: POR_PAGINA }, controle.signal)
+    listarNotificacoes({ antesDe: cursor, porPagina: POR_PAGINA }, controle.signal)
       .then((dados) => {
         if (controle.signal.aborted) return
-        setEstado((atual) => ({
-          carregando: false,
-          erro: '',
-          itens: pagina === 1 ? dados.itens : [...atual.itens, ...dados.itens],
-          total: dados.total,
-          naoLidas: dados.total_nao_lidas,
-        }))
+        setEstado((atual) => {
+          const exibidos = new Set(atual.itens.map((item) => item.id))
+          const novos = dados.itens.filter((item) => !exibidos.has(item.id))
+          return {
+            carregando: false,
+            erro: '',
+            itens: cursor == null ? dados.itens : [...atual.itens, ...novos],
+            temMais: dados.tem_mais,
+            naoLidas: dados.total_nao_lidas,
+          }
+        })
       })
       .catch(() => {
         if (!controle.signal.aborted) {
@@ -95,17 +100,17 @@ export default function NotificacoesPage() {
         }
       })
     return () => controle.abort()
-  }, [pagina, versao])
+  }, [cursor, versao])
 
   function recarregar() {
     setEstado((atual) => ({ ...atual, carregando: true, erro: '' }))
-    setPagina(1)
+    setCursor(null)
     setVersao((valor) => valor + 1)
   }
 
   function carregarMais() {
     setEstado((atual) => ({ ...atual, carregando: true }))
-    setPagina((valor) => valor + 1)
+    setCursor(estado.itens.at(-1)?.id ?? null)
   }
 
   async function marcar(id) {
@@ -143,7 +148,7 @@ export default function NotificacoesPage() {
     }
   }
 
-  const { carregando, erro, itens, total, naoLidas } = estado
+  const { carregando, erro, itens, temMais, naoLidas } = estado
 
   useEffect(() => {
     if (!carregando && !erro) avisarSino(naoLidas)
@@ -181,7 +186,7 @@ export default function NotificacoesPage() {
             {itens.map((aviso) => <Aviso key={aviso.id} aviso={aviso} marcar={marcar} ocupado={ocupado} naoLidas={naoLidas} />)}
           </ul>
         )}
-        {!erro && itens.length < total && (
+        {!erro && temMais && itens.length > 0 && (
           <button type="button" className={s.botao} disabled={carregando} onClick={carregarMais}>
             {carregando ? 'Carregando…' : 'Carregar mais'}
           </button>
