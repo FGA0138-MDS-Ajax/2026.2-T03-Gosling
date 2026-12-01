@@ -7,6 +7,22 @@ from pydantic import AfterValidator, Field, SecretStr
 PADRAO_TELEFONE = r"^[0-9]{10,11}$"
 
 
+def validar_cpf(valor: str) -> str:
+    cpf = valor.strip().replace(".", "").replace("-", "")
+    if (
+        len(cpf) != 11
+        or not cpf.isascii()
+        or not cpf.isdigit()
+        or len(set(cpf)) == 1
+    ):
+        raise ValueError("CPF inválido.")
+    for tamanho in (9, 10):
+        soma = sum(int(cpf[i]) * (tamanho + 1 - i) for i in range(tamanho))
+        if int(cpf[tamanho]) != (soma * 10 % 11) % 10:
+            raise ValueError("CPF inválido.")
+    return cpf
+
+
 def normalizar_telefone(valor: object) -> object:
     if not isinstance(valor, str):
         return valor

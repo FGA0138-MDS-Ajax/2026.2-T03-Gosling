@@ -5,6 +5,11 @@ export async function registerOrganization(payload) {
   return data
 }
 
+export async function registerSocialProject(payload) {
+  const { data } = await http.post('/projetos-sociais', payload, { publicRequest: true })
+  return data
+}
+
 export async function getOrganization(signal) {
   const { data } = await http.get('/organizacoes/me', { signal })
   return data

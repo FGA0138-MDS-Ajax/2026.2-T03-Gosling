@@ -15,6 +15,7 @@ from app.usuarios.models import Organizacao
 from app.usuarios.schemas import (
     AtualizarOrganizacaoRequest,
     CadastroOrganizacaoRequest,
+    CadastroProjetoSocialRequest,
     EdicaoOrganizacaoRequest,
     OrganizacaoPublica,
     PerfilPublicoOrganizacao,
@@ -43,16 +44,22 @@ class OrganizacaoService:
     def __init__(self, repository: UsuarioRepository):
         self.repository = repository
 
-    def cadastrar(self, dados: CadastroOrganizacaoRequest) -> OrganizacaoPublica:
+    def cadastrar(
+        self, dados: CadastroOrganizacaoRequest | CadastroProjetoSocialRequest
+    ) -> OrganizacaoPublica:
         from app.core.midia import bloqueio_midia
 
-        self._verificar_duplicidade(str(dados.email), dados.cnpj)
+        projeto = isinstance(dados, CadastroProjetoSocialRequest)
+        self._verificar_duplicidade(
+            str(dados.email), dados.cnpj,
+            cpf_responsavel=getattr(dados, "cpf_responsavel", None),
+        )
         organizacao = Organizacao(
             nome=dados.nome,
             email=str(dados.email),
             senha_hash=hash_password(dados.senha.get_secret_value()),
             perfil=Perfil.ORGANIZACAO,
-            tipo=TipoOrganizacao.ONG,
+            tipo=(TipoOrganizacao.PROJETO_SOCIAL if projeto else TipoOrganizacao.ONG),
             ativo=True,
             homologada=True,
             homologada_em=datetime.now(UTC),
@@ -170,6 +177,7 @@ class OrganizacaoService:
         email: str,
         cnpj: str | None,
         usuario_id: int | None = None,
+        cpf_responsavel: str | None = None,
     ) -> None:
         usuario = self.repository.buscar_por_email(email)
         if usuario is not None and usuario.id != usuario_id:
@@ -186,13 +194,19 @@ class OrganizacaoService:
                     detail="CNPJ já cadastrado.",
                 )
 
+        if cpf_responsavel is not None:
+            projeto = self.repository.buscar_por_cpf_responsavel(cpf_responsavel)
+            if projeto is not None and projeto.id != usuario_id:
+                raise HTTPException(409, "CPF do responsável já cadastrado.")
+
     def _salvar(self, organizacao: Organizacao) -> OrganizacaoPublica:
         email = organizacao.email
         cnpj = organizacao.cnpj
         usuario_id = organizacao.id
+        cpf = organizacao.cpf_responsavel
         try:
             salvo = self.repository.salvar(organizacao)
         except IntegrityError:
-            self._verificar_duplicidade(email, cnpj, usuario_id)
+            self._verificar_duplicidade(email, cnpj, usuario_id, cpf)
             raise
         return self._montar_perfil(salvo)

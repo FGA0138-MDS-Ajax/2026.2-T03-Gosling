@@ -41,7 +41,7 @@ from app.usuarios.disponibilidade import (
 from app.usuarios.enums import Perfil
 from app.usuarios.models import Usuario, Voluntario
 from app.usuarios.schemas import UsuarioPublico
-from app.usuarios.validacoes import PADRAO_TELEFONE, SenhaCadastro
+from app.usuarios.validacoes import PADRAO_TELEFONE, SenhaCadastro, validar_cpf
 from app.usuarios.validacoes import normalizar_telefone as normalizar_numero_telefone
 
 router = APIRouter(prefix="/voluntarios", tags=["Voluntários"])
@@ -136,20 +136,7 @@ class Cadastro(BaseModel):
     @field_validator("identificacao")
     @classmethod
     def validar_cpf(cls, valor: str) -> str:
-        cpf = valor.strip().replace(".", "").replace("-", "")
-        if (
-            len(cpf) != 11
-            or not cpf.isascii()
-            or not cpf.isdigit()
-            or len(set(cpf)) == 1
-        ):
-            raise ValueError("CPF inválido.")
-        for tamanho in (9, 10):
-            soma = sum(int(cpf[i]) * (tamanho + 1 - i) for i in range(tamanho))
-            digito = (soma * 10 % 11) % 10
-            if int(cpf[tamanho]) != digito:
-                raise ValueError("CPF inválido.")
-        return cpf
+        return validar_cpf(valor)
 
 
 ItemPerfil = Annotated[str, Field(min_length=1, max_length=100)]

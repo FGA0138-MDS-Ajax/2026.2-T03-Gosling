@@ -24,6 +24,11 @@ class UsuarioRepository:
     def buscar_por_cnpj(self, cnpj: str) -> Organizacao | None:
         return self.session.scalar(select(Organizacao).where(Organizacao.cnpj == cnpj))
 
+    def buscar_por_cpf_responsavel(self, cpf: str) -> Organizacao | None:
+        return self.session.scalar(
+            select(Organizacao).where(Organizacao.cpf_responsavel == cpf)
+        )
+
     def salvar(self, usuario: Usuario) -> Usuario:
         self.session.add(usuario)
         try:

@@ -9,13 +9,15 @@ import { useAuth } from '../hooks/useAuth'
 import { getOrganization, updateOrganization } from '../services/organizationService'
 import { organizationFields, validCnpj } from '../utils/organizationFields'
 import { PHONE_ERROR, phoneDigits, validPhone } from '../utils/accountFields'
+import { privateCpf } from '../utils/volunteerProfile'
 import styles from './OrganizationSignup.module.css'
 
-const fields = organizationFields.filter(field => field.name !== 'senha')
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' })
 
 export default function OrganizationProfilePage() {
   const [organization, setOrganization] = useState(null)
+  const fields = organizationFields.filter(field => field.name !== 'senha' &&
+    (organization?.tipo !== 'PROJETO_SOCIAL' || !['cnpj', 'razao_social'].includes(field.name)))
   const [values, setValues] = useState({})
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -194,6 +196,7 @@ export default function OrganizationProfilePage() {
             <dl className={styles.accountSummary}>
               <div><dt>Tipo de organização</dt>
                 <dd>{organization.tipo === 'ONG' ? 'ONG' : 'Projeto social'}</dd></div>
+              {organization.cpf_responsavel && <div><dt>CPF do responsável</dt><dd>{privateCpf(organization.cpf_responsavel)}</dd></div>}
               <div><dt>Situação do cadastro</dt>
                 <dd>{!organization.homologada ? 'Aguardando aprovação'
                   : organization.origem_homologacao === 'AUTOMATICA' ? 'Aprovado automaticamente'

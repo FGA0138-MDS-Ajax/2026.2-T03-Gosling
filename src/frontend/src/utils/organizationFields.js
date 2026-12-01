@@ -12,6 +12,14 @@ export const organizationFields = [
   { name: 'senha', label: 'Senha', type: 'password', autoComplete: 'new-password', minLength: 8, maxLength: 1024 },
 ]
 
+export const projectFields = organizationFields
+  .filter(field => !['cnpj', 'razao_social'].includes(field.name))
+  .flatMap(field => field.name === 'nome' ? [
+    { ...field, label: 'Nome do projeto' },
+    { name: 'cpf_responsavel', label: 'CPF do responsável', inputMode: 'numeric',
+      autoComplete: 'off', maxLength: 14, hint: 'Informe o CPF da pessoa responsável pelo projeto.' },
+  ] : [field])
+
 export function validCnpj(value) {
   if (!/^[A-Z0-9]{12}[0-9]{2}$/.test(value) || /^(.)\1+$/.test(value)) return false
   let base = value.slice(0, 12)

@@ -14,7 +14,7 @@ from pydantic import (
 
 from app.usuarios.enums import Perfil, TipoOrganizacao
 from app.localizacao.schemas import Localizacao, LocalizacaoPublica
-from app.usuarios.validacoes import PADRAO_TELEFONE, SenhaCadastro
+from app.usuarios.validacoes import PADRAO_TELEFONE, SenhaCadastro, validar_cpf
 from app.usuarios.validacoes import normalizar_telefone as normalizar_numero_telefone
 from app.causas.schemas import CausaCatalogo, IdCausa
 
@@ -153,6 +153,17 @@ class CadastroOrganizacaoRequest(AtualizarOrganizacaoRequest, DadosPublicosOrgan
         return valor
 
 
+class CadastroProjetoSocialRequest(CadastroOrganizacaoRequest):
+    razao_social: None = None
+    cnpj: None = None
+    cpf_responsavel: str
+
+    @field_validator("cpf_responsavel")
+    @classmethod
+    def cpf_valido(cls, valor: str) -> str:
+        return validar_cpf(valor)
+
+
 class EdicaoOrganizacaoRequest(AtualizarOrganizacaoRequest, DadosPublicosOrganizacao):
     nome: str | None = Field(default=None, min_length=3, max_length=150)
     email: EmailStr | None = Field(default=None, max_length=254)
@@ -186,6 +197,7 @@ class OrganizacaoPublica(UsuarioPublico):
 
     razao_social: str | None = None
     cnpj: str | None = None
+    cpf_responsavel: str | None = None
     area_atuacao: str | None = None
     endereco: str | None = None
     localizacao: LocalizacaoPublica | None = None
