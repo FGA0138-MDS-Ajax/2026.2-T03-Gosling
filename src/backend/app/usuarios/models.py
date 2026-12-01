@@ -65,6 +65,7 @@ class Organizacao(LocalizacaoMixin, Usuario):
     __tablename__ = "organizacoes"
     __table_args__ = (
         UniqueConstraint("cnpj", name="uq_organizacoes_cnpj"),
+        UniqueConstraint("cpf_responsavel", name="uq_organizacoes_cpf_responsavel"),
         restricao_coordenadas("organizacoes"),
     )
 
@@ -79,6 +80,7 @@ class Organizacao(LocalizacaoMixin, Usuario):
 
     razao_social: Mapped[str | None] = mapped_column(String(200))
     cnpj: Mapped[str | None] = mapped_column(String(14))
+    cpf_responsavel: Mapped[str | None] = mapped_column(String(11))
     area_atuacao: Mapped[str | None] = mapped_column(String(150))
     endereco: Mapped[str | None] = mapped_column(String(500))
     responsavel: Mapped[str | None] = mapped_column(String(150))

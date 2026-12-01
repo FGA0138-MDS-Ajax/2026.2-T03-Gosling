@@ -8,6 +8,7 @@ from app.usuarios.repository import UsuarioRepository
 from app.usuarios.schemas import (
     AtualizarOrganizacaoRequest,
     CadastroOrganizacaoRequest,
+    CadastroProjetoSocialRequest,
     EdicaoOrganizacaoRequest,
     OrganizacaoPublica,
     PerfilPublicoOrganizacao,
@@ -33,6 +34,16 @@ def cadastrar_organizacao(
     payload: CadastroOrganizacaoRequest,
     service: Annotated[OrganizacaoService, Depends(get_organizacao_service)],
 ) -> OrganizacaoPublica:
+    return service.cadastrar(payload)
+
+
+@router.post("/projetos-sociais", response_model=OrganizacaoPublica, status_code=201)
+def cadastrar_projeto_social(
+    payload: CadastroProjetoSocialRequest,
+    response: Response,
+    service: Annotated[OrganizacaoService, Depends(get_organizacao_service)],
+) -> OrganizacaoPublica:
+    response.headers["Cache-Control"] = "no-store"
     return service.cadastrar(payload)
 
 

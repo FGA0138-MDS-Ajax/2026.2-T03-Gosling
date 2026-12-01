@@ -56,7 +56,7 @@ describe('login do projeto social', () => {
       .toHaveAttribute('href', '/cadastro/projeto-social')
   })
 
-  it('abre o cadastro de projeto social, ainda indisponível (RF03 Could)', async () => {
+  it('abre o cadastro de projeto social e permite voltar ao login', async () => {
     const user = userEvent.setup()
     abrir()
     await user.click(await screen.findByRole('link', { name: 'Cadastre seu projeto social' }))

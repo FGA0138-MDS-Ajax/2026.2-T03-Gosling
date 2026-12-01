@@ -5,9 +5,10 @@ import PhoneInput from '../components/PhoneInput'
 import LocationFields from '../components/LocationFields'
 import OrganizationCauseField from '../components/OrganizationCauseField'
 import { CAMPOS_ENDERECO, localizacaoPayload, textoEndereco, validarLocalizacao } from '../utils/localizacao'
-import { registerOrganization } from '../services/organizationService'
+import { registerOrganization, registerSocialProject } from '../services/organizationService'
 import styles from './OrganizationSignup.module.css'
-import { organizationFields as fields, validCnpj } from '../utils/organizationFields'
+import { organizationFields, projectFields, validCnpj } from '../utils/organizationFields'
+import { maskCpf, validCpf } from '../utils/volunteerProfile'
 import {
   PASSWORD_ERROR,
   PHONE_ERROR,
@@ -16,7 +17,9 @@ import {
   validPhone,
 } from '../utils/accountFields'
 
-export default function OrganizationSignupPage() {
+export default function OrganizationSignupPage({ projetoSocial = false }) {
+  const fields = projetoSocial ? projectFields : organizationFields
+  const loginPath = projetoSocial ? '/login/projeto-social' : '/login'
   const [values, setValues] = useState({})
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
@@ -60,7 +63,8 @@ export default function OrganizationSignupPage() {
         name === 'senha' ? (values[name] ?? '') : (values[name] ?? '').trim(),
       ]),
     )
-    payload.cnpj = payload.cnpj.toUpperCase().replace(/[./-]/g, '')
+    if (projetoSocial) payload.cpf_responsavel = payload.cpf_responsavel.replace(/\D/g, '')
+    else payload.cnpj = payload.cnpj.toUpperCase().replace(/[./-]/g, '')
     payload.telefone = phoneDigits(payload.telefone)
     payload.email = payload.email.toLowerCase()
     payload.descricao = (values.descricao ?? '').trim()
@@ -78,6 +82,7 @@ export default function OrganizationSignupPage() {
         invalid[field.name] = `Use até ${field.maxLength} caracteres.`
     }
     if (payload.cnpj && !validCnpj(payload.cnpj)) invalid.cnpj = 'Informe um CNPJ válido.'
+    if (projetoSocial && !validCpf(payload.cpf_responsavel)) invalid.cpf_responsavel = 'Informe um CPF válido.'
     if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email))
       invalid.email = 'Informe um e-mail válido.'
     if (payload.telefone && !validPhone(payload.telefone)) invalid.telefone = PHONE_ERROR
@@ -94,7 +99,7 @@ export default function OrganizationSignupPage() {
     submitting.current = true
     setPending(true)
     try {
-      const result = await registerOrganization(payload)
+      const result = await (projetoSocial ? registerSocialProject(payload) : registerOrganization(payload))
       setValues({})
       setCreated(result)
     } catch (failure) {
@@ -130,7 +135,7 @@ export default function OrganizationSignupPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link to="/">VolunJá</Link>
-        <Link to="/login">Entrar na minha conta</Link>
+        <Link to={loginPath}>Entrar na minha conta</Link>
       </header>
       {created ? (
         <section className={styles.card}>
@@ -140,12 +145,12 @@ export default function OrganizationSignupPage() {
               ? 'Sua organização foi aprovada automaticamente. Você já pode entrar na sua conta.'
               : 'Seu cadastro foi recebido e aguarda homologação.'}
           </p>
-          <Link to="/login">Ir para o login</Link>
+          <Link to={loginPath}>Ir para o login</Link>
         </section>
       ) : (
         <section className={styles.card}>
-          <h1>Cadastro de organização</h1>
-          <p>Cadastre sua ONG para conectar sua causa a pessoas dispostas a ajudar.</p>
+          <h1>{projetoSocial ? 'Cadastro de projeto social' : 'Cadastro de organização'}</h1>
+          <p>{projetoSocial ? 'Cadastre sua iniciativa e a pessoa responsável pelo projeto.' : 'Cadastre sua ONG para conectar sua causa a pessoas dispostas a ajudar.'}</p>
           <p>
             Os dados institucionais são obrigatórios. Descrição e endereço detalhado são opcionais.
           </p>
@@ -153,7 +158,7 @@ export default function OrganizationSignupPage() {
             ref={formRef}
             noValidate
             onSubmit={submit}
-            aria-label="Cadastrar organização"
+            aria-label={projetoSocial ? 'Cadastrar projeto social' : 'Cadastrar organização'}
             aria-busy={pending}
           >
             <fieldset disabled={pending}>
@@ -184,7 +189,7 @@ export default function OrganizationSignupPage() {
                         name={name}
                         required
                         value={values[name] ?? ''}
-                        onChange={event => change(name, event.target.value)}
+                        onChange={event => change(name, name === 'cpf_responsavel' ? maskCpf(event.target.value) : event.target.value)}
                         aria-invalid={Boolean(errors[name])}
                         aria-describedby={
                           [
@@ -259,7 +264,7 @@ export default function OrganizationSignupPage() {
                 </p>
               )}
               <button className={styles.submit} type="submit">
-                {pending ? 'Cadastrando…' : 'Cadastrar organização'}
+                {pending ? 'Cadastrando…' : projetoSocial ? 'Cadastrar projeto social' : 'Cadastrar organização'}
               </button>
               {pending && <p role="status">Enviando cadastro…</p>}
             </fieldset>

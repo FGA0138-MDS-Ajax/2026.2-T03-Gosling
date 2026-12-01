@@ -1,5 +1,5 @@
 import { registerVolunteer } from './services/voluntarioService'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -133,7 +133,7 @@ describe('fluxo de autenticação', () => {
     expect(await screen.findByRole('heading', { name: 'Área de Organização' })).toBeVisible()
     expect(screen.getByText('Tipo de organização: ONG')).toBeVisible()
     expect(authService.login).toHaveBeenCalledWith('ong@example.com', 'SenhaDeTeste123!')
-    expect(authService.getProfile).toHaveBeenCalledWith('ORGANIZACAO')
+    await waitFor(() => expect(authService.getProfile).toHaveBeenCalledWith('ORGANIZACAO'))
     view.unmount()
     open('/organizacao')
     expect(await screen.findByRole('heading', { name: 'Área de Organização' })).toBeVisible()

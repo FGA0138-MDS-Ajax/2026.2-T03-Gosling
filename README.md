@@ -412,7 +412,15 @@ Cadastros aguardando ou recusados não aparecem na consulta pública. Essa
 transição futura exige um estado próprio, pois o booleano atual não distingue
 aguardando de recusado. Não há prazo de análise prometido nem mudança retroativa
 silenciosa das aprovações existentes.
-O cadastro de projeto social por CPF continua reservado às issues #16–#19.
+O cadastro de projeto social está disponível em `/cadastro/projeto-social` e
+`POST /api/v1/projetos-sociais`. Reutiliza o cadastro institucional, a política
+de aprovação automática e o login existente, fixando perfil `ORGANIZACAO` e
+tipo `PROJETO_SOCIAL`. Exige CPF válido e único do responsável, e-mail único,
+senha, consentimento e os contatos institucionais. CPF e contatos de acesso
+ficam restritos à própria conta; o CPF não pode ser alterado pelo perfil público
+nem pelas rotas de edição. CNPJ e razão social continuam obrigatórios apenas
+para o cadastro de ONG. A migração `0014_cadastro_projeto_social` preserva os
+cadastros anteriores.
 
 ## Cliente
 
