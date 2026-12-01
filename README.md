@@ -282,6 +282,38 @@ e das ocorrências existentes, sem outra tabela de agenda. A API de registro
 de candidaturas da #46 deve reutilizar esse modelo; esta entrega corresponde
 à consulta da #50. A migração depende de `0005_layout_voluntario_vaga` da #97.
 
+## Avisos de candidatura
+
+Quando uma candidatura é confirmada, a organização dona da vaga recebe um aviso
+interno e um e-mail (RF16, issue #44). O aviso é gravado na mesma transação da
+candidatura: conflito de horário, candidatura duplicada, vaga encerrada ou
+falha antes do commit não deixam aviso nem e-mail. O e-mail sai em segundo
+plano, depois da resposta `201`, e uma falha no envio não desfaz a candidatura.
+O aviso não identifica a pessoa voluntária; os contatos só são liberados à
+organização depois da triagem.
+
+| Método e rota | Uso |
+|---|---|
+| `GET /api/v1/notificacoes/me?por_pagina=20&nao_lidas=false&antes_de=<id>` | Lista os avisos do titular, do mais recente ao mais antigo, com `total`, `total_nao_lidas` e `tem_mais`. Para a próxima página, envie em `antes_de` o id do último aviso recebido. Assim, avisos novos não repetem itens. |
+| `POST /api/v1/notificacoes/{id}/leitura` | Marca um aviso como lido; repetir não altera a data da leitura. |
+| `POST /api/v1/notificacoes/me/leitura` | Marca todos os avisos pendentes como lidos e retorna `{"marcadas": n}`. |
+
+As rotas aceitam qualquer perfil autenticado, sempre restritas aos avisos do
+próprio titular, e respondem com `Cache-Control: no-store`. A interface mostra
+os avisos em `/organizacao/notificacoes` e `/voluntario/notificacoes`, pelo
+sino do cabeçalho e pelo painel da organização.
+
+O envio usa as variáveis `SMTP_*` do `.env` da raiz. Sem `SMTP_HOST`, o e-mail é
+apenas registrado no log da API, que é o comportamento do desenvolvimento e do
+CI. Em produção, use um serviço de envio pela porta 587 com STARTTLS
+(`SMTP_SEGURANCA=ssl` usa a porta 465) e configure SPF e DKIM do domínio do
+remetente. `APP_URL` define o endereço público usado nos links dos e-mails.
+Os registros da aplicação, inclusive os de envio, aparecem em
+`docker compose logs api`; `LOG_LEVEL` (padrão `INFO`) controla o nível.
+
+A migração `0013_notificacoes` cria a tabela `notificacoes`, ligada ao
+destinatário com exclusão em cascata e indexada por destinatário e leitura.
+
 ## Vagas salvas
 
 As contas de voluntário mantêm suas vagas salvas no banco, com sincronização

@@ -117,9 +117,10 @@ function AreaOrganizacao({ usuario, logout }) {
       </section>
       <section className={s.card} aria-labelledby="painel-organizacao">
         <h2 id="painel-organizacao">Painel da organização</h2>
-        <p className={s.muted}>Acompanhe as vagas publicadas e o número de candidaturas.</p>
+        <p className={s.muted}>Acompanhe as vagas publicadas, o número de candidaturas e os avisos de novas inscrições.</p>
         <div className={s.cardActions}>
           <Link className={s.secondary} to="/organizacao/vagas">Minhas vagas</Link>
+          <Link className={s.secondary} to="/organizacao/notificacoes">Notificações</Link>
         </div>
       </section>
     </div>

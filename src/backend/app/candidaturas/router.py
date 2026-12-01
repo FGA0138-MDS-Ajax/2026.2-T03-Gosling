@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import (
     APIRouter,
+    BackgroundTasks,
     Depends,
     File,
     Form,
@@ -29,6 +30,7 @@ from app.candidaturas.service import (
 )
 from app.core.database import get_db
 from app.dependencies import require_perfil
+from app.notificacoes.email import enviar_email
 from app.usuarios.enums import Perfil
 from app.usuarios.schemas import UsuarioPublico
 
@@ -73,6 +75,7 @@ def consultar_calendario(
 )
 def criar_candidatura(
     vaga_id: int,
+    tarefas: BackgroundTasks,
     usuario: Annotated[
         UsuarioPublico,
         Depends(require_perfil(Perfil.VOLUNTARIO)),
@@ -90,6 +93,8 @@ def criar_candidatura(
             voluntario_id=usuario.id,
             indices=documentos_exigidos or [],
             arquivos=arquivos or [],
+            # O e-mail sai depois da resposta, sem atrasar o voluntário.
+            ao_confirmar=lambda email: tarefas.add_task(enviar_email, email),
         )
 
     except VagaNaoEncontradaException as e:

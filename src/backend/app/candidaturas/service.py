@@ -1,9 +1,11 @@
+from collections.abc import Callable
 from datetime import UTC, datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException, UploadFile
 
+from app.candidaturas.avisos import avisar_nova_candidatura
 from app.candidaturas.comprovantes import codigo_comprovante, gerar_comprovante
 from app.candidaturas.documentos import pasta_documentos, validar_documentos
 from app.candidaturas.models import Candidatura, DocumentoCandidatura
@@ -15,6 +17,7 @@ from app.candidaturas.schemas import (
     HorarioConflitante,
     IntervaloCalendario,
 )
+from app.notificacoes.email import Email
 from app.vagas.enums import StatusVaga
 
 
@@ -48,6 +51,7 @@ class CandidaturaService:
         voluntario_id: int,
         indices: list[int],
         arquivos: list[UploadFile],
+        ao_confirmar: Callable[[Email], None] | None = None,
     ) -> CandidaturaRegistrada:
         session = self.repository.session
         caminhos: list[Path] = []
@@ -108,13 +112,18 @@ class CandidaturaService:
                     codigo=codigo_comprovante(candidatura)
                 ),
             )
+            # O aviso entra na mesma transação: só existe se a candidatura existir.
+            email = avisar_nova_candidatura(session, vaga)
             session.commit()
-            return resposta
         except Exception:
             session.rollback()
             for caminho in caminhos:
                 caminho.unlink(missing_ok=True)
             raise
+        # Fora do try: depois do commit, nada aqui pode desfazer a candidatura.
+        if ao_confirmar is not None:
+            ao_confirmar(email)
+        return resposta
 
     def comprovante(
         self,

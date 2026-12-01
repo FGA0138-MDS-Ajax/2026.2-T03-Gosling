@@ -18,6 +18,7 @@ import ProfileChoicePage from './pages/ProfileChoicePage'
 import VagaDetailsPage from './pages/VagaDetailsPage'
 import { NoticePage } from './components/ui/Layout'
 import AgendaPage from './pages/AgendaPage'
+import NotificacoesPage from './pages/NotificacoesPage'
 
 export default function App() {
   return (
@@ -38,12 +39,13 @@ export default function App() {
         <Route path="/voluntario/perfil" element={<VolunteerProfilePage />} />
         <Route path="/voluntario/agenda" element={<AgendaPage />} />
         <Route path="/voluntario/candidaturas" element={<NoticePage title="Minhas candidaturas" />} />
-        <Route path="/voluntario/notificacoes" element={<NoticePage title="Notificações" />} />
+        <Route path="/voluntario/notificacoes" element={<NotificacoesPage />} />
       </Route>
       <Route element={<ProtectedRoute perfil="ORGANIZACAO" />}>
         <Route path="/organizacao" element={<ProfilePage />} />
         <Route path="/organizacao/perfil" element={<OrganizationProfilePage />} />
         <Route path="/organizacao/vagas" element={<OrganizationVagasPage />} />
+        <Route path="/organizacao/notificacoes" element={<NotificacoesPage />} />
       </Route>
       <Route element={<ProtectedRoute perfil="ADMINISTRADOR" loginPath="/admin/login" />}>
         <Route path="/admin" element={<AdminPage />} />
