@@ -129,6 +129,7 @@ def test_falha_do_servidor_e_registrada_sem_propagar(monkeypatch, caplog):
     "base,esperado",
     [
         (None, "http://localhost:8080/organizacao/vagas"),
+        ("", "http://localhost:8080/organizacao/vagas"),
         (
             "https://volunja.exemplo.com/",
             "https://volunja.exemplo.com/organizacao/vagas",

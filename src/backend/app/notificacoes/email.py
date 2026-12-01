@@ -59,7 +59,8 @@ def configuracao_smtp() -> ConfiguracaoSmtp | None:
 
 
 def url_publica(caminho: str) -> str:
-    base = os.getenv("APP_URL", "http://localhost:8080").strip().rstrip("/")
+    # Vazia (como no .env copiado do exemplo) também usa o endereço local.
+    base = os.getenv("APP_URL", "").strip().rstrip("/") or "http://localhost:8080"
     return f"{base}{caminho}"
 
 
