@@ -154,6 +154,7 @@ export default function LoginPage({
             </p>
           )) : <p className={layout.signup}>Ainda não tem conta? <Link to="/cadastro" state={location.state}>Criar conta</Link></p>}
           <Link className={layout.explore} to="/vagas">Explorar vagas sem entrar<Icon group="login" name="imgIcon3" /></Link>
+          <p className={layout.signup}>Sua organização recebeu uma medida de moderação? <Link to="/recorrer">Consultar e recorrer</Link></p>
         </section>
         {!autenticar && <p className={layout.admin}>Área administrativa? <Link to="/admin/login">Acesse pelo login do administrador</Link></p>}
       </main>

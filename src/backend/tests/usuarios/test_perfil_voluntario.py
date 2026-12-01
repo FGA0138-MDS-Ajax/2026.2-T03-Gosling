@@ -150,6 +150,9 @@ def test_revalida_conta_desativada_e_nao_expoe_segredos(client, db, contas):
         "disponibilidade_semanal",
         "carga_horaria_semanal",
         "foto_url",
+        "criado_em",
+        "campos_pendentes",
+        "percentual_preenchimento",
     }
     titular.ativo = False
     db.flush()

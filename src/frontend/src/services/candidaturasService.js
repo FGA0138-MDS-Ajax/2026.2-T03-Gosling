@@ -1,4 +1,5 @@
 import http from './http'
+import { readSession } from './sessionStore'
 
 // Contrato: Documento de Arquitetura, Quadro 7 (módulos candidaturas e comprovantes).
 // Os documentos seguem em multipart/form-data: para cada arquivo, o índice do
@@ -20,3 +21,10 @@ export async function baixarComprovante(candidaturaId) {
   const { data } = await http.get(`/candidaturas/${candidaturaId}/comprovante`, { responseType: 'blob' })
   return data
 }
+
+const sessaoEsperada = () => ({ expectedAuthToken: readSession()?.access_token })
+export const listarMinhasCandidaturas = ({ pagina = 1, somenteValidadas = false, signal } = {}) => http.get('/voluntarios/me/candidaturas', { ...sessaoEsperada(), params: { pagina, por_pagina: 20, somente_validadas: somenteValidadas }, signal }).then(r => r.data)
+export const listarCandidatos = (vagaId, pagina = 1, signal) => http.get(`/vagas/${vagaId}/candidaturas`, { ...sessaoEsperada(), params: { pagina, por_pagina: 20 }, signal }).then(r => r.data)
+export const alterarCandidatura = (id, situacao) => http.put(`/candidaturas/${id}/situacao`, { situacao }, sessaoEsperada()).then(r => r.data)
+export const cancelarCandidatura = id => http.post(`/candidaturas/${id}/cancelamento`, undefined, sessaoEsperada()).then(r => r.data)
+export const validarParticipacao = (id, dados) => http.post(`/candidaturas/${id}/participacoes`, dados, sessaoEsperada()).then(r => r.data)

@@ -1,12 +1,15 @@
 import unicodedata
 from typing import Any
+from datetime import UTC, datetime
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, lazyload
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.candidaturas.enums import STATUS_ATIVOS
+from app.candidaturas.enums import StatusCandidatura
 from app.candidaturas.models import Candidatura
+from app.indicadores.models import ParticipacaoValidada
 from app.usuarios.catalogos import Causa
 from app.usuarios.models import Organizacao
 from app.vagas.enums import StatusVaga
@@ -19,6 +22,28 @@ class VagaRepository:
 
     def buscar_organizacao(self, usuario_id: int) -> Organizacao | None:
         return self.session.get(Organizacao, usuario_id)
+
+    def contar_aceitas(self, vaga_id: int, *, bloquear=False) -> int:
+        consulta = select(Candidatura.id).where(
+            Candidatura.vaga_id == vaga_id,
+            Candidatura.status == StatusCandidatura.ACEITA,
+        )
+        if bloquear:
+            consulta = consulta.with_for_update()
+        return len(list(self.session.scalars(consulta)))
+
+    def tem_participacoes_validadas(self, vaga_id: int) -> bool:
+        return (
+            self.session.scalar(
+                select(ParticipacaoValidada.id)
+                .join(
+                    Candidatura, Candidatura.id == ParticipacaoValidada.candidatura_id
+                )
+                .where(Candidatura.vaga_id == vaga_id)
+                .limit(1)
+            )
+            is not None
+        )
 
     def adicionar(self, vaga: Vaga) -> None:
         self.session.add(vaga)
@@ -134,6 +159,16 @@ class VagaRepository:
             Vaga.atualizado_em,
             Vaga.rascunho,
             candidaturas.label("total_candidaturas"),
+            Vaga.numero_vagas.label("capacidade_total"),
+            Vaga.vagas_ocupadas,
+            Vaga.fotos,
+            select(func.min(OcorrenciaVaga.inicio))
+            .where(
+                OcorrenciaVaga.vaga_id == Vaga.id,
+                OcorrenciaVaga.fim > datetime.now(UTC),
+            )
+            .scalar_subquery()
+            .label("proximo_encontro"),
         ).where(*filtros)
         linhas = (
             self.session.execute(
@@ -144,7 +179,17 @@ class VagaRepository:
             .mappings()
             .all()
         )
-        return [dict(linha) for linha in linhas], total_itens
+        itens = []
+        for linha in linhas:
+            item = dict(linha)
+            item["vagas_restantes"] = (
+                max(0, item["capacidade_total"] - item["vagas_ocupadas"])
+                if item["capacidade_total"] is not None
+                else None
+            )
+            item["foto_capa"] = item["fotos"][0] if item["fotos"] else None
+            itens.append(item)
+        return itens, total_itens
 
     def confirmar(self) -> None:
         self.session.commit()

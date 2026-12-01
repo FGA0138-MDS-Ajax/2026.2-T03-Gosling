@@ -5,14 +5,15 @@ import VagaCard from '../components/VagaCard'
 import { Footer, Header, Icon } from '../components/ui/Layout'
 import { useVagas } from '../hooks/useVagas'
 import { useCausas } from '../hooks/useCausas'
+import { useIndicadores } from '../hooks/useIndicadores'
+import { formatarIndicador } from '../utils/indicadores'
 import { designAssets } from '../utils/designAssets'
 import { initials } from '../utils/initials'
 import { proximoEncontro, resumoEncontro } from '../utils/ocorrencias'
 import { APRESENTACAO_CAUSAS, MODALIDADES, PERIODOS } from '../utils/vagaLabels'
 import s from './Home.module.css'
 
-const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
-const POPULARES = [['Manhã', '?periodo=MANHA'], ['Remoto', '?modalidade=REMOTO']]
+const POPULARES = [['Fim de semana', '?fim_de_semana=true'], ['Remoto', '?modalidade=REMOTO']]
 const PASSOS = [
   ['Encontre', 'Filtre por causa, modalidade e período. Veja local, carga horária e todas as datas antes de decidir.'],
   ['Candidate-se sem conflitos', 'Antes de enviar, sua agenda é conferida. Se um horário se sobrepõe, avisamos qual vaga e quando.'],
@@ -24,7 +25,21 @@ function Busca({ causas, carregando, erro }) {
   function buscar(event) {
     event.preventDefault()
     const dados = new FormData(event.currentTarget)
+    const quando = dados.get('quando')
+    dados.delete('quando')
     const params = new URLSearchParams([...dados].filter(([, valor]) => valor))
+    if (PERIODOS[quando]) params.set('periodo', quando)
+    if (quando === 'fim_de_semana') params.set('fim_de_semana', 'true')
+    if (quando === 'hoje' || quando === 'semana') {
+      const iso = instant => {
+        const partes = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+        }).formatToParts(instant).map(p => [p.type, p.value]))
+        return [partes.year, partes.month, partes.day].join('-')
+      }
+      params.set('data_inicio', iso(new Date()))
+      params.set('data_fim', iso(new Date(Date.now() + (quando === 'semana' ? 6 : 0) * 86400000)))
+    }
     navigate(`/vagas${params.size ? `?${params}` : ''}`)
   }
   const campo = (name, label, vazio, opcoes) => <label className={s.searchField}>
@@ -34,9 +49,9 @@ function Busca({ causas, carregando, erro }) {
   return <form className={s.search} role="search" aria-label="Buscar vagas" onSubmit={buscar}>
     {campo('causa_id', 'Causa', 'Todas as causas', causas.map(causa => [causa.id, causa.nome]))}
     <span className={s.searchDivider} aria-hidden="true" />
-    {campo('modalidade', 'Modalidade', 'Qualquer formato', Object.entries(MODALIDADES))}
+    <label className={s.searchField}><span>Onde</span><input name="local" maxLength={150} placeholder="Distrito Federal" /></label>
     <span className={s.searchDivider} aria-hidden="true" />
-    {campo('periodo', 'Quando', 'Qualquer período', Object.entries(PERIODOS).filter(([valor]) => valor !== 'MADRUGADA'))}
+    {campo('quando', 'Quando', 'Qualquer dia', [['hoje', 'Hoje'], ['semana', 'Próximos 7 dias'], ['fim_de_semana', 'Fim de semana'], ...Object.entries(PERIODOS)])}
     <button type="submit" className={s.searchButton} aria-label="Buscar"><img src={designAssets.home.search} alt="" width="22" height="22" /></button>
   </form>
 }
@@ -102,16 +117,15 @@ function Ilustracao({ tipo }) {
 export default function HomePage() {
   const catalogo = useCausas()
   const [agora] = useState(() => Date.now())
-  const { itens, total, carregando, erro, recarregar } = useVagas(1, { porPagina: 100 })
+  const { itens, carregando, erro, recarregar } = useVagas(1, { porPagina: 20, ordem: 'data' })
+  const indicadores = useIndicadores()
+  const total = indicadores.dados?.vagas_abertas ?? 0
   const abertas = itens.filter((vaga) => proximoEncontro(vaga.ocorrencias, agora))
-  const destaques = abertas.filter((vaga) => vaga.fotos?.length)
+  const destaques = abertas.filter((vaga) => vaga.fotos?.length && new Date(proximoEncontro(vaga.ocorrencias, agora).inicio).getTime() <= agora + 7 * 86400000)
     .sort((a, b) => new Date(proximoEncontro(a.ocorrencias, agora).inicio) - new Date(proximoEncontro(b.ocorrencias, agora).inicio)).slice(0, 5)
   const presenciais = abertas.filter((vaga) => vaga.modalidade !== 'REMOTO')
   const perto = (presenciais.length ? presenciais : abertas).slice(0, 3)
-  const futuros = itens.flatMap((vaga) => vaga.ocorrencias.filter((o) => new Date(o.fim).getTime() > agora))
-  const horas = futuros.reduce((soma, o) => soma + (new Date(o.fim) - new Date(o.inicio)) / 36e5, 0)
-  const organizacoes = new Set(itens.filter((vaga) => vaga.organizacao.homologada).map((vaga) => vaga.organizacao.id)).size
-  const contagem = id => itens.filter(vaga => vaga.causa.id === id).length
+  const contagem = id => indicadores.dados?.contagens_por_causa?.[id] ?? 0
   const causas = catalogo.itens.filter(causa => causa.ativo)
   const causasDestaque = causas.filter(causa => Number.isInteger(APRESENTACAO_CAUSAS[causa.codigo]?.destaque))
     .map(causa => ({ ...causa, ...APRESENTACAO_CAUSAS[causa.codigo] })).sort((a,b) => a.destaque - b.destaque)
@@ -139,9 +153,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {pronto && total > 0 && <dl className={s.stats} aria-label="O VolunJá em números">
-        {[[numero.format(total), 'vagas abertas agora'], [numero.format(organizacoes), organizacoes === 1 ? 'organização verificada' : 'organizações verificadas'],
-          [numero.format(futuros.length), 'encontros agendados'], [`${numero.format(horas)} h`, 'de atividades programadas']].map(([valor, rotulo]) =>
+      {indicadores.carregando ? <p role="status" className={s.state}>Carregando indicadores…</p> : indicadores.erro ? <div className={s.state}><p role="alert">{indicadores.erro}</p><button className={s.secondary} onClick={indicadores.recarregar}>Tentar carregar indicadores</button></div> : indicadores.dados && <dl className={s.stats} aria-label="O VolunJá em números">
+        {[[formatarIndicador(total), 'vagas abertas agora'], [formatarIndicador(indicadores.dados.organizacoes_verificadas), 'organizações verificadas'],
+          [formatarIndicador(indicadores.dados.voluntarios_ativos), 'voluntários com conta ativa'], [`${formatarIndicador(indicadores.dados.horas_validadas)} h`, 'de participação validada']].map(([valor, rotulo]) =>
           <div key={rotulo}><dt>{rotulo}</dt><dd>{valor}</dd></div>)}
       </dl>}
 
@@ -154,7 +168,7 @@ export default function HomePage() {
           const n = contagem(id)
           return <li key={id}><Link to={`/vagas?causa_id=${id}`} className={s.cause}>
             <span className={`${s.causeIcon} ${s[tom]}`}><img src={designAssets.home[icone]} alt="" width="24" height="24" /></span>
-            <strong>{nome}</strong><small>{pronto ? (n ? `${n} ${n === 1 ? 'vaga aberta' : 'vagas abertas'}` : 'Nenhuma vaga ainda') : ' '}</small>
+            <strong>{nome}</strong><small>{indicadores.dados ? (n ? `${n} ${n === 1 ? 'vaga aberta' : 'vagas abertas'}` : 'Nenhuma vaga ainda') : 'Contagem indisponível'}</small>
           </Link></li>
         })}</ul>
       </section>

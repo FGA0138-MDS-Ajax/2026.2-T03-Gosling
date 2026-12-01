@@ -217,11 +217,18 @@ def repo_com_sessao_simulada(total=5, linhas=None):
 
 
 def test_listar_vagas_por_organizacao_retorna_linhas_como_dicts_e_total():
-    repo, _ = repo_com_sessao_simulada(total=5, linhas=[{"id": 1, "titulo": "Vaga A"}])
+    linha = {
+        "id": 1,
+        "titulo": "Vaga A",
+        "capacidade_total": 5,
+        "vagas_ocupadas": 2,
+        "fotos": ["/api/v1/midia/capa.webp"],
+    }
+    repo, _ = repo_com_sessao_simulada(total=5, linhas=[linha])
 
     vagas, total = repo.listar_vagas_por_organizacao(organizacao_id=10)
 
-    assert vagas == [{"id": 1, "titulo": "Vaga A"}]
+    assert vagas == [{**linha, "vagas_restantes": 3, "foto_capa": linha["fotos"][0]}]
     assert total == 5
 
 

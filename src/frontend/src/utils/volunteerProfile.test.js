@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDisponibilidades, parseDisponibilidades, profileCompletion, validCpf } from './volunteerProfile'
+import { formatDisponibilidades, parseDisponibilidades, validCpf } from './volunteerProfile'
 
 describe('formato da disponibilidade', () => {
   it('converte a lista da API em dias, períodos e carga horária', () => {
@@ -20,14 +20,5 @@ describe('validação de CPF', () => {
     expect(validCpf('52998224724')).toBe(false)
     expect(validCpf('11111111111')).toBe(false)
     expect(validCpf('123')).toBe(false)
-  })
-})
-
-describe('preenchimento do perfil', () => {
-  it('conta os oito itens do perfil', () => {
-    expect(profileCompletion({})).toBe(0)
-    expect(profileCompletion({ nome: 'Ana', identificacao: '1', telefone: '61', cidade: 'Gama', estado: 'DF',
-      causas: ['Cultura'], disponibilidade_semanal: [{ dia: 'SABADO', periodo: 'MANHA' }], carga_horaria_semanal: 4 })).toBe(100)
-    expect(profileCompletion({ nome: 'Ana', causas: ['Cultura'] })).toBe(25)
   })
 })

@@ -458,37 +458,178 @@ O proxy permite uma média de 5 pedidos por minuto e por IP aos endpoints de log
 
 Cabeçalhos enviados pelo visitante, como `X-Forwarded-For`, não definem a chave do limitador. Ao acrescentar Cloudflare Tunnel, configure `real_ip` somente para o proxy confiável antes de usar o IP encaminhado. O túnel não faz parte deste pacote.
 
+## Indicadores, triagem e horas realizadas
+
+`GET /api/v1/indicadores/publicos` conta todo o catálogo visível, as organizações
+ativas/homologadas e as contas ativas de voluntários, inclusive quem não publicou
+ou não se candidatou. Os totais não dependem da página carregada no navegador.
+`GET /api/v1/organizacoes/{id}/indicadores` limita os agregados à instituição
+pública; a contagem global de voluntários não se aplica a esse recorte (`null`).
+
+Os endpoints `/voluntarios/me/indicadores` e `/organizacoes/me/indicadores`
+exigem o perfil correspondente e usam somente a identidade da sessão.
+`inicio` e `fim` são dias inclusivos de Brasília. Vagas/candidaturas são
+selecionadas pela sobreposição dos encontros; as horas previstas/aceitas são
+recortadas pelo intervalo. Horas validadas são atribuídas ao dia de encerramento
+do encontro e agrupadas por mês/ano. Os próximos compromissos são consultados
+independentemente desse recorte. Sem parâmetros, os agregados cobrem todo o
+histórico. Um total confirmado vazio é zero; falhas de consulta são mostradas
+como indisponibilidade, sem inventar números.
+
+Cada vaga expõe `capacidade_total`, `vagas_ocupadas` (somente `ACEITA`) e
+`vagas_restantes`; `numero_vagas` permanece no contrato. Solicitações pendentes
+não ocupam capacidade, mas continuam reservando os horários na agenda. O aceite
+é serializado pela vaga e impede exceder a capacidade. A edição também impede
+reduzi-la abaixo das candidaturas aceitas. Cancelar libera a capacidade e retira
+os compromissos ativos da agenda.
+
+A organização abre a triagem pelo link **Candidatos** em suas vagas. A API usa
+`GET /vagas/{id}/candidaturas` e `PUT /candidaturas/{id}/situacao`, restritos ao
+titular. O voluntário usa `GET /voluntarios/me/candidaturas` e
+`POST /candidaturas/{id}/cancelamento`, sempre para suas próprias inscrições.
+O contato reservado da organização é liberado somente ao candidato aceito,
+enquanto a conta/anúncio estiverem disponíveis.
+
+Horas ofertadas são durações de encontros futuros do catálogo, contadas uma vez
+por encontro; horas aceitas são durações programadas por candidato aceito.
+Horas realizadas vêm exclusivamente de `participacoes_validadas`:
+`POST /candidaturas/{id}/participacoes` exige a organização titular, candidatura
+aceita, encontro encerrado da mesma vaga e horas positivas com até duas casas
+decimais, limitadas pela duração. Há um registro por candidatura/encontro, com
+responsável, data e observação. A gravação gera notificação na mesma transação.
+Cancelar depois preserva as horas já realizadas e a programação histórica fica
+protegida contra edição. O comprovante de candidatura continua sendo prova de
+inscrição; as horas validadas aparecem no histórico próprio.
+
+Ingresso e verificação usam as datas persistidas. O percentual do perfil é
+calculado somente pela API, sobre oito itens: nome, CPF, telefone, cidade, UF,
+interesses, disponibilidade e carga semanal. Cadastro e edição preservam a
+compatibilidade das preferências antigas. `/voluntarios/me/recomendacoes`
+ordena vagas com encontros futuros pelos critérios reais de causa e dia/turno
+do perfil, em todo o catálogo. A interface explica os critérios, sem percentuais
+artificiais de compatibilidade.
+
+## Denúncias e recursos
+
+Contas autenticadas podem denunciar uma vaga aberta pelos detalhes da vaga
+(`POST /api/v1/vagas/{id}/denuncias`). O motivo e um relato de 10 a 2.000
+caracteres são obrigatórios. Cada conta pode denunciar a mesma vaga uma vez;
+o autor não pode denunciar seu próprio anúncio. Denunciar não suspende uma vaga
+automaticamente.
+
+O administrador acessa `/admin/denuncias` para ver totais por vaga, relatos,
+identificação do denunciante, datas, situação e histórico. A lista e os relatos
+são paginados. Somente administradores acessam `/api/v1/admin/denuncias` e
+`/api/v1/admin/recursos`. Toda decisão exige justificativa e registra quem a
+aplicou e quando. Arquivar encerra a análise dos relatos pendentes; suspender ou
+remover um anúncio o oculta; suspender, bloquear ou remover a conta desativa o
+acesso comum e oculta todas as suas vagas. A remoção por moderação é lógica:
+preserva denúncias, candidaturas e recursos.
+
+ONGs e projetos acessam `/recorrer` com suas credenciais institucionais, inclusive
+quando bloqueados por moderação. `POST /api/v1/moderacao/recursos/acesso` emite
+um acesso de 15 minutos, limitado às decisões da própria organização e ao envio
+de recurso. Esse acesso fica na memória da página, separado da sessão comum,
+e nunca autoriza os outros endpoints, mesmo após o desbloqueio. A entrada recebe
+o mesmo limite de tentativas dos logins no Nginx.
+
+É permitido um recurso por decisão, com justificativa; a medida continua vigente
+durante a análise. O administrador aceita ou recusa com uma resposta. Aceitar
+revoga somente a medida contestada e restaura o estado anterior apenas se não
+existir outra sanção vigente. Vagas já encerradas e contas previamente inativas
+mantêm esses estados. Decisões e análises geram notificações internas na mesma
+transação. A organização não recebe a identidade nem o relato do denunciante.
+Consultas privadas retornam `Cache-Control: no-store`.
+
+Os testes incluem falha de persistência, isolamento entre organizações, revogação
+parcial, token restrito e disputas reais no MySQL entre decisões e recursos.
+
+## Busca avançada de vagas
+
+`GET /api/v1/vagas` combina texto (`q`, sem distinguir acentos/maiúsculas),
+`causa_ids` repetidos (união entre causas), modalidade, período, `local`,
+`carga_min`/`carga_max`, `data_inicio`/`data_fim` e `fim_de_semana`.
+Datas incluem o dia inteiro em Brasília; encontros que atravessam a meia-noite
+também são considerados. Os filtros são combinados por interseção.
+`ordem=recentes|data|proximas` usa desempate por ID e é aplicada antes da paginação.
+
+Distâncias são calculadas com latitude/longitude da vaga e da origem. `raio_km`
+e a ordenação por proximidade exigem ambas as coordenadas de origem. Vagas sem
+coordenadas ficam fora de um raio e ao final da ordenação por proximidade.
+Negar geolocalização mantém a busca por cidade/bairro disponível; o catálogo
+arredonda a origem a três casas decimais antes de enviá-la.
+
+`agenda_livre=true` e `usar_preferencias=true` exigem uma sessão de voluntário e
+são independentes: o primeiro exclui sobreposições com candidaturas pendentes ou
+aceitas (horários consecutivos são permitidos); o segundo exige que todos os
+encontros caibam nas combinações de dia e turno do perfil. Preferências não
+reservam horários. Essas consultas privadas retornam `Cache-Control: no-store`.
+
+O resultado contém `contagens` por causa, modalidade e período calculadas sobre
+todos os resultados filtrados, antes de `pagina`/`por_pagina`. A URL mantém os
+filtros e a página carregada ao voltar dos detalhes. A home encaminha os campos
+Causa/Onde/Quando ao mesmo contrato. O catálogo nunca expõe rascunhos, vagas
+suspensas ou vagas de organizações inativas/não homologadas.
+
 ## Testes locais
 
-No PowerShell, em `src/backend`, usando a sua virtualenv existente:
+No PowerShell, na raiz do repositório, usando a virtualenv `.venv` da raiz:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m ruff check app tests migrations
-.\.venv\Scripts\python.exe -m ruff format --check app tests migrations
-.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m pip install -r src/backend/requirements-dev.txt
+.\.venv\Scripts\python.exe -m ruff check src/backend/app src/backend/tests src/backend/migrations
+Push-Location src/backend
+try {
+    ..\..\.venv\Scripts\python.exe -m pytest -p no:cacheprovider
+} finally {
+    Pop-Location
+}
 ```
 
 Os testes locais usam um banco SQLite efêmero por caso, quando `TEST_DATABASE_URL` não está definida. A integração contínua aplica as migrações e executa os mesmos testes em MySQL 8.4. A meta de cobertura de `app` continua em 80%.
 
-Em `src/frontend`:
+Para lint, testes e build do frontend, também a partir da raiz:
 
 ```powershell
-npm ci
-npm run lint
-npm test
-npm run build
+Push-Location src/frontend
+try {
+    npm.cmd ci
+    npm.cmd run lint
+    npm.cmd test
+    npm.cmd run build
+} finally {
+    Pop-Location
+}
 ```
 
-Com o sistema completo e as contas fictícias já iniciados em `localhost:8080`:
+Com o sistema completo e as contas fictícias já iniciados, execute toda a suíte
+de navegador. Ajuste `E2E_BASE_URL` para a porta escolhida no `.env`:
 
 ```powershell
-npx playwright install chromium
-$env:DEMO_PASSWORD = 'SenhaDeTeste123!'
-npm run test:e2e
+Push-Location src/frontend
+try {
+    npx.cmd playwright install chromium
+    $env:DEMO_PASSWORD = 'SenhaDeTeste123!'
+    $env:E2E_BASE_URL = 'http://127.0.0.1:8080'
+    npm.cmd run test:e2e
+    npx.cmd playwright show-report
+} finally {
+    Pop-Location
+}
 ```
 
-Os testes Playwright validam os três perfis, erros de entrada, restauração, logout, 401 global, limitação real no proxy e acessibilidade/responsividade em 360, 768 e 1280 px.
+Os testes Playwright validam os três perfis, cadastro em três etapas, persistência
+e isolamento no MySQL, edição por diálogo, busca, moderação/recurso e indicadores
+com triagem e horas realizadas. Incluem erros de entrada, restauração, logout,
+401 global, limitação real no proxy e acessibilidade/responsividade em desktop
+e celular. O login é analisado pelo axe-core nos estados normal, inválido,
+carregando e erro de autenticação; o estado pendente retém uma resposta real da
+API, sem substituir o resultado por um mock.
+
+As capturas ficam em `src/frontend/test-results` e o relatório em
+`src/frontend/playwright-report`, ambos ignorados pelo Git. Anexe as capturas
+às PRs com o link da execução do CI. Resultados locais em SQLite não substituem
+os testes de concorrência executados no MySQL pelo CI.
 
 Para executar a API fora do Docker, configure `src/backend/.env` a partir do exemplo, apontando `DATABASE_URL` para seu MySQL. Execute `python -m alembic upgrade head` antes do Uvicorn. O Vite encaminha `/api` para `127.0.0.1:8000`.
 

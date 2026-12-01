@@ -23,6 +23,7 @@ vi.mock('./services/authService', () => ({
   getProfile: vi.fn(),
 }))
 vi.mock('./services/voluntarioService', () => ({ registerVolunteer: vi.fn() }))
+vi.mock('./services/organizationService', () => ({ listOrganizationVagas: async () => ({ itens: [], total_paginas: 0 }) }))
 vi.mock('./services/vagasService', () => ({
   listarVagas: vi.fn(), publicarVaga: vi.fn(),
 }))

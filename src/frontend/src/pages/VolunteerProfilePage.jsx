@@ -1,5 +1,5 @@
-﻿import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PhoneInput from '../components/PhoneInput'
 import LocationFields from '../components/LocationFields'
 import { localizacaoInicial, localizacaoPayload, validarLocalizacao } from '../utils/localizacao'
@@ -20,7 +20,6 @@ import { arquivoValido, LIMITE_AVATAR, TIPOS_IMAGEM } from '../utils/midia'
 import {
   parseDisponibilidades,
   privateCpf,
-  profileCompletion,
   weeklyAvailability,
 } from '../utils/volunteerProfile'
 import s from './VolunteerAccount.module.css'
@@ -58,6 +57,7 @@ function initialValues(p) {
   }
 }
 export default function VolunteerProfilePage() {
+  const navigate = useNavigate()
   const { updateAccount, logout } = useAuth()
   const catalogo = useCausas()
   const aviso = useLocation().state?.aviso
@@ -73,6 +73,11 @@ export default function VolunteerProfilePage() {
   const [editing, setEditing] = useState(null)
   const [mobileSection, setMobileSection] = useState(null)
   const [notice, setNotice] = useState('')
+  function abrirRecurso(label) {
+    const destino = { 'Histórico e horas': '/voluntario/horas', Comprovantes: '/voluntario/candidaturas', Notificações: '/voluntario/notificacoes' }[label]
+    if (destino) navigate(destino)
+    else setNotice(label)
+  }
   const submitting = useRef(false)
   const mounted = useRef(false)
   const photoInput = useRef(null)
@@ -308,7 +313,7 @@ export default function VolunteerProfilePage() {
               ['imgIcon6', 'Histórico e horas'],
               ['imgIcon7', 'Notificações'],
             ].map(([icon, label]) => (
-              <button type="button" key={label} onClick={() => setNotice(label)}>
+              <button type="button" key={label} onClick={() => abrirRecurso(label)}>
                 {tile(label, icon)}
                 {label}
               </button>
@@ -373,13 +378,7 @@ export default function VolunteerProfilePage() {
                     <span>{interesses} interesses</span>
                     <span>{values.disponibilidade_semanal.length} turnos disponíveis</span>
                     <span>
-                      Perfil{' '}
-                      {profileCompletion({
-                        ...values,
-                        nome: values.nome_completo,
-                        identificacao: perfil.identificacao,
-                      })}
-                      % completo
+                      {perfil.percentual_preenchimento == null ? 'Preenchimento indisponível' : `Perfil ${perfil.percentual_preenchimento}% completo`}
                     </span>
                   </div>
                 </div>
@@ -435,7 +434,7 @@ export default function VolunteerProfilePage() {
                     ['imgIcon9', 'Senha e segurança'],
                     ['imgIcon10', 'Privacidade e dados'],
                   ].map(([icon, label]) => (
-                    <button key={label} type="button" onClick={() => setNotice(label)}>
+                    <button key={label} type="button" onClick={() => abrirRecurso(label)}>
                       {tile(label, icon, 'mobile_perfil')}
                       {label}
                       <Icon group="mobile_perfil" name="imgIcon3" />

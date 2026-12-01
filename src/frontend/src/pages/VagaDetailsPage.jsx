@@ -4,6 +4,7 @@ import { Footer, Header, Icon } from '../components/ui/Layout'
 import { designAssets } from '../utils/designAssets'
 import { initials } from '../utils/initials'
 import Modal from '../components/ui/Modal'
+import DenunciaDialog from '../components/DenunciaDialog'
 import CandidaturaModal from '../components/CandidaturaModal'
 import ConflitoAgendaModal from '../components/ConflitoAgendaModal'
 import FotoVaga from '../components/FotoVaga'
@@ -481,6 +482,7 @@ function VagaDetails({ id }) {
                         : 'Confira a programação com a organização.'}
                     </p>
                     <div className={s.capacity}>{vaga.numero_vagas} vagas ofertadas</div>
+                    {Number.isInteger(vaga.vagas_restantes) && <p className={s.hint}>{vaga.vagas_restantes} disponíveis · {vaga.vagas_ocupadas} preenchidas.</p>}
                     <div className={s.application}>{application()}</div>
                     {saveButton()}
                     <div className={s.privacy}>
@@ -606,15 +608,7 @@ function VagaDetails({ id }) {
               />
             )}
             {report && (
-              <Modal title="Denunciar esta vaga" onClose={() => setReport(false)}>
-                <p>
-                  O envio de denúncias pela plataforma ainda não está disponível. Procure a
-                  administração e informe o endereço desta vaga.
-                </p>
-                <button type="button" onClick={share}>
-                  Copiar link da vaga
-                </button>
-              </Modal>
+              <DenunciaDialog vagaId={id} onClose={() => setReport(false)} />
             )}
           </>
         )

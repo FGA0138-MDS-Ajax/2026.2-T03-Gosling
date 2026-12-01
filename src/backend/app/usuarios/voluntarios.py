@@ -1,4 +1,5 @@
 from typing import Annotated, Literal
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import (
@@ -9,6 +10,7 @@ from pydantic import (
     Field,
     field_validator,
     model_validator,
+    computed_field,
 )
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -218,6 +220,32 @@ class PerfilVoluntario(UsuarioPublico):
     disponibilidade_semanal: list[FaixaDisponibilidade] = Field(default_factory=list)
     carga_horaria_semanal: int | None = None
     foto_url: str | None = None
+    criado_em: datetime | None = None
+
+    @field_validator("criado_em", mode="after")
+    @classmethod
+    def ingresso_em_utc(cls, valor):
+        return valor.replace(tzinfo=UTC) if valor and valor.tzinfo is None else valor
+
+    @computed_field
+    @property
+    def campos_pendentes(self) -> list[str]:
+        campos = {
+            "nome": self.nome,
+            "identificacao": self.identificacao,
+            "telefone": self.telefone,
+            "cidade": self.cidade,
+            "estado": self.estado,
+            "interesses": self.causa_ids or self.causas_legadas or self.causas,
+            "disponibilidade": self.disponibilidade_semanal,
+            "carga_horaria_semanal": self.carga_horaria_semanal,
+        }
+        return [nome for nome, valor in campos.items() if not valor]
+
+    @computed_field
+    @property
+    def percentual_preenchimento(self) -> int:
+        return int((8 - len(self.campos_pendentes)) / 8 * 100 + 0.5)
 
     @field_validator(
         "causas",

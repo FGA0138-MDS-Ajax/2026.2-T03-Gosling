@@ -1,11 +1,13 @@
 import http from './http'
 import { TIPO_MODELO_TERMO } from '../utils/midia'
 
-export async function listarVagas({ pagina = 1, porPagina = 20, causa, causaId, modalidade, periodo, signal } = {}) {
-  const filtros = Object.fromEntries(Object.entries({ causa, causa_id: causaId, modalidade, periodo }).filter(([, valor]) => valor))
+export async function listarVagas({ pagina = 1, porPagina = 20, causa, causaId, modalidade, periodo, signal, ...avancados } = {}) {
+  const filtros = Object.fromEntries(Object.entries({ causa, causa_id: causaId, modalidade, periodo, ...avancados }).filter(([, valor]) =>
+    valor !== '' && valor != null && valor !== false && (!Array.isArray(valor) || valor.length)))
   const { data } = await http.get('/vagas', {
     params: { pagina, por_pagina: porPagina, ...filtros },
-    publicRequest: true,
+    paramsSerializer: { indexes: null },
+    publicRequest: !(avancados.agenda_livre || avancados.usar_preferencias),
     signal,
   })
   return data

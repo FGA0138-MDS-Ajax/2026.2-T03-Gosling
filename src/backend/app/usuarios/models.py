@@ -101,5 +101,6 @@ class Organizacao(LocalizacaoMixin, Usuario):
         Boolean, default=False, server_default="0"
     )
     homologada: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
+    ativo_antes_moderacao: Mapped[bool | None] = mapped_column(Boolean)
 
     __mapper_args__ = {"polymorphic_identity": Perfil.ORGANIZACAO}

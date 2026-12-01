@@ -19,6 +19,8 @@ beforeEach(() => {
   authService.getProfile.mockResolvedValue({})
 })
 
+vi.mock('../services/organizationService', () => ({ listOrganizationVagas: async () => ({ itens: [], total_paginas: 0 }) }))
+
 function sessaoProjetoSocial() {
   return {
     access_token: 'token-ficticio-projeto',

@@ -34,6 +34,51 @@ test('abre o acesso ao cadastro do voluntário pelo teclado no celular', async (
   await expect(page).toHaveURL(/\/login$/)
 })
 
+test('login continua acessível durante o envio e após erros em desktop e celular', async ({ page }) => {
+  const api = process.env.E2E_API_URL ?? 'http://127.0.0.1:8000'
+  for (const width of [1280, 360]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/login')
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+    await expect(page.getByLabel('E-mail')).toBeFocused()
+    await expect(page.getByLabel('E-mail')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.getByLabel('Senha', { exact: true })).toHaveAttribute('aria-invalid', 'true')
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+
+    // Retém a resposta verdadeira da API para observar o estado pendente sem
+    // depender da velocidade da rede. O teste de limitação usa o proxy à parte.
+    let liberarResposta
+    const respostaLiberada = new Promise(resolve => { liberarResposta = resolve })
+    const rota = '**/api/v1/auth/login'
+    await page.route(rota, async route => {
+      const resposta = await route.fetch({ url: `${api}/api/v1/auth/login` })
+      expect(resposta.status()).toBe(401)
+      await respostaLiberada
+      await route.fulfill({ response: resposta })
+    })
+    try {
+      await page.getByLabel('E-mail').fill('ausente-acessibilidade@example.com')
+      await page.getByLabel('Senha', { exact: true }).fill('SenhaIncorreta123!')
+      await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+      await expect(page.getByRole('form', { name: 'Entrar na conta' })).toHaveAttribute('aria-busy', 'true')
+      await expect(page.getByRole('button', { name: 'Entrando…' })).toBeDisabled()
+      await expect(page.getByLabel('E-mail')).toBeDisabled()
+      expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+      await page.screenshot({ path: test.info().outputPath(`login-carregando-${width}.png`), fullPage: true })
+      liberarResposta()
+      await expect(page.getByRole('alert')).toContainText('E-mail ou senha inválidos')
+      await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled()
+      await expect(page.getByLabel('E-mail')).toHaveValue('ausente-acessibilidade@example.com')
+      expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+      await page.screenshot({ path: test.info().outputPath(`login-erro-${width}.png`), fullPage: true })
+    } finally {
+      liberarResposta()
+      await page.unroute(rota)
+    }
+  }
+})
+
 test('nega acesso sem login, trata erros e encaminha os três perfis', async ({ page }) => {
   const password = process.env.DEMO_PASSWORD
   expect(password, 'Defina DEMO_PASSWORD para as contas fictícias').toBeTruthy()

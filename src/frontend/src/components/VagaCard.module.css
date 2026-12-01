@@ -32,4 +32,30 @@
 .feedback { margin: 0; font-size: 13px; line-height: 1.4; color: #424245; }
 .save[aria-pressed=true] { background: white; }
 .count { font-size: 12px; font-weight: 500; color: #6e6e73; white-space: nowrap; }
+.occupancy { font-size: 11px; color: #626268; min-width: 100px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.occupancy > div { display: flex; gap: 8px; align-items: center; }
+.occupancy progress { border: 0; width: 60px; height: 4px; border-radius: 4px; accent-color: #0f766e; background: #e8e8ed; }
+.occupancy progress::-webkit-progress-bar { background: #e8e8ed; border-radius: 4px; }
+.occupancy progress::-webkit-progress-value { background: #0f766e; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .card, .card:hover { transition: none; transform: none; } }
+.participar { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 999px; background: white; color: #1d1d1f; font-weight: 600; text-decoration: none; }
+@media (max-width:760px) {
+  .compacto { display: grid; grid-template-columns: 88px minmax(0,1fr); border-radius: 18px; }
+  .compacto .media { width: 100%; height: 100%; min-height: 112px; aspect-ratio: auto; }
+  .compacto .body { padding: 12px; }
+  .compacto .org { font-size: 11px; }
+  .compacto .orgAvatar, .compacto .chip, .compacto .save { display: none; }
+  .compacto .title { font-size: 15px; margin: 4px 0; }
+  .compacto .meta { font-size: 12px; }
+  .compacto .foot { font-size: 11px; margin-top: 8px; padding-top: 8px; }
+  .destaque { min-height: 400px; position: relative; color: white; }
+  .destaque .media { position: absolute; inset: 0; height: 100%; }
+  .destaque .media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 20%,#000b); pointer-events: none; }
+  .destaque .chip, .destaque .save { z-index: 1; }
+  .destaque .body { position: relative; padding: 220px 20px 20px; z-index: 1; }
+  .destaque .title { font-size: 28px; letter-spacing: -.8px; line-height: 1.15; margin: 8px 0 14px; }
+  .destaque .title a, .destaque .org { color: white; }
+  .destaque .meta { display: none; }
+  .destaque .foot { border: 0; }
+  .destaque .tag { display: none; }
+}

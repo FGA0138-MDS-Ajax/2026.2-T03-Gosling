@@ -12,7 +12,7 @@ import { consultarCep } from '../services/cepService'
 vi.mock('../services/vagasService', () => ({ listarVagas: async () => ({ itens: [], total: 0, pagina: 1, por_pagina: 20 }) }))
 vi.mock('../services/authService', () => ({ getSession: vi.fn(), getProfile: vi.fn() }))
 vi.mock('../services/cepService', () => ({ consultarCep: vi.fn() }))
-vi.mock('../services/organizationService', () => ({ getOrganization: vi.fn(), updateOrganization: vi.fn(), registerOrganization: vi.fn() }))
+vi.mock('../services/organizationService', () => ({ getOrganization: vi.fn(), updateOrganization: vi.fn(), registerOrganization: vi.fn(), listOrganizationVagas: async () => ({ itens: [], total_paginas: 0 }) }))
 const organization = {
   id: 1, nome: 'ONG Exemplo', razao_social: 'Associação Exemplo', cnpj: '11222333000181',
   area_atuacao: 'Educação', endereco: 'Rua das Flores, 100', responsavel: 'Pessoa Responsável',
