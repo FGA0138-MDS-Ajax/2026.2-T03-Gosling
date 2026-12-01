@@ -28,13 +28,13 @@ function aviso(id, campos = {}) {
   }
 }
 
-function lista(itens, { total = itens.length, naoLidas, pagina = 1 } = {}) {
+function lista(itens, { total = itens.length, naoLidas, temMais = false } = {}) {
   return {
     data: {
       itens,
       total,
       total_nao_lidas: naoLidas ?? itens.filter((item) => !item.lida).length,
-      pagina,
+      tem_mais: temMais,
       por_pagina: 20,
     },
   }
@@ -65,7 +65,7 @@ describe('notificações', () => {
     abrir('/organizacao/notificacoes')
 
     const itens = await screen.findAllByRole('listitem')
-    expect(get).toHaveBeenCalledWith('/notificacoes/me', expect.objectContaining({ params: { pagina: 1, por_pagina: 20 } }))
+    expect(get).toHaveBeenCalledWith('/notificacoes/me', expect.objectContaining({ params: { por_pagina: 20 } }))
     expect(screen.getByRole('status')).toHaveTextContent('1 aviso não lido.')
     expect(itens).toHaveLength(2)
     expect(within(itens[0]).getByText('Não lido')).toBeInTheDocument()
@@ -124,19 +124,38 @@ describe('notificações', () => {
     expect(get).toHaveBeenCalledTimes(2)
   })
 
-  it('carrega a próxima página sem repetir avisos', async () => {
+  it('carrega a próxima página a partir do último aviso exibido', async () => {
     const user = userEvent.setup()
     const primeiros = Array.from({ length: 20 }, (_, indice) => aviso(30 - indice))
     const get = vi.spyOn(http, 'get')
-      .mockResolvedValueOnce(lista(primeiros, { total: 21 }))
-      .mockResolvedValueOnce(lista([aviso(10)], { total: 21, naoLidas: 21, pagina: 2 }))
+      .mockResolvedValueOnce(lista(primeiros, { total: 21, temMais: true }))
+      .mockResolvedValueOnce(lista([aviso(10)], { total: 21, naoLidas: 21 }))
     abrir('/organizacao/notificacoes')
 
     expect(await screen.findAllByRole('listitem')).toHaveLength(20)
     await user.click(screen.getByRole('button', { name: 'Carregar mais' }))
     expect(await screen.findByText(/Vaga 10/)).toBeInTheDocument()
     expect(screen.getAllByRole('listitem')).toHaveLength(21)
-    expect(get).toHaveBeenLastCalledWith('/notificacoes/me', expect.objectContaining({ params: { pagina: 2, por_pagina: 20 } }))
+    expect(get).toHaveBeenLastCalledWith('/notificacoes/me', expect.objectContaining({ params: { antes_de: 11, por_pagina: 20 } }))
+    expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument()
+  })
+
+  it('não repete avisos quando um novo chega entre as páginas', async () => {
+    const user = userEvent.setup()
+    const primeiros = Array.from({ length: 20 }, (_, indice) => aviso(30 - indice))
+    // O aviso 31 chegou depois da primeira consulta e eleva o total para 22.
+    // Mesmo que o servidor devolvesse de novo o aviso 11, ele aparece uma vez só.
+    vi.spyOn(http, 'get')
+      .mockResolvedValueOnce(lista(primeiros, { total: 21, temMais: true }))
+      .mockResolvedValueOnce(lista([aviso(11), aviso(10)], { total: 22, naoLidas: 22 }))
+    abrir('/organizacao/notificacoes')
+
+    expect(await screen.findAllByRole('listitem')).toHaveLength(20)
+    await user.click(screen.getByRole('button', { name: 'Carregar mais' }))
+    expect(await screen.findByText(/Vaga 10/)).toBeInTheDocument()
+    const ids = screen.getAllByRole('listitem').map((item) => item.getAttribute('aria-labelledby'))
+    expect(ids).toHaveLength(21)
+    expect(new Set(ids).size).toBe(21)
     expect(screen.queryByRole('button', { name: 'Carregar mais' })).not.toBeInTheDocument()
   })
 
@@ -258,6 +277,26 @@ describe('sino do cabeçalho', () => {
     expect(await cabecalho().findByRole('link', { name: 'Notificações, 2 não lidas' })).toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: 'Marcar todos como lidos' }))
     expect(await cabecalho().findByRole('link', { name: 'Notificações' })).toHaveTextContent('')
+  })
+
+  it('não deixa uma contagem antiga desfazer a leitura de todos', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(http, 'get').mockResolvedValue(lista([aviso(2), aviso(1)]))
+    vi.spyOn(http, 'post').mockResolvedValue({ data: { marcadas: 2 } })
+    contarNaoLidas.mockResolvedValue(2)
+    abrir('/organizacao/notificacoes')
+    expect(await cabecalho().findByRole('link', { name: 'Notificações, 2 não lidas' })).toBeInTheDocument()
+
+    // Uma consulta do sino fica pendente enquanto o titular marca tudo como lido.
+    let responderAntiga
+    contarNaoLidas.mockImplementationOnce(() => new Promise((resolver) => { responderAntiga = resolver }))
+    fireEvent.focus(window)
+    expect(responderAntiga).toBeTypeOf('function')
+    await user.click(await screen.findByRole('button', { name: 'Marcar todos como lidos' }))
+    expect(await cabecalho().findByRole('link', { name: 'Notificações' })).toHaveTextContent('')
+
+    await act(async () => responderAntiga(2))
+    expect(cabecalho().getByRole('link', { name: 'Notificações' })).toHaveTextContent('')
   })
 
   it('consulta de novo ao voltar para a janela', async () => {

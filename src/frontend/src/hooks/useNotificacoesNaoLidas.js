@@ -21,8 +21,12 @@ export function useNotificacoesNaoLidas(ativo) {
         .catch(() => {})
     }
     const aoMudar = (evento) => {
-      if (Number.isInteger(evento.detail?.naoLidas)) setNaoLidas(evento.detail.naoLidas)
-      else consultar()
+      if (Number.isInteger(evento.detail?.naoLidas)) {
+        // A contagem informada é a mais recente: uma consulta ainda pendente
+        // traria o valor de antes da leitura e não pode sobrescrevê-la.
+        controle?.abort()
+        setNaoLidas(evento.detail.naoLidas)
+      } else consultar()
     }
     consultar()
     const relogio = setInterval(consultar, INTERVALO)
