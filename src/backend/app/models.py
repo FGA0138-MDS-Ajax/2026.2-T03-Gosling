@@ -9,5 +9,6 @@ from app.notificacoes.models import Notificacao as Notificacao
 from app.moderacao.models import Denuncia as Denuncia
 from app.moderacao.models import DecisaoModeracao as DecisaoModeracao
 from app.moderacao.models import RecursoModeracao as RecursoModeracao
+from app.indicadores.models import ParticipacaoValidada as ParticipacaoValidada
 
 metadata = Base.metadata

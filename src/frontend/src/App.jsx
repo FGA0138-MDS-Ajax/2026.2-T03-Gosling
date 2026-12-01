@@ -16,11 +16,12 @@ import AdminLoginPage from './pages/AdminLoginPage'
 import AdminPage from './pages/AdminPage'
 import ProfileChoicePage from './pages/ProfileChoicePage'
 import VagaDetailsPage from './pages/VagaDetailsPage'
-import { NoticePage } from './components/ui/Layout'
 import AgendaPage from './pages/AgendaPage'
 import NotificacoesPage from './pages/NotificacoesPage'
 import AdminModeracaoPage from './pages/AdminModeracaoPage'
 import PortalRecursosPage from './pages/PortalRecursosPage'
+import CandidaturasPage from './pages/CandidaturasPage'
+import TriagemPage from './pages/TriagemPage'
 
 export default function App() {
   return (
@@ -41,13 +42,15 @@ export default function App() {
         <Route path="/voluntario" element={<ProfilePage />} />
         <Route path="/voluntario/perfil" element={<VolunteerProfilePage />} />
         <Route path="/voluntario/agenda" element={<AgendaPage />} />
-        <Route path="/voluntario/candidaturas" element={<NoticePage title="Minhas candidaturas" />} />
+        <Route path="/voluntario/candidaturas" element={<CandidaturasPage />} />
+        <Route path="/voluntario/horas" element={<CandidaturasPage historico />} />
         <Route path="/voluntario/notificacoes" element={<NotificacoesPage />} />
       </Route>
       <Route element={<ProtectedRoute perfil="ORGANIZACAO" />}>
         <Route path="/organizacao" element={<ProfilePage />} />
         <Route path="/organizacao/perfil" element={<OrganizationProfilePage />} />
         <Route path="/organizacao/vagas" element={<OrganizationVagasPage />} />
+        <Route path="/organizacao/vagas/:id/candidaturas" element={<TriagemPage />} />
         <Route path="/organizacao/notificacoes" element={<NotificacoesPage />} />
       </Route>
       <Route element={<ProtectedRoute perfil="ADMINISTRADOR" loginPath="/admin/login" />}>

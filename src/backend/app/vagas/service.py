@@ -304,6 +304,11 @@ class VagaService:
                     data_criacao=vaga["data_criacao"],
                     atualizado_em=vaga.get("atualizado_em"),
                     total_candidaturas=int(vaga["total_candidaturas"]),
+                    capacidade_total=vaga.get("capacidade_total"),
+                    vagas_ocupadas=vaga.get("vagas_ocupadas"),
+                    vagas_restantes=vaga.get("vagas_restantes"),
+                    proximo_encontro=vaga.get("proximo_encontro"),
+                    foto_capa=vaga.get("foto_capa"),
                 )
             )
 
@@ -343,7 +348,9 @@ class VagaService:
     ) -> VagaInstitucional:
         vaga = self.obter_vaga_da_organizacao(vaga_id, organizacao_id)
         return self.vaga_institucional(
-            vaga, self.repository.tem_candidaturas_ativas(vaga.id)
+            vaga,
+            self.repository.tem_candidaturas_ativas(vaga.id)
+            or self.repository.tem_participacoes_validadas(vaga.id),
         )
 
     def atualizar_vaga(
@@ -357,11 +364,13 @@ class VagaService:
                 )
                 if vaga.removida_moderacao:
                     raise HTTPException(
-                        409, "Anúncio removido pela moderação. "
-                        "Consulte o portal de recursos."
+                        409,
+                        "Anúncio removido pela moderação. "
+                        "Consulte o portal de recursos.",
                     )
                 self.repository.carregar_ocorrencias_para_edicao(vaga)
                 ativa = self.repository.tem_candidaturas_ativas(vaga.id, bloquear=True)
+                ativa = ativa or self.repository.tem_participacoes_validadas(vaga.id)
                 campos = dados.model_dump(exclude_unset=True)
                 encerrar = campos.pop("estado_vaga", None)
                 if encerrar and vaga.status == StatusVaga.SUSPENSA:
@@ -417,13 +426,23 @@ class VagaService:
                 [{**erro, "loc": ("body", *erro["loc"])} for erro in exc.errors()]
             ) from exc
 
+        if (
+            "numero_vagas" in campos
+            and validado.numero_vagas
+            < self.repository.contar_aceitas(vaga.id, bloquear=True)
+        ):
+            raise HTTPException(
+                409,
+                "A capacidade não pode ser menor que o número de candidaturas aceitas.",
+            )
+
         if "ocorrencias" in campos:
             existentes = {(item.inicio, item.fim): item for item in vaga.ocorrencias}
             novos = [(item.inicio, item.fim) for item in validado.ocorrencias]
             if ativa and novos != list(existentes):
                 raise AlteracaoHorarioNaoPermitidaException(
                     "Os horários não podem mudar enquanto houver "
-                    "candidaturas pendentes ou aceitas."
+                    "candidaturas pendentes, aceitas ou participação validada."
                 )
             vaga.ocorrencias = [
                 existentes.get((inicio, fim)) or OcorrenciaVaga(inicio=inicio, fim=fim)
@@ -431,9 +450,8 @@ class VagaService:
             ]
 
         db = self.repository.session
-        if (
-            ("causa_id" in campos and validado.causa_id != vaga.causa_id)
-            or ("causa" in campos and validado.causa != vaga.causa.nome)
+        if ("causa_id" in campos and validado.causa_id != vaga.causa_id) or (
+            "causa" in campos and validado.causa != vaga.causa.nome
         ):
             catalogo = CatalogoService(CausaRepository(db))
             vaga.causa = catalogo.publicavel(validado.causa_id, validado.causa)

@@ -32,6 +32,11 @@
 .feedback { margin: 0; font-size: 13px; line-height: 1.4; color: #424245; }
 .save[aria-pressed=true] { background: white; }
 .count { font-size: 12px; font-weight: 500; color: #6e6e73; white-space: nowrap; }
+.occupancy { font-size: 11px; color: #626268; min-width: 100px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.occupancy > div { display: flex; gap: 8px; align-items: center; }
+.occupancy progress { border: 0; width: 60px; height: 4px; border-radius: 4px; accent-color: #0f766e; background: #e8e8ed; }
+.occupancy progress::-webkit-progress-bar { background: #e8e8ed; border-radius: 4px; }
+.occupancy progress::-webkit-progress-value { background: #0f766e; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .card, .card:hover { transition: none; transform: none; } }
 .participar { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 999px; background: white; color: #1d1d1f; font-weight: 600; text-decoration: none; }
 @media (max-width:760px) {

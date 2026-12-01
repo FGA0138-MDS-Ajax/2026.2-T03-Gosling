@@ -10,6 +10,7 @@ import { contarNaoLidas, NOTIFICACOES_ALTERADAS } from '../services/notificacoes
 
 vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../services/authService', () => ({ getProfile: vi.fn() }))
+vi.mock('../services/organizationService', () => ({ listOrganizationVagas: async () => ({ itens: [], total_paginas: 0 }) }))
 
 const ong = { id: 1, nome: 'ONG Teste', perfil: 'ORGANIZACAO', tipo: 'ONG' }
 const voluntario = { id: 2, nome: 'Ana', perfil: 'VOLUNTARIO' }
@@ -185,7 +186,7 @@ describe('notificações', () => {
     vi.spyOn(http, 'get').mockResolvedValue(lista([]))
     abrir('/organizacao')
 
-    const painel = screen.getByRole('region', { name: 'Painel da organização' })
+    const painel = screen.getByRole('region', { name: 'Sua organização' })
     await user.click(within(painel).getByRole('link', { name: 'Notificações' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Notificações' })).toBeInTheDocument()
   })

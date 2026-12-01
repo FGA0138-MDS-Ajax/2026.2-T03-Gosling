@@ -208,6 +208,7 @@ class VagaPublica(BaseModel):
     periodo: Periodo
     carga_horaria: Decimal
     numero_vagas: int
+    vagas_ocupadas: int = 0
     status: StatusVaga
     ocorrencias: list[OcorrenciaPublica]
     distancia_km: float | None = None
@@ -215,6 +216,16 @@ class VagaPublica(BaseModel):
     foto_capa: str | None = None
     enquadramento_fotos: dict[str, EnquadramentoFoto] = Field(default_factory=dict)
     documentos_exigidos: list[DocumentoExigidoPublico] = Field(default_factory=list)
+
+    @computed_field
+    @property
+    def capacidade_total(self) -> int:
+        return self.numero_vagas
+
+    @computed_field
+    @property
+    def vagas_restantes(self) -> int:
+        return max(0, self.numero_vagas - self.vagas_ocupadas)
 
     @computed_field
     @property
@@ -306,6 +317,11 @@ class VagaResumoResponse(BaseModel):
     estado_uf: Optional[str] = None
     data_criacao: datetime | None
     atualizado_em: datetime | None = None
+    capacidade_total: int | None = None
+    vagas_ocupadas: int | None = None
+    vagas_restantes: int | None = None
+    proximo_encontro: datetime | None = None
+    foto_capa: str | None = None
     total_candidaturas: int = Field(
         default=0,
         description="Contagem acumulada de inscritos na vaga",

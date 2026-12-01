@@ -482,6 +482,7 @@ function VagaDetails({ id }) {
                         : 'Confira a programação com a organização.'}
                     </p>
                     <div className={s.capacity}>{vaga.numero_vagas} vagas ofertadas</div>
+                    {Number.isInteger(vaga.vagas_restantes) && <p className={s.hint}>{vaga.vagas_restantes} disponíveis · {vaga.vagas_ocupadas} preenchidas.</p>}
                     <div className={s.application}>{application()}</div>
                     {saveButton()}
                     <div className={s.privacy}>

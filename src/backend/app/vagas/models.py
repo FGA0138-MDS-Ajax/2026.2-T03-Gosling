@@ -10,8 +10,12 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    column,
+    func,
+    select,
+    table,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, column_property, mapped_column, relationship
 from app.core.database import Base
 from app.core.datetime import UTCDateTime
 from app.localizacao.models import LocalizacaoMixin, restricao_coordenadas
@@ -22,6 +26,10 @@ from app.vagas.enums import Modalidade, Periodo, StatusVaga
 
 def agora_utc() -> datetime:
     return datetime.now(UTC)
+
+
+# Referência SQL simples evita dependência circular entre vaga e candidatura.
+_candidaturas = table("candidaturas", column("vaga_id"), column("status"))
 
 
 class Vaga(LocalizacaoMixin, Base):
@@ -58,6 +66,16 @@ class Vaga(LocalizacaoMixin, Base):
     periodo: Mapped[Periodo | None] = mapped_column(Enum(Periodo, name="periodo_vaga"))
     carga_horaria: Mapped[Decimal | None] = mapped_column(Numeric(7, 2))
     numero_vagas: Mapped[int | None]
+    vagas_ocupadas: Mapped[int] = column_property(
+        select(func.count())
+        .select_from(_candidaturas)
+        .where(
+            _candidaturas.c.vaga_id == id,
+            _candidaturas.c.status == "ACEITA",
+        )
+        .correlate_except(_candidaturas)
+        .scalar_subquery()
+    )
     fotos: Mapped[list[str] | None] = mapped_column(JSON)
     enquadramento_fotos: Mapped[dict | None] = mapped_column(JSON)
     documentos_exigidos: Mapped[list[dict] | None] = mapped_column(JSON)

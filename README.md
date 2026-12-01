@@ -460,6 +460,57 @@ Cabeçalhos enviados pelo visitante, como `X-Forwarded-For`, não definem a chav
 
 ## Testes locais
 
+### Indicadores, triagem e horas realizadas
+
+`GET /api/v1/indicadores/publicos` conta todo o catálogo visível, as organizações
+ativas/homologadas e as contas ativas de voluntários, inclusive quem não publicou
+ou não se candidatou. Os totais não dependem da página carregada no navegador.
+`GET /api/v1/organizacoes/{id}/indicadores` limita os agregados à instituição
+pública; a contagem global de voluntários não se aplica a esse recorte (`null`).
+
+Os endpoints `/voluntarios/me/indicadores` e `/organizacoes/me/indicadores`
+exigem o perfil correspondente e usam somente a identidade da sessão.
+`inicio` e `fim` são dias inclusivos de Brasília. Vagas/candidaturas são
+selecionadas pela sobreposição dos encontros; as horas previstas/aceitas são
+recortadas pelo intervalo. Horas validadas são atribuídas ao dia de encerramento
+do encontro e agrupadas por mês/ano. Os próximos compromissos são consultados
+independentemente desse recorte. Sem parâmetros, os agregados cobrem todo o
+histórico. Um total confirmado vazio é zero; falhas de consulta são mostradas
+como indisponibilidade, sem inventar números.
+
+Cada vaga expõe `capacidade_total`, `vagas_ocupadas` (somente `ACEITA`) e
+`vagas_restantes`; `numero_vagas` permanece no contrato. Solicitações pendentes
+não ocupam capacidade, mas continuam reservando os horários na agenda. O aceite
+é serializado pela vaga e impede exceder a capacidade. A edição também impede
+reduzi-la abaixo das candidaturas aceitas. Cancelar libera a capacidade e retira
+os compromissos ativos da agenda.
+
+A organização abre a triagem pelo link **Candidatos** em suas vagas. A API usa
+`GET /vagas/{id}/candidaturas` e `PUT /candidaturas/{id}/situacao`, restritos ao
+titular. O voluntário usa `GET /voluntarios/me/candidaturas` e
+`POST /candidaturas/{id}/cancelamento`, sempre para suas próprias inscrições.
+O contato reservado da organização é liberado somente ao candidato aceito,
+enquanto a conta/anúncio estiverem disponíveis.
+
+Horas ofertadas são durações de encontros futuros do catálogo, contadas uma vez
+por encontro; horas aceitas são durações programadas por candidato aceito.
+Horas realizadas vêm exclusivamente de `participacoes_validadas`:
+`POST /candidaturas/{id}/participacoes` exige a organização titular, candidatura
+aceita, encontro encerrado da mesma vaga e horas positivas com até duas casas
+decimais, limitadas pela duração. Há um registro por candidatura/encontro, com
+responsável, data e observação. A gravação gera notificação na mesma transação.
+Cancelar depois preserva as horas já realizadas e a programação histórica fica
+protegida contra edição. O comprovante de candidatura continua sendo prova de
+inscrição; as horas validadas aparecem no histórico próprio.
+
+Ingresso e verificação usam as datas persistidas. O percentual do perfil é
+calculado somente pela API, sobre oito itens: nome, CPF, telefone, cidade, UF,
+interesses, disponibilidade e carga semanal. Cadastro e edição preservam a
+compatibilidade das preferências antigas. `/voluntarios/me/recomendacoes`
+ordena vagas com encontros futuros pelos critérios reais de causa e dia/turno
+do perfil, em todo o catálogo. A interface explica os critérios, sem percentuais
+artificiais de compatibilidade.
+
 ### Denúncias e recursos
 
 Contas autenticadas podem denunciar uma vaga aberta pelos detalhes da vaga

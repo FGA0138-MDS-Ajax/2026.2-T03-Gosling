@@ -54,7 +54,9 @@ export default function VagaCard({ vaga, heading: Heading = 'h3', agora, compact
       {destaque && <Link className={s.participar} to={'/vagas/' + vaga.id}>Participar</Link>}
       <p className={s.meta}><Icon group="detalhe" name="imgIcon19" />{proximo ? <time dateTime={proximo.inicio}>{resumoEncontro(proximo)}</time> : 'Encontros encerrados'}</p>
       <p className={s.meta}><Icon group="detalhe" name="imgIcon20" /><span className={s.ellipsis}>{vaga.local}</span></p>
-      <div className={s.foot}><span className={`${s.tag} ${s[tomDaCausa(vaga.causa.nome, vaga.causa.codigo)]}`}>{vaga.causa.nome}</span><span className={s.count}>{vaga.numero_vagas} {vaga.numero_vagas === 1 ? 'vaga' : 'vagas'}</span></div>
+      <div className={s.foot}><span className={`${s.tag} ${s[tomDaCausa(vaga.causa.nome, vaga.causa.codigo)]}`}>{vaga.causa.nome}</span>
+        {Number.isInteger(vaga.vagas_ocupadas) && Number.isInteger(vaga.vagas_restantes) ? <div className={s.occupancy}><div><progress value={vaga.vagas_ocupadas} max={vaga.numero_vagas} aria-label="Preenchimento da vaga" /><span>{vaga.vagas_ocupadas}/{vaga.numero_vagas}</span></div><small>{vaga.vagas_restantes} restantes</small></div> : <span className={s.count}>{vaga.numero_vagas} {vaga.numero_vagas === 1 ? 'vaga' : 'vagas'} ofertadas</span>}
+      </div>
       {feedback?.key === saved.key && <p className={s.feedback} role={feedback.error ? 'alert' : 'status'}>{feedback.message}</p>}
     </div>
   </article>

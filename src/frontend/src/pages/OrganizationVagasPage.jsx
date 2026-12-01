@@ -14,14 +14,14 @@ const STATUS = {
   RASCUNHO: 'Rascunho',
 }
 
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' })
+const dateFormatter = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
 
 function VagaResumo({ vaga, gerenciar }) {
   const status = vaga.status ?? vaga.estado_vaga
   const rascunho = status === 'RASCUNHO'
   const titulo = vaga.titulo?.trim() || 'Rascunho sem título'
   const local = vaga.local || [vaga.cidade, vaga.estado_uf].filter(Boolean).join(' / ')
-  const data = rascunho ? vaga.atualizado_em : vaga.data_criacao
+  const data = rascunho ? vaga.atualizado_em : vaga.proximo_encontro
   const instante = data ? new Date(data) : null
   const dataFormatada =
     instante && !Number.isNaN(instante.getTime())
@@ -31,6 +31,7 @@ function VagaResumo({ vaga, gerenciar }) {
   return (
     <tr role="row" className={styles.vaga} aria-labelledby={`minha-vaga-${vaga.id}`}>
       <th role="rowheader" scope="row" className={styles.titulo}>
+        {vaga.foto_capa && <img className={styles.thumb} src={vaga.foto_capa} alt="" />}
         {vaga.descricao && !rascunho ? (
           <details className={styles.detalhes}>
             <summary id={`minha-vaga-${vaga.id}`}>{titulo}</summary>
@@ -47,7 +48,7 @@ function VagaResumo({ vaga, gerenciar }) {
       <td role="cell" className={styles.data} data-ausente={!dataFormatada}>
         {dataFormatada && (
           <>
-            <span className={styles.rotuloMobile}>{rascunho ? 'Salvo em ' : 'Criada em '}</span>
+            <span className={styles.rotuloMobile}>{rascunho ? 'Salvo em ' : 'Próximo encontro '}</span>
             <time dateTime={data}>{dataFormatada}</time>
           </>
         )}
@@ -61,6 +62,9 @@ function VagaResumo({ vaga, gerenciar }) {
         </td>
       ) : (
         <>
+          <td role="cell" className={styles.preenchimento}>
+            {vaga.capacidade_total != null && vaga.vagas_ocupadas != null ? <><progress value={vaga.vagas_ocupadas} max={vaga.capacidade_total} aria-label={`Preenchimento de ${titulo}`} /><span>{vaga.vagas_ocupadas}/{vaga.capacidade_total}</span><small>{vaga.vagas_restantes} restantes</small></> : 'Indisponível'}
+          </td>
           <td role="cell" className={styles.candidaturas}>
             <span className={styles.contagem} data-disponivel={vaga.total_candidaturas != null}>
               {vaga.total_candidaturas ?? 'Indisponível'}
@@ -70,6 +74,7 @@ function VagaResumo({ vaga, gerenciar }) {
             </span>
           </td>
           <td role="cell" className={styles.acoes}>
+            <Link to={`/organizacao/vagas/${vaga.id}/candidaturas`}>Candidatos</Link>
             <button type="button" onClick={() => gerenciar(vaga, false)} aria-label={`Editar ${titulo}`}>
               Editar
             </button>
@@ -90,7 +95,8 @@ export default function OrganizationVagasPage() {
   return <PainelVagas key={usuario.id} podePublicar={usuario.tipo === 'ONG'} />
 }
 
-function PainelVagas({ podePublicar }) {
+export function PainelVagas({ podePublicar, embedded = false }) {
+  const Container = embedded ? 'section' : 'main'
   const [estado, setEstado] = useState(null)
   const rascunhos = estado === 'RASCUNHO'
   const [pagina, setPagina] = useState(1)
@@ -138,8 +144,8 @@ function PainelVagas({ podePublicar }) {
   }
 
   return (
-    <div className={styles.pagina}>
-      <div className={styles.barra}>
+    <div className={embedded ? styles.embedded : styles.pagina}>
+      {!embedded && <div className={styles.barra}>
         <header className={styles.cabecalho}>
           <Link className={layout.brand} to="/">
             VolunJá
@@ -149,11 +155,11 @@ function PainelVagas({ podePublicar }) {
             <Link to="/organizacao/perfil">Perfil</Link>
           </nav>
         </header>
-      </div>
-      <main className={styles.painel}>
+      </div>}
+      <Container className={styles.painel} aria-labelledby="suas-vagas">
         <div className={styles.heading}>
-          <h1 id="suas-vagas">Suas vagas</h1>
-          {podePublicar && (
+          {embedded ? <h2 id="suas-vagas">Suas vagas</h2> : <h1 id="suas-vagas">Suas vagas</h1>}
+          {podePublicar && !embedded && (
             <Link className={styles.publicar} to="/vagas" state={{ abrirPublicacao: true }}>
               Publicar vaga
             </Link>
@@ -208,8 +214,9 @@ function PainelVagas({ podePublicar }) {
                   Situação
                 </th>
                 <th role="columnheader" scope="col">
-                  {rascunhos ? 'Último salvamento' : 'Criada em'}
+                  {rascunhos ? 'Último salvamento' : 'Próximo encontro'}
                 </th>
+                {!rascunhos && <th role="columnheader" scope="col">Preenchimento</th>}
                 <th role="columnheader" scope="col">
                   {rascunhos ? 'Ações' : 'Candidaturas'}
                 </th>
@@ -248,7 +255,7 @@ function PainelVagas({ podePublicar }) {
             </button>
           </nav>
         )}
-      </main>
+      </Container>
       {selecao && (
         <GerenciarVagaDialog
           {...selecao}

@@ -14,6 +14,12 @@ vi.mock('../services/notificacoesService', async (importOriginal) => ({
   contarNaoLidas: vi.fn(async () => 0),
 }))
 
+vi.mock('../services/indicadoresService', async () => {
+  const { INDICADORES_PUBLICOS, INDICADORES_PRIVADOS } = await import('./fixtures/indicadores')
+  return { consultarIndicadores: vi.fn(async ({ perfil }) => structuredClone(perfil ? INDICADORES_PRIVADOS : INDICADORES_PUBLICOS)),
+    consultarRecomendacoes: vi.fn(async () => ({ itens: [] })) }
+})
+
 beforeEach(() => { sessionStorage.clear(); localStorage.clear() })
 HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); this.querySelector('input,select,textarea,button')?.focus() }
 HTMLDialogElement.prototype.close = function () { this.removeAttribute('open') }

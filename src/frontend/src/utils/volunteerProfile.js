@@ -83,12 +83,6 @@ export function weeklyAvailability(perfil) {
   return legacy.dias.flatMap(dia => legacy.periodos.map(periodo => ({ dia, periodo })))
 }
 
-export function profileCompletion({ nome, identificacao, telefone, cidade, estado, causas = [], causa_ids, causas_legadas = [], disponibilidade_semanal = [], carga_horaria_semanal }) {
-  const interesses = causa_ids ? causa_ids.length + causas_legadas.length : causas.length
-  const itens = [nome, identificacao, telefone, cidade, estado, interesses, disponibilidade_semanal.length, carga_horaria_semanal]
-  return Math.round(itens.filter(Boolean).length / itens.length * 100)
-}
-
 export function causaCombina(interesses = [], causaId) {
   return Number.isInteger(causaId) && causaId > 0 && interesses.includes(causaId)
 }
