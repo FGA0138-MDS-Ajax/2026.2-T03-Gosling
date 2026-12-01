@@ -121,6 +121,7 @@ function AreaOrganizacao({ usuario, logout }) {
         <div className={s.cardActions}>
           <Link className={s.secondary} to="/organizacao/vagas">Minhas vagas</Link>
           <Link className={s.secondary} to="/organizacao/notificacoes">Notificações</Link>
+          <Link className={s.secondary} to="/recorrer">Recursos de moderação</Link>
         </div>
       </section>
     </div>

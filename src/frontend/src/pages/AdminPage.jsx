@@ -151,6 +151,7 @@ export default function AdminPage() {
       <header className={styles.header}>
         <Link className={styles.brand} to="/">VolunJá</Link>
         <nav className={styles.navigation} aria-label="Navegação administrativa">
+          <Link to="/admin/denuncias">Denúncias e recursos</Link>
           <Link to="/vagas">Ver vagas</Link>
           <button className={styles.secondaryButton} type="button" onClick={() => logout()}>Sair</button>
         </nav>

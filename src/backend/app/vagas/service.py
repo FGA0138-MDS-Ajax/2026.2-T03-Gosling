@@ -355,6 +355,11 @@ class VagaService:
                 vaga = self.obter_vaga_da_organizacao(
                     vaga_id, organizacao_id, bloquear=True
                 )
+                if vaga.removida_moderacao:
+                    raise HTTPException(
+                        409, "Anúncio removido pela moderação. "
+                        "Consulte o portal de recursos."
+                    )
                 self.repository.carregar_ocorrencias_para_edicao(vaga)
                 ativa = self.repository.tem_candidaturas_ativas(vaga.id, bloquear=True)
                 campos = dados.model_dump(exclude_unset=True)

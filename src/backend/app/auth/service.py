@@ -41,6 +41,8 @@ class AuthService:
     def obter_sessao(self, token: str) -> SessaoResponse:
         try:
             payload = decode_access_token(token)
+            if payload.get("escopo") is not None:
+                raise NaoAutenticadoError()
             usuario_id = int(payload["sub"])
             if usuario_id <= 0:
                 raise ValueError("ID inválido")

@@ -460,6 +460,41 @@ Cabeçalhos enviados pelo visitante, como `X-Forwarded-For`, não definem a chav
 
 ## Testes locais
 
+### Denúncias e recursos
+
+Contas autenticadas podem denunciar uma vaga aberta pelos detalhes da vaga
+(`POST /api/v1/vagas/{id}/denuncias`). O motivo e um relato de 10 a 2.000
+caracteres são obrigatórios. Cada conta pode denunciar a mesma vaga uma vez;
+o autor não pode denunciar seu próprio anúncio. Denunciar não suspende uma vaga
+automaticamente.
+
+O administrador acessa `/admin/denuncias` para ver totais por vaga, relatos,
+identificação do denunciante, datas, situação e histórico. A lista e os relatos
+são paginados. Somente administradores acessam `/api/v1/admin/denuncias` e
+`/api/v1/admin/recursos`. Toda decisão exige justificativa e registra quem a
+aplicou e quando. Arquivar encerra a análise dos relatos pendentes; suspender ou
+remover um anúncio o oculta; suspender, bloquear ou remover a conta desativa o
+acesso comum e oculta todas as suas vagas. A remoção por moderação é lógica:
+preserva denúncias, candidaturas e recursos.
+
+ONGs e projetos acessam `/recorrer` com suas credenciais institucionais, inclusive
+quando bloqueados por moderação. `POST /api/v1/moderacao/recursos/acesso` emite
+um acesso de 15 minutos, limitado às decisões da própria organização e ao envio
+de recurso. Esse acesso fica na memória da página, separado da sessão comum,
+e nunca autoriza os outros endpoints, mesmo após o desbloqueio. A entrada recebe
+o mesmo limite de tentativas dos logins no Nginx.
+
+É permitido um recurso por decisão, com justificativa; a medida continua vigente
+durante a análise. O administrador aceita ou recusa com uma resposta. Aceitar
+revoga somente a medida contestada e restaura o estado anterior apenas se não
+existir outra sanção vigente. Vagas já encerradas e contas previamente inativas
+mantêm esses estados. Decisões e análises geram notificações internas na mesma
+transação. A organização não recebe a identidade nem o relato do denunciante.
+Consultas privadas retornam `Cache-Control: no-store`.
+
+Os testes incluem falha de persistência, isolamento entre organizações, revogação
+parcial, token restrito e disputas reais no MySQL entre decisões e recursos.
+
 ### Busca avançada de vagas
 
 `GET /api/v1/vagas` combina texto (`q`, sem distinguir acentos/maiúsculas),

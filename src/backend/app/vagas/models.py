@@ -66,6 +66,8 @@ class Vaga(LocalizacaoMixin, Base):
     )
     rascunho: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     versao: Mapped[int] = mapped_column(default=1, server_default="1")
+    status_antes_moderacao: Mapped[str | None] = mapped_column(String(20))
+    removida_moderacao: Mapped[bool] = mapped_column(default=False, server_default="0")
     criado_em: Mapped[datetime | None] = mapped_column(UTCDateTime(), default=agora_utc)
     atualizado_em: Mapped[datetime | None] = mapped_column(
         UTCDateTime(), default=agora_utc, onupdate=agora_utc

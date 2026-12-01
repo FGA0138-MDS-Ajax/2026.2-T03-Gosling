@@ -19,6 +19,8 @@ import VagaDetailsPage from './pages/VagaDetailsPage'
 import { NoticePage } from './components/ui/Layout'
 import AgendaPage from './pages/AgendaPage'
 import NotificacoesPage from './pages/NotificacoesPage'
+import AdminModeracaoPage from './pages/AdminModeracaoPage'
+import PortalRecursosPage from './pages/PortalRecursosPage'
 
 export default function App() {
   return (
@@ -29,6 +31,7 @@ export default function App() {
       <Route path="/organizacoes/:id" element={<OrganizationPublicPage />} />
       <Route path="/admin/login" element={<AdminLoginPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/recorrer" element={<PortalRecursosPage />} />
       <Route path="/login/projeto-social" element={<ProjetoSocialLoginPage />} />
       <Route path="/cadastro" element={<ProfileChoicePage />} />
       <Route path="/cadastro/voluntario" element={<VolunteerSignupPage />} />
@@ -49,6 +52,7 @@ export default function App() {
       </Route>
       <Route element={<ProtectedRoute perfil="ADMINISTRADOR" loginPath="/admin/login" />}>
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin/denuncias" element={<AdminModeracaoPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
