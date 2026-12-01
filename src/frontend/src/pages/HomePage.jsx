@@ -12,7 +12,7 @@ import { APRESENTACAO_CAUSAS, MODALIDADES, PERIODOS } from '../utils/vagaLabels'
 import s from './Home.module.css'
 
 const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
-const POPULARES = [['Manhã', '?periodo=MANHA'], ['Remoto', '?modalidade=REMOTO']]
+const POPULARES = [['Fim de semana', '?fim_de_semana=true'], ['Remoto', '?modalidade=REMOTO']]
 const PASSOS = [
   ['Encontre', 'Filtre por causa, modalidade e período. Veja local, carga horária e todas as datas antes de decidir.'],
   ['Candidate-se sem conflitos', 'Antes de enviar, sua agenda é conferida. Se um horário se sobrepõe, avisamos qual vaga e quando.'],
@@ -24,7 +24,21 @@ function Busca({ causas, carregando, erro }) {
   function buscar(event) {
     event.preventDefault()
     const dados = new FormData(event.currentTarget)
+    const quando = dados.get('quando')
+    dados.delete('quando')
     const params = new URLSearchParams([...dados].filter(([, valor]) => valor))
+    if (PERIODOS[quando]) params.set('periodo', quando)
+    if (quando === 'fim_de_semana') params.set('fim_de_semana', 'true')
+    if (quando === 'hoje' || quando === 'semana') {
+      const iso = instant => {
+        const partes = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+        }).formatToParts(instant).map(p => [p.type, p.value]))
+        return [partes.year, partes.month, partes.day].join('-')
+      }
+      params.set('data_inicio', iso(new Date()))
+      params.set('data_fim', iso(new Date(Date.now() + (quando === 'semana' ? 6 : 0) * 86400000)))
+    }
     navigate(`/vagas${params.size ? `?${params}` : ''}`)
   }
   const campo = (name, label, vazio, opcoes) => <label className={s.searchField}>
@@ -34,9 +48,9 @@ function Busca({ causas, carregando, erro }) {
   return <form className={s.search} role="search" aria-label="Buscar vagas" onSubmit={buscar}>
     {campo('causa_id', 'Causa', 'Todas as causas', causas.map(causa => [causa.id, causa.nome]))}
     <span className={s.searchDivider} aria-hidden="true" />
-    {campo('modalidade', 'Modalidade', 'Qualquer formato', Object.entries(MODALIDADES))}
+    <label className={s.searchField}><span>Onde</span><input name="local" maxLength={150} placeholder="Distrito Federal" /></label>
     <span className={s.searchDivider} aria-hidden="true" />
-    {campo('periodo', 'Quando', 'Qualquer período', Object.entries(PERIODOS).filter(([valor]) => valor !== 'MADRUGADA'))}
+    {campo('quando', 'Quando', 'Qualquer dia', [['hoje', 'Hoje'], ['semana', 'Próximos 7 dias'], ['fim_de_semana', 'Fim de semana'], ...Object.entries(PERIODOS)])}
     <button type="submit" className={s.searchButton} aria-label="Buscar"><img src={designAssets.home.search} alt="" width="22" height="22" /></button>
   </form>
 }

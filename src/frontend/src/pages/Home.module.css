@@ -163,3 +163,4 @@
   .how h2 br { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .feature > .featureFoto, .feature:hover > .featureFoto, .cause, .cause:hover, .dots span { transition: none; transform: none; } }
+.searchField input { width: 100%; min-width: 0; background: none; border: 0; color: #6e6e73; font: inherit; font-size: 15px; padding: 0; }

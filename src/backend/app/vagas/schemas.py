@@ -210,6 +210,7 @@ class VagaPublica(BaseModel):
     numero_vagas: int
     status: StatusVaga
     ocorrencias: list[OcorrenciaPublica]
+    distancia_km: float | None = None
     fotos: list[str] = Field(default_factory=list)
     foto_capa: str | None = None
     enquadramento_fotos: dict[str, EnquadramentoFoto] = Field(default_factory=dict)
@@ -250,6 +251,7 @@ class ListaVagasResponse(BaseModel):
     total: int
     pagina: int
     por_pagina: int
+    contagens: dict[str, dict[str, int]] = Field(default_factory=dict)
 
 
 class AtualizarVagaRequest(BaseModel):

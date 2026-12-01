@@ -11,14 +11,17 @@ from fastapi import (
     status,
 )
 from sqlalchemy.orm import Session
+from fastapi.security import HTTPAuthorizationCredentials
 
 from app.core.database import get_db
 from app.core.midia import MidiaResponse, confirmar_upload, salvar_imagem, salvar_modelo
-from app.dependencies import require_perfil
+from app.dependencies import bearer, get_auth_service, get_sessao, require_perfil
+from app.auth.service import AuthService
+from app.core.errors import AcessoNegadoError
+from app.vagas.busca import BuscaVagas, FiltrosBusca
 from app.midias.models import UsoMidia
 from app.usuarios.enums import Perfil
 from app.usuarios.schemas import UsuarioPublico
-from app.vagas.enums import Modalidade, Periodo
 from app.vagas.rascunhos import (
     AtualizarRascunhoRequest,
     DadosRascunho,
@@ -52,21 +55,18 @@ def get_vaga_service(
 @router.get("", response_model=ListaVagasResponse)
 def listar_vagas(
     service: Annotated[VagaService, Depends(get_vaga_service)],
-    pagina: Annotated[int, Query(ge=1)] = 1,
-    por_pagina: Annotated[int, Query(ge=1, le=100)] = 20,
-    causa: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
-    causa_id: Annotated[int | None, Query(gt=0)] = None,
-    modalidade: Modalidade | None = None,
-    periodo: Periodo | None = None,
+    filtros: Annotated[FiltrosBusca, Query()],
+    response: Response,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
 ) -> ListaVagasResponse:
-    return service.listar(
-        pagina,
-        por_pagina,
-        causa=causa,
-        causa_id=causa_id,
-        modalidade=modalidade,
-        periodo=periodo,
-    )
+    voluntario_id = None
+    if filtros.agenda_livre or filtros.usar_preferencias:
+        sessao = get_sessao(response, credentials, auth)
+        if sessao.usuario.perfil != Perfil.VOLUNTARIO:
+            raise AcessoNegadoError()
+        voluntario_id = sessao.usuario.id
+    return BuscaVagas(service.repository.session).listar(filtros, voluntario_id)
 
 
 @router.post("", response_model=VagaPublica, status_code=status.HTTP_201_CREATED)

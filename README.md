@@ -460,6 +460,33 @@ Cabeçalhos enviados pelo visitante, como `X-Forwarded-For`, não definem a chav
 
 ## Testes locais
 
+### Busca avançada de vagas
+
+`GET /api/v1/vagas` combina texto (`q`, sem distinguir acentos/maiúsculas),
+`causa_ids` repetidos (união entre causas), modalidade, período, `local`,
+`carga_min`/`carga_max`, `data_inicio`/`data_fim` e `fim_de_semana`.
+Datas incluem o dia inteiro em Brasília; encontros que atravessam a meia-noite
+também são considerados. Os filtros são combinados por interseção.
+`ordem=recentes|data|proximas` usa desempate por ID e é aplicada antes da paginação.
+
+Distâncias são calculadas com latitude/longitude da vaga e da origem. `raio_km`
+e a ordenação por proximidade exigem ambas as coordenadas de origem. Vagas sem
+coordenadas ficam fora de um raio e ao final da ordenação por proximidade.
+Negar geolocalização mantém a busca por cidade/bairro disponível; o catálogo
+arredonda a origem a três casas decimais antes de enviá-la.
+
+`agenda_livre=true` e `usar_preferencias=true` exigem uma sessão de voluntário e
+são independentes: o primeiro exclui sobreposições com candidaturas pendentes ou
+aceitas (horários consecutivos são permitidos); o segundo exige que todos os
+encontros caibam nas combinações de dia e turno do perfil. Preferências não
+reservam horários. Essas consultas privadas retornam `Cache-Control: no-store`.
+
+O resultado contém `contagens` por causa, modalidade e período calculadas sobre
+todos os resultados filtrados, antes de `pagina`/`por_pagina`. A URL mantém os
+filtros e a página carregada ao voltar dos detalhes. A home encaminha os campos
+Causa/Onde/Quando ao mesmo contrato. O catálogo nunca expõe rascunhos, vagas
+suspensas ou vagas de organizações inativas/não homologadas.
+
 No PowerShell, em `src/backend`, usando a sua virtualenv existente:
 
 ```powershell
