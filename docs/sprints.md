@@ -1,106 +1,59 @@
 # Acompanhamento das sprints
 
-Registro de situação em **20/11/2026**, com o calendário do [Documento de Visão](visão.md#23-planejamento-das-fases-eou-iteracoes-do-projeto) e as entregas verificáveis no Git e nas PRs. As sprints duram sete dias, de quarta a terça-feira. O projeto está na **Sprint 10, de 18 a 24/11**.
-
-Os registros das sprints encerradas foram consolidados nesta data. Eles recuperam entregas e desvios; não substituem atas de reuniões nem representam retrospectivas realizadas nas datas passadas. O plano original previa funcionalidades que ainda não estão integradas. A prioridade é estabilizar a gestão de vagas, concluir a revisão da interface e negociar com o P.O. a sequência dos requisitos pendentes.
+Situação em **02/12/2026**, com base no [calendário do Documento de Visão](visão.md#23-planejamento-das-fases-eou-iteracoes-do-projeto) e na `developer` em [`0e6deea`][snapshot]. O plano prevê 11 sprints de sete dias, de quarta a terça. A Sprint 11 encerrou sua janela em **01/12**. As datas de merge abaixo usam o horário de Brasília. A confirmação da apresentação e do aceite acadêmico cabe aos registros da disciplina.
 
 ## Planejado e realizado
 
-| Sprint e período | Planejado no Documento de Visão | Realizado e evidência | Situação em 20/11 |
-| --- | --- | --- | --- |
-| 1 · 16–22/09 | Definição do produto e visão inicial | Inicialização dos documentos em [16/09][inicializacao] e atualização em [21/09][visao-inicial]. | Há entrega documental registrada. |
-| 2 · 23–29/09 | Concluir Documento de Visão e backlog | Revisão em [29/09][revisao-visao], seguida de ajustes em 30/09. | A versão de visão foi produzida; ajustes ultrapassaram o encerramento da sprint. |
-| 3 · 30/09–06/10 | Documento de Arquitetura | Ajustes da visão em 30/09; primeiros commits do DA em [07/10][arquitetura-inicial]. | A arquitetura foi registrada após o intervalo previsto. |
-| 4 · 07–13/10 | Protótipo e apresentação do DV | DA versionado em 07/10 e documentação publicada em [13/10][pages-inicial]. | Publicação comprovada; o histórico não comprova sozinho a realização da apresentação. |
-| 5 · 14–20/10 | Apresentação do DA e preparação do ambiente | Atualização dos documentos e slides em [19/10][atualizacao-documentos]. | Materiais disponíveis; ambiente e apresentação não têm relatório de execução próprio. |
-| 6 · 21–27/10 | Cadastro e autenticação, CN01 | [Ata de 26/10](atas-reuniao/ata-reuniao-2.md) registra a distribuição do trabalho, sem detalhar decisões. A autenticação seria integrada na Sprint 7. | Desenvolvimento previsto não foi entregue dentro deste intervalo. |
-| 7 · 28/10–03/11 | Perfis do voluntário e da organização | Estrutura do sistema em [28/10][estrutura]; autenticação integrada pela [PR #57][pr57] em 02/11; entradas institucionais e projeto social pelas [PRs #59][pr59] e [#61][pr61]. | Entrega de CN01 atrasada em relação à Sprint 6. Perfis continuaram em desenvolvimento. |
-| 8 · 04–10/11 | Publicação e gestão de vagas, CN04; ponto de controle | Cadastro/API de organizações e formulário institucional nas [PRs #65][pr65] e [#67][pr67]; perfil institucional na [#69][pr69], integrados em 09/11. Implementações de cadastro/perfil de voluntário estavam em integração. | CN02/CN03 avançaram depois do prazo original. A publicação ainda não havia sido mesclada à `developer` no encerramento. |
-| 9 · 11–17/11 | Busca, candidatura, calendário e inspeção | [PR #72][pr72] mesclada em `test/fluxos-isolamento` em 11/11; consolidação de cadastro, perfil e publicação na `developer` pela [#68][pr68] em 13/11. Gestão de vagas passou pelas [#84][pr84], [#86][pr86], [#92][pr92] e [#93][pr93]. A [#88][pr88] foi aberta em 16/11. | Publicação integrada. RF09/RF10 têm defeitos de contrato com o banco. Candidatura/calendário não foram entregues. #88 encerrada sem merge na consulta de 20/11. |
-| 10 · 18–24/11 | Triagem, conexão, comprovante e correções da inspeção | Em 20/11 foram consolidados estes relatórios e tratados os comentários da #88 sobre sessão entre abas e uploads sem vínculo. | Em andamento; correções validadas em fe69315 ainda sem integração na developer. A sequência abaixo é proposta de replanejamento. |
-| 11 · 25/11–01/12 | Ajustes de UX e entrega final | Período futuro na data deste registro. | Planejada; execução e resultado ainda não aferidos. |
+| Sprint e período | Planejado | Entrega verificável e desvio |
+| --- | --- | --- |
+| 1 · 16–22/09 | Definir o produto e iniciar a visão. | Documento iniciado em [16/09][inicializacao] e revisto em [21/09][visao-inicial]. |
+| 2 · 23–29/09 | Concluir visão e backlog. | [Revisão de 29/09][revisao-visao], seguida de ajustes para a entrega de 30/09. |
+| 3 · 30/09–06/10 | Elaborar o Documento de Arquitetura. | Ajustes na visão em 30/09. Primeiros commits do [DA em 07/10][arquitetura-inicial]. |
+| 4 · 07–13/10 | Elaborar protótipo e preparar apresentação da visão. | DA versionado em 07/10 e site [publicado em 13/10][pages-inicial]. A apresentação consta no planejamento. |
+| 5 · 14–20/10 | Apresentação do DA e preparação do ambiente. | [Documentos e slides de 19/10][atualizacao-documentos]. O histórico comprova a produção dos materiais. |
+| 6 · 21–27/10 | Iniciar cadastro e autenticação (CN01). | A [ata de 26/10](atas-reuniao/ata-reuniao-2.md) registra a distribuição de trabalho. Autenticação integrada na Sprint 7. |
+| 7 · 28/10–03/11 | Perfis do voluntário e da organização. | Estrutura do sistema em [28/10][estrutura], autenticação em 02/11 e entradas institucionais pelas [#57][pr57], [#59][pr59] e [#61][pr61]. Perfis avançaram nas sprints seguintes. |
+| 8 · 04–10/11 | Publicação e gestão de vagas (CN04), ponto de controle. | Cadastro e perfil de ONG em 09/11 pelas [#65][pr65], [#67][pr67] e [#69][pr69]. A publicação chegaria na Sprint 9. |
+| 9 · 11–17/11 | Busca, candidatura, calendário e inspeção. | Cadastro, perfil e publicação na `developer` pela [#68][pr68] em 13/11, após a integração da [#72][pr72]. Listagem/edição passaram pelas [#84][pr84], [#86][pr86], [#92][pr92] e [#93][pr93]. A inspeção de 16/11 e as falhas de RF09/RF10 motivaram correções. |
+| 10 · 18–24/11 | Triagem, conexão, comprovante e correções da inspeção. | A [#97][pr97] integrou redesign, perfis e detalhes, com os reparos de sessão e mídia da [#88][pr88]. Painel/listagem e testes entraram pelas [#85][pr85], [#94][pr94] e [#102][pr102]. Candidatura, conflito e agenda avançaram nas branches intermediárias e chegaram à `developer` na Sprint 11. |
+| 11 · 25/11–01/12 | Ajustes de UX e entrega final. | Candidatura, comprovante, agenda e conflito ([#98][pr98], [#112][pr112]); gestão de vagas e catálogo ([#100][pr100], [#101][pr101], [#108][pr108], [#110][pr110], [#111][pr111]); avisos, projeto social, busca avançada, moderação de vagas, triagem, indicadores, QA e troca de senha ([#113][pr113], [#114][pr114], [#120][pr120], [#121][pr121]). |
+| Após a Sprint 11 · 02/12 | Ajustes do incremento. | A [#122][pr122] completou a triagem com perfil/documentos, os contatos nos dois sentidos após aceite e a moderação de contas de voluntários. Ajustou datas de encontros e navegação para o dia da atividade na agenda. [CI do merge][ci-atual] aprovado. |
 
-A `main` permanece no commit inicial; a implementação está na `developer`. Há, portanto, um desvio do fluxo de releases previsto no DA. A publicação do Pages ocorre pela branch `docs`, cujo conteúdo publicado também precisava receber as atualizações documentais já existentes na `developer`.
+A `main` permanece no commit inicial [`65f451c`][main]. O incremento está na `developer` e o workflow do GitHub Pages publica a partir de `docs`. O histórico confirma as integrações e execuções acima. Metas de compromisso, pontos concluídos e decisões de retrospectiva dependem dos registros da equipe.
 
-## Relatos das sprints de desenvolvimento
+## Entregas e validação
 
-| Sprint | Relatório com casos e prints |
+| Janela | Resultado |
 | --- | --- |
-| 7 · autenticação | [Autenticação e controle de acesso](testes/autenticacao.md) |
-| 8 · cadastros e perfil institucional | [Cadastros, salvamento e persistência dos perfis](testes/cadastros-perfis.md) |
-| 9 · publicação e integração | [Publicação e gestão de vagas](testes/vagas.md), com as execuções e anexos de cada entrega. |
-| 10 · reparos e consolidação | [Regressões da revisão](testes/regressoes.md) e [8 testes de sistema](testes/sistema.md), com o relatório e as capturas do CI. |
+| Sprint 7 | Login, sessão, autorização por perfil, contêineres e primeiro CI. [Autenticação](testes/autenticacao.md) |
+| Sprint 8 | Cadastro e edição de ONG com persistência. As telas de Rafael para cadastro/perfil do voluntário foram incorporadas mais tarde no fluxo integrado. [Cadastro e perfis](testes/cadastros-perfis.md) · [Atribuição na #72][integracao-atribuicao] |
+| Sprint 9 | Cadastro/perfil do voluntário e publicação com validações e múltiplos encontros. A gestão de vagas tinha defeitos de integração, registrados no acompanhamento da inspeção. [Vagas](testes/vagas.md) · [Inspeção](inspecao.md) |
+| Sprint 10 | Revisão de sessão e uploads, redesign e detalhes testados, suíte histórica com oito cenários de navegador. A #88 foi encerrada e a #97 levou os reparos à developer. [Regressões](testes/regressoes.md) |
+| Sprint 11 | O MySQL validou a disputa entre candidatura, edição e encerramento da #110 e a atomicidade da #112. A #108 incorporou localização e rascunhos das #103/#106. As #116–#119 chegaram pela #120, com busca, moderação, indicadores e QA. [Evidências das PRs](testes/evidencias-prs.md) |
+| 02/12 | A integração da #122 aprovou 801 testes de backend, 330 de frontend e 21 de sistema. [Execução da developer](testes/sistema.md#execucao-da-developer) |
 
-### Sprint 6 — início do desenvolvimento
+A avaliação de usabilidade teve uma observação com um voluntário e perfil já cadastrado. A busca e a candidatura foram concluídas em **67,15 s** sem instruções. A data da sessão ficou sem registro no relato. [Protocolo e cronômetro](testes/usabilidade.md)
 
-O marco disponível é a ata de 26/10. Ela informa a distribuição do trabalho, mas não registra o backlog comprometido, os participantes individualmente, decisões ou impedimentos. O primeiro incremento de autenticação foi integrado em 02/11, na Sprint 7. Não há base para declarar a Sprint 6 concluída em 100% ou atribuir retrospectivamente uma velocidade.
+## Desvios e pendências
 
-### Sprint 7 — autenticação e integração inicial
-
-A #57 reuniu API, sessão JWT, proteção por perfil, Nginx, Docker e automação dos testes. As #59 e #61 complementaram as entradas de organização e projeto social. A #57 recebeu aprovação de `notkazui` antes do merge; a #61 recebeu aprovação de `CauaHenriqueM`. A #59 tem comentário solicitando evidências, mas não uma review formal registrada. O [relatório de testes](testes.md#resultados-historicos-nas-prs) recupera os resultados informados nessas entregas.
-
-O desvio foi o deslocamento de CN01 da Sprint 6 para a 7. Os perfis planejados para esta semana continuaram nas semanas seguintes.
-
-### Sprint 8 — cadastros e perfil institucional
-
-As #65, #67 e #69 integraram cadastro e perfil da ONG em 09/11. A #69 relata consulta e edição com API real, persistência após recarregar e evidências visuais. Os commits de Rafael referentes às telas de cadastro e perfil do voluntário foram aproveitados na integração posterior, conforme a descrição da #68 e o [registro na #72][integracao-atribuicao].
-
-O desvio foi manter CN02/CN03 em integração na semana reservada a CN04. O calendário original continuou sem uma revisão formal publicada.
-
-### Sprint 9 — publicação e gestão de vagas
-
-A #68 consolidou a publicação com múltiplos encontros, persistência, validações e isolamento entre voluntários. A revisão de Juan gerou ajustes nos erros por campo, tamanho do local e carga horária decimal; houve aprovação antes do merge. A [execução de CI do commit final][ci68] concluiu com sucesso.
-
-O painel/listagem passou por merge, reversão e restauração (#84 → #86 → #92). A edição chegou pela #93. Entretanto, o repositório SQL de RF09/RF10 ainda utiliza estruturas ausentes das migrações. Esses itens estão no [registro de débitos e defeitos](debitos-tecnicos.md), com prioridade de correção antes de tratar a gestão de vagas como concluída.
-
-Busca e detalhes foram trabalhados na #88, encerrada sem merge na consulta de 20/11. Suas evidências pertencem à branch validada, sem comprovação de integração na developer. Candidatura, calendário e conflito entre compromissos não têm incremento integrado que permita marcar CT04/CT08–CT13 como executados.
-
-### Sprint 10 — estabilização e documentação
-
-Os comentários de Juan na #88 identificaram dois defeitos: um login temporário apagava a sessão lembrada de outra aba; fotos enviadas antes da publicação podiam ficar armazenadas indefinidamente. A correção preserva a sessão de outra conta e acrescenta limpeza periódica de mídia sem vínculo, com testes de regressão. Os resultados da execução atual estão no [relatório de testes](testes.md#validacao-das-correcoes-da-pr-88).
-
-Este registro também reúne as evidências antes dispersas nas PRs. A existência dos relatórios melhora a rastreabilidade, mas não conclui as funcionalidades ainda ausentes nem substitui a coleta de métricas que não ocorreu.
-
-## Replanejamento proposto a partir de 20/11
-
-Esta sequência é uma **proposta para validação da equipe e do P.O.**. As datas originais permanecem no DV. Nenhuma mudança de prioridade MoSCoW ou aceite do P.O. é presumida por este documento.
-
-| Janela | Ordem e resultado esperado | Critério de conclusão |
-| --- | --- | --- |
-| Restante da Sprint 10 | Integrar a implementação validada de fe69315 por PR revisada; corrigir o contrato de RF09/RF10 com as migrações e acrescentar integração com MySQL. | PR revisada por outro integrante, CI aprovado e reprodução do fluxo sem HTTP 500. |
-| Restante da Sprint 10 | Reavaliar capacidade para candidatura, documentos, acompanhamento, calendário e conflito transacional. | Backlog da sprint com itens, responsáveis e pontos registrados; dependências e itens não comportados negociados com o P.O. |
-| Sprint 11 | Concluir os Must ainda assumidos, executar seus testes de sistema e a avaliação de usabilidade; estabilizar a versão de apresentação. | CTs correspondentes executados e registrados; defeitos críticos resolvidos; release revisada na `main`. |
-
-O acúmulo de Must de candidatura, triagem e comprovante representa risco alto para a entrega. A equipe precisa decidir o escopo com o P.O.; este relatório não presume que todos caibam nas duas últimas sprints.
-
-### Alocação dos requisitos pendentes
-
-| Requisitos | Referência original | Encaminhamento proposto e dependência |
-| --- | --- | --- |
-| RF09 e RF10 | Sprint 8 | Estabilizar na Sprint 10; dependem de corrigir SQL/contratos e de integração real. Painel da #85 ainda está aberto. |
-| RF11 e RF14 | RF11 sem sprint; RF14 na 9 | Concluir o recorte de documentos exigidos/detalhes da #88 na Sprint 10; envio de documentos de candidatura pertence a RF17. |
-| RF12 e RF13 | Sem sprint na Tabela 6; CN05 na 9 | Listagem pública existe; filtros por causa/modalidade/período estão na #88. Local/carga e filtros adicionais dependem da [#76][issue76]; validar recorte com o P.O. |
-| RF16, RF17, RF18, RF26 e RF27 | RF16/RF26/RF27 na 9; demais sem sprint | Prioridade de planejamento na Sprint 10: candidatura e documentos precedem acompanhamento, agenda e conflitos. Não registrar como entregues. |
-| RF19, RF21 e RF22 | Sem sprint | Dependem de candidatura persistida. Negociar entrega na Sprint 11 junto aos respectivos CTs. |
-| RF05 e RF20 | Should sem sprint | Recuperação de senha/notificações dependem do escopo negociado; não há compromisso de entrega comprovado. |
-| RF03, RF15, RF23 e RF25 | Could; RF03 na 6, demais sem sprint | Decisão explícita do P.O. sobre permanência no recorte final. Login de projeto social e CRUD administrativo não comprovam cadastro completo ou moderação por denúncias. |
-| RF24 | Should sem sprint | Homologação completa pendente; registrar a aprovação automática como débito, conforme a #65. |
-| RNF01–RNF07 | Sem sprint | Verificação transversal até a Sprint 11. Segurança/responsividade/acessibilidade já têm testes parciais; M6 exige avaliação com pessoas, e desempenho exige medição própria. |
+- A candidatura e a agenda planejadas para a Sprint 9 chegaram na Sprint 11. Triagem com a liberação bilateral de contatos, prevista para a Sprint 10, foi completada pela #122 em 02/12.
+- O incremento oferece troca de senha para voluntário autenticado. A recuperação via e-mail (RF05) e a homologação administrativa completa (RF24) continuam no backlog.
+- A sessão de usabilidade permite descrever um caso observado. A validação da meta M6 com mais participantes, o ensaio de desempenho RNF06 e o registro formal de release seguem em aberto. [Débitos e acompanhamento](debitos-tecnicos.md)
 
 ## Métricas e interpretação dos resultados
 
-| Métrica do DV | Dado disponível em 20/11 | Análise e próxima coleta |
+| Métrica do DV | Dado disponível em 02/12 | Interpretação |
 | --- | --- | --- |
-| M1 · aderência | Não apurada: falta o total de itens comprometidos no início de cada sprint. | Atrasos de integração estão registrados acima. Registrar o compromisso no próximo planejamento e calcular concluídos/comprometidos ao fechar a sprint. |
-| M2 · velocidade | Não apurada: não há série de pontos comprometidos/concluídos. | Não converter número de commits em pontos. Estimar o backlog antes de assumir novas entregas. |
-| M3 · contribuições | Contagem de autoria abaixo e reviews na [análise da inspeção](inspecao.md#revisoes-das-prs). | Contagens não medem sozinhas esforço, qualidade, trabalho em par ou validam os pontos de participação. |
-| M4 · cobertura | #57: 99,63%; #65: aproximadamente 90,8%; #68: 88,90%, conforme resultados relatados nas PRs. Execução atual da #88 em [Testes](testes.md). | Todas superam o limiar de 80% no escopo medido. A cobertura agrega módulos legados e não comprova a correção das consultas SQL não exercitadas. |
-| M5 · densidade de defeitos | Não apurada: falta o denominador de pontos entregues. | Os 16 IDs da inspeção têm [tratamento individual](inspecao.md#tratamento-dos-apontamentos). Contagem de apontamentos não é densidade de defeitos confirmados. |
-| M6 · sucesso em tarefa | Sem coleta com participantes consolidada. | Aplicar busca/candidatura quando o fluxo estiver disponível, registrar tarefas concluídas/total e comparar com 80%. Axe e responsividade não substituem essa coleta. |
+| M1 · Aderência | Baseline de itens comprometidos por sprint indisponível. | O histórico registra os deslocamentos de escopo pelas datas de integração. |
+| M2 · Velocidade | Série de pontos comprometidos/concluídos indisponível. | Os dados do Git medem contribuições e datas. |
+| M3 · Contribuições | Commits por autoria na tabela abaixo. Em 31 merges para `developer` até esta data, há 16 com review formal e 12 com aprovação anterior ao merge de outra conta. | A [auditoria](inspecao.md#revisoes-das-prs) mantém a amostra original e a atualização. |
+| M4 · Cobertura | **94,98%** de linhas do backend no CI de `0e6deea`. | 4.690 de 4.938 linhas registradas no XML, acima da meta de 80% do DA. [CI e artefato][ci-atual] |
+| M5 · Densidade de defeitos | Falta o total de pontos entregues, denominador da métrica. | A [inspeção](inspecao.md#tratamento-dos-apontamentos) descreve as ocorrências e seu tratamento. |
+| M6 · Sucesso em tarefa | **1/1** concluiu busca e candidatura sem instruções. Tempo observado de **67,15 s**. | Primeira medição descritiva. A meta de sucesso para o público-alvo requer mais sessões. [CT07](testes/usabilidade.md) |
 
 ### Autoria de commits nas sprints
 
-Contagem feita sobre `d871469`, snapshot da `developer` usado na inspeção, por data de autoria em Brasília, **sem commits de merge**. As grafias de Cauã foram agrupadas; `notkazui` foi associado a Juan conforme identificação da equipe. A coluna não é uma distribuição de pontos.
+Contagem na ancestralidade de `0e6deea`, por data de autoria em Brasília, com exclusão de merges. As grafias de Cauã foram agrupadas e `notkazui` foi associado a Juan. A inclusão tardia de branches pode alterar a contagem de uma sprint anterior. A tabela mede commits, complementados pelos registros de revisão e atribuição.
 
 | Sprint | Cauã | Juan (`notkazui`) | Miguel | Rafael |
 | --- | ---: | ---: | ---: | ---: |
@@ -112,14 +65,18 @@ Contagem feita sobre `d871469`, snapshot da `developer` usado na inspeção, por
 | 6 | 2 | 0 | 0 | 0 |
 | 7 | 4 | 1 | 27 | 1 |
 | 8 | 7 | 3 | 11 | 2 |
-| 9, até o snapshot de 16/11 | 3 | 0 | 17 | 0 |
+| 9 | 4 | 1 | 23 | 0 |
+| 10 | 47 | 3 | 25 | 5 |
+| 11 | 13 | 8 | 0 | 0 |
 
-O commit inicial de Sophia em 12/09 antecede a Sprint 1 e não entra nesta tabela. A presença de autoria externa e de nomes de usuário é explicada na [análise da inspeção](inspecao.md#autoria-e-identificacao-dos-integrantes).
+O commit de inicialização de Sophia na ancestralidade da `developer` é de 12/09, antes da Sprint 1. [Identificação de autoria](inspecao.md#autoria-e-identificacao-dos-integrantes)
 
 ## Registro das próximas sprints
 
-Ao iniciar a sprint, registrar objetivo, issues comprometidas, responsáveis, estimativas e dependências. Ao encerrar, registrar o que foi integrado, o que foi adiado e por quê, links de PRs/reviews/CI, resultados de testes, métricas disponíveis, impedimentos e ações de melhoria. A ata deve informar data e participantes reais; a retrospectiva deve registrar decisões efetivamente tomadas. Cada débito precisa de responsável, prioridade e critério verificável de encerramento.
+O protocolo definido no Documento de Visão pede que o planejamento registre objetivo, itens comprometidos, estimativas e responsáveis. O fechamento registra entregas integradas, aprovações, evidências de teste, mudanças de escopo e decisões da equipe. [Documento de Visão](visão.md#26-criterios-de-replanejamento)
 
+[snapshot]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea19e9b5b270fc05b87ebebbd56a5561e49
+[main]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/65f451c
 [inicializacao]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/80083eb
 [visao-inicial]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/8044d0a
 [revisao-visao]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/bbd6160
@@ -127,6 +84,8 @@ Ao iniciar a sprint, registrar objetivo, issues comprometidas, responsáveis, es
 [pages-inicial]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/da90b60
 [atualizacao-documentos]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/d8f70fc
 [estrutura]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/0fd0772
+[integracao-atribuicao]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/72#issuecomment-6809131855
+[ci-atual]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921
 [pr57]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/57
 [pr59]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/59
 [pr61]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/61
@@ -141,6 +100,18 @@ Ao iniciar a sprint, registrar objetivo, issues comprometidas, responsáveis, es
 [pr88]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/88
 [pr92]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/92
 [pr93]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/93
-[issue76]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/issues/76
-[integracao-atribuicao]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/72#issuecomment-6809131855
-[ci68]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/43507230528
+[pr94]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/94
+[pr97]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/97
+[pr98]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/98
+[pr100]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/100
+[pr101]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/101
+[pr102]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/102
+[pr108]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/108
+[pr110]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/110
+[pr111]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/111
+[pr112]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/112
+[pr113]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/113
+[pr114]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/114
+[pr120]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/120
+[pr121]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/121
+[pr122]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122

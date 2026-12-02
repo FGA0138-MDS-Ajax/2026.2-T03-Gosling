@@ -1,8 +1,8 @@
 # Testes das correções de sessão e mídia
 
-**Referência:** [PR #88](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/88), [commit fe69315](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/fe69315), validação em **20/11/2026**. **Situação da PR:** encerrada sem merge na consulta desta atualização; as evidências pertencem ao commit da branch e não representam integração na developer.
+**Referência:** [PR #88](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/88), [commit fe69315](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/fe69315), validação em **20/11/2026**. **Situação da PR:** encerrada em 20/11. O commit da rodada é `fe69315`. A #97 integrou as correções em 24/11.
 
-Esta página relaciona os comentários da revisão aos reparos, aos testes de regressão e aos resultados observados. Os prints originais da PR foram preservados em uma seção histórica; os números da validação mais recente são os do CI do commit fe69315.
+Esta página relaciona os comentários da revisão aos reparos, aos testes de regressão e aos resultados observados. Os prints originais da PR foram preservados em uma seção histórica; os resultados desta rodada são do CI de `fe69315`.
 
 ## Reparos e verificação
 
@@ -23,7 +23,7 @@ Esta página relaciona os comentários da revisão aos reparos, aos testes de re
 | Sistema com navegador/MySQL/Nginx | **8 aprovados.** |
 | Ruff, lint e build | Aprovados. |
 
-Os três jobs do [GitHub Actions](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519) concluíram com sucesso. O relatório visual e as capturas desta execução estão em [Testes de sistema](sistema.md#resultado-da-execucao). A inspeção de RF09/RF10 foi uma reprodução adicional que encontrou falhas; ela permanece no [registro de defeitos](../debitos-tecnicos.md).
+Os três jobs do [GitHub Actions](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519) concluíram com sucesso. O relatório visual e as capturas desta execução estão em [Testes de sistema](sistema.md#resultado-da-execucao). A inspeção de RF09/RF10 encontrou falhas nessa mesma data. O [relatório de vagas](vagas.md#retorno-com-mysql-na-developer) registra a correção posterior.
 
 ## Prints originais da PR 88
 
@@ -59,6 +59,6 @@ Os anexos seguintes registram a versão anterior às duas correções da revisã
 *Figura R5 — Build da versão mostrada no anexo original. Fonte: [registro original](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/88). Clique na imagem para ampliar.*
 
 
-## Alcance desta validação
+## Integração das correções
 
-A limpeza de mídia é um teste de backend com banco e sistema de arquivos, não um novo fluxo E2E. A coordenação utiliza o único worker da implantação atual; a adoção de múltiplos processos exige coordenação compartilhada. Candidatura, triagem e calendário não são aprovados por esses resultados.
+A #88 foi encerrada sem merge. A #97 reaproveitou seus commits e integrou o redesenho, a correção de sessão e a limpeza de mídia em 24/11. O [CI no estado atual](sistema.md#execucao-da-developer) inclui recarga e isolamento entre abas. A limpeza periódica mantém o limite de um processo de API registrado em [DT10](../debitos-tecnicos.md#registro-de-tratamento). [PR #97](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/97)

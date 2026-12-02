@@ -2,7 +2,7 @@
 
 Conferência realizada em **20/11/2026** a partir do *Formulario Inspecao Gosling-Allen.pdf*, que informa inspeção em **16/11/2026**, sobre a branch `developer`, [commit `d871469`][snapshot]. O formulário reúne 16 apontamentos, DEF-001 a DEF-016. O objetivo deste registro é reunir evidências, esclarecer divergências e acompanhar o que exige correção.
 
-Há testes de sistema documentados nas PRs e há contribuições de Juan sob o usuário `notkazui`. Também há lacunas reais: relatórios por sprint, métricas, cobertura de fluxos ainda ausentes, integração de RF09/RF10 e registro formal de aprovação em parte das PRs. Os itens abaixo não são considerados encerrados apenas pela publicação deste texto.
+A análise original identificou as contribuições de Juan sob o usuário `notkazui`, os testes disponíveis e lacunas de acompanhamento. O tratamento abaixo foi atualizado em **02/12/2026**, com base nas integrações, nos testes e nas evidências posteriores à inspeção.
 
 O PDF de referência foi recebido para a análise local; seu SHA-256 é `c377cf8bb04183f1a5191046933bc83d6740eff0f76a4fa18796f08abf9673df`. Datas de inspeção, de merge e desta consolidação têm significados distintos. Correções feitas na #88 em 20/11 não são apresentadas como existentes no snapshot inspecionado de 16/11.
 
@@ -44,7 +44,9 @@ Foram conferidas as submissões formais de review e as conversas das **17 PRs me
 
 Assim, o número **13/17 é sustentado quando “review” significa a submissão formal do GitHub**, com a ressalva de que a amostra inclui branches de integração. Ele não prova ausência de toda conversa ou leitura humana. As evidências também não sustentam afirmar que todas as PRs tiveram aprovação registrada.
 
-A [#88][pr88] está fora dessa contagem porque não foi mesclada; na consulta desta atualização, em 20/11, consta encerrada sem merge. Em 20/11 Juan submeteu `CHANGES_REQUESTED` sobre sessão e mídia. Os dois reparos foram enviados no [commit `fe69315`][correcao88] e as duas threads foram resolvidas. Resolver a thread não registra aprovação pelo revisor nem integração na developer.
+A [#88][pr88] foi encerrada em 20/11 sem merge e fica fora da contagem. Em 20/11 Juan submeteu `CHANGES_REQUESTED` sobre sessão e mídia. Os dois reparos foram enviados no [commit `fe69315`][correcao88] e as duas threads foram resolvidas. A #97 reutilizou esses commits e recebeu aprovação antes do merge de 24/11. [PR #97][pr97]
+
+Na atualização de **02/12**, a consulta aos **31 merges com destino à `developer`** encontrou **16** com submissão formal de review. Em **12**, outra conta registrou aprovação antes do merge. As Sprints 10 e 11 tiveram, respectivamente, **1 de 4** e **7 de 11** merges diretos com aprovação prévia. A contagem da inspeção acima se refere à sua amostra original. [Pull requests do repositório][pulls]
 
 ## Testes de sistema existentes e alcance da crítica
 
@@ -52,28 +54,28 @@ O formulário reconhece que `auth.spec.js` e `integracao.spec.js` cobrem autenti
 
 A [#57][pr57] relata 4 testes de sistema e a [#68][pr68] relata 7 testes de navegador contra Docker/MySQL, com evidências. A #68 também documenta reparos decorrentes da revisão. A #88 registra 8 testes de navegador e a reexecução atual foi aprovada. O [relatório de testes](testes.md) reúne esses resultados e distingue testes de API, componentes, sistema e usabilidade.
 
-Permanecem pendentes os cenários de candidatura/documentos, triagem, agenda e conflito entre candidaturas. Testes com mocks não comprovam o SQL de RF09/RF10, e axe-core não substitui a coleta de M6 com participantes. A reprodução adicional em 20/11 confirmou HTTP 500 na listagem da ONG e na edição de estado/horário com o MySQL migrado, conforme [resultados observados](testes.md#validacao-das-correcoes-da-pr-88).
+Em 20/11, a verificação adicional no MySQL encontrou falhas de listagem e de edição de horários/estado. A #110 validou a correção e a integração com a #98. A #112 verificou atomicidade e concorrência de candidaturas. A #122 completou triagem, contatos e moderação de voluntários. O CI do merge passou com **801 testes de backend, 330 de frontend e 21 de sistema**. A primeira observação de M6 registrou uma candidatura em **67,15 s** com um voluntário. [Matriz CT01–CT14](testes.md#rastreabilidade-do-roteiro-ct01-a-ct14) · [Teste com participante](testes/usabilidade.md)
 
 ## Tratamento dos apontamentos
 
 | ID / localização no PDF | Análise e encaminhamento | Situação desta consolidação |
 | --- | --- | --- |
-| DEF-001 · pp. 3, 13 | Conferir linhas de fonte de tabelas/figuras nas versões Markdown do DV/DA. | Pendente de revisão editorial dos documentos-base. |
+| DEF-001 · pp. 3, 13 | As tabelas e figuras receberam fontes no DV/DA, com referências ao código, às PRs e às evidências de testes nos itens atualizados. | Tratado na revisão dos documentos. |
 | DEF-002 · pp. 4, 13 | Acrescentar citações dos métodos e conceitos nos trechos correspondentes do DV, conferindo a fonte efetivamente utilizada. | Pendente; os novos relatórios não encerram a revisão bibliográfica. |
 | DEF-003 · pp. 4, 13 | Conferir correspondência entre citações e referências do DV. | Pendente, junto ao DEF-002. |
-| DEF-004 · pp. 4–6, 13 | [Sprints](sprints.md) consolida desvios, dados disponíveis de M3/M4 e proposta de replanejamento. M1/M2/M5/M6 continuam sem série completa. | Parcialmente tratado; não houve reconstrução fictícia de métricas. |
+| DEF-004 · pp. 4–6, 13 | [Sprints](sprints.md) consolida desvios, M3/M4 e a sessão inicial de M6. M1/M2/M5 permanecem sem baseline. | Parcialmente tratado; não houve reconstrução fictícia de métricas. |
 | DEF-005 · pp. 4, 13 | As atas existentes são resumidas e não documentam decisões/retrospectivas. Aplicar o [registro das próximas sprints](sprints.md#registro-das-proximas-sprints). | Pendente dos registros reais da equipe; reuniões passadas não foram inventadas. |
 | DEF-006 · pp. 4, 14 | Histórico de entregas e situação por sprint publicados. Percentuais de compromisso não são calculáveis sem baseline. | Parcial: situação recuperada; M1 histórica não apurada. |
-| DEF-007 · pp. 4, 14 | Atrasos explicitados e [sequência proposta](sprints.md#replanejamento-proposto-a-partir-de-2011) registrada. | Proposta pendente de validação da equipe/P.O. |
-| DEF-008 · pp. 4, 14 | [Alocação dos requisitos pendentes](sprints.md#alocacao-dos-requisitos-pendentes) distingue Must/Should/Could e dependências. | Proposta de alocação; não é compromisso retroativo ou aceite do P.O. |
-| DEF-009 · pp. 6, 14 | [Plano operacional de testes](testes.md) explicita ambiente, ferramentas, responsáveis por papel, momento e roteiro M6. | Documentação complementada; atribuições nominais e execução futura dependem do planejamento. |
-| DEF-010 · pp. 7, 14 | [Resultados históricos](testes.md#resultados-historicos-nas-prs) e matriz CT01–CT14 consolidados, com reparos conhecidos e pendências. | Parcial: evidências existentes recuperadas; ciclos históricos não informados continuam sem contagem. |
-| DEF-011 · pp. 7, 14 | Existem E2E de auth/perfil/publicação; faltam os fluxos de sistema discriminados na matriz. | Parcialmente confirmado; ampliar conforme funcionalidades forem entregues. |
-| DEF-012 · pp. 7, 14 | Divergência SQL/banco reproduzida; `new_tests.py` e cobertura de módulos legados exigem correção. | Aberto, **DT01–DT03**. |
+| DEF-007 · pp. 4, 14 | Atrasos e dependências conferidos no histórico da [Sprint 11](sprints.md#planejado-e-realizado). | Replanejamento recuperado pelas datas reais de integração. As decisões formais da equipe/P.O. dependem de registro próprio. |
+| DEF-008 · pp. 4, 14 | O [balanço de requisitos](visão.md#45-situacao-dos-requisitos-em-0212) liga os requisitos aos incrementos integrados. | Acompanhamento atualizado. Alocação formal de pendências depende do planejamento. |
+| DEF-009 · pp. 6, 14 | [Plano operacional de testes](testes.md) explicita ambientes, ferramentas, responsáveis por papel e ligação com o CT07. | Plano e primeira execução de usabilidade documentados. |
+| DEF-010 · pp. 7, 14 | [Resultados históricos](testes.md#resultados-historicos-nas-prs) e matriz CT01–CT14 consolidados, com reparos conhecidos e galeria. | Evidências publicáveis recuperadas. Ciclos históricos sem registro seguem sem contagem. |
+| DEF-011 · pp. 7, 14 | O CI passou de 8 para 21 cenários Playwright. Há também testes de API para agenda, conflitos e atomicidade, além da observação manual do CT07. | Cobertura atualizada por nível na matriz CT01–CT14. |
+| DEF-012 · pp. 7, 14 | Divergência SQL corrigida nas integrações de vagas e candidaturas. `new_tests.py` e cobertura de módulos legados ainda exigem conferência. | **DT01/DT02** tratados. **DT03** aberto. |
 | DEF-013 · pp. 5, 9, 14 | Contagem formal de reviews conferida acima; CI falho de #58/#63 confirmado. Padrão de commits e defasagem da `main` exigem ação. A configuração de proteção não foi auditada nesta consulta. | Parcialmente confirmado, **DT06/DT07**. Não assumir ausência de qualquer revisão humana. |
 | DEF-014 · pp. 5, 15 | Há arquivos e implementações paralelas a revisar. Conferir dependências antes de excluir e não reproduzir chaves/credenciais nos relatórios. | Aberto, **DT03/DT07**. |
 | DEF-015 · pp. 10, 11, 15 | Juan contribui como `notkazui`; Sophia tem commits iniciais e aparece no DV como P.O./monitoria. Quantidade de commits não comprova a adequação dos pontos individuais. | Esclarecido quanto à identificação/autoria; pontuação permanece sob avaliação da equipe/disciplina. |
-| DEF-016 · pp. 11, 15 | Divergência entre contratos/modelo e SQL de RF09/RF10 confirmada. | Aberto, **DT01–DT03**. |
+| DEF-016 · pp. 11, 15 | Divergência entre contratos/modelo e SQL de RF09/RF10 corrigida após a inspeção e validada com MySQL. | **DT01/DT02** tratados, com evidência na [#110](testes/vagas.md#retorno-com-mysql-na-developer). |
 
 Os encaminhamentos acadêmicos e a reavaliação da inspeção cabem ao monitor/professor. Este registro não altera notas nem declara aprovação de artefatos por terceiros.
 
@@ -108,3 +110,6 @@ Os encaminhamentos acadêmicos e a reavaliação da inspeção cabem ao monitor/
 [pr88]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/88
 [pr92]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/92
 [pr93]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/93
+
+[pr97]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/97
+[pulls]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pulls?q=is%3Apr+is%3Amerged+base%3Adeveloper

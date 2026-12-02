@@ -115,3 +115,7 @@ A #72 registra **218 testes de backend, 87,84% de cobertura e 99 testes de front
 ## Verificação de sistema mais recente
 
 O [E2E06](sistema.md#e2e06-cadastro-perfil-persistencia-e-isolamento) testa o cadastro completo no navegador, os dados gravados no MySQL, a edição do perfil, a recarga e o isolamento entre dois voluntários. O [E2E05](sistema.md#e2e05-telefone-e-regras-da-senha-no-cadastro-da-ong) trata máscara de telefone, checklist da senha e acessibilidade do formulário da ONG; esse cenário isolado não efetua o cadastro completo.
+
+## Cadastro e perfis no incremento final
+
+A #114 acrescentou o cadastro de projeto social por CPF. O E2E cadastra a instituição e confere o perfil no celular, preservando CPF e contatos de acesso. A #111 introduziu perfil público com imagens, apresentação e canais de divulgação, separados dos contatos reservados. Os casos de persistência usam a API real e o MySQL. No cenário com CEP, o serviço de consulta externa usa respostas controladas. [Capturas da #114](evidencias-prs.md#pr-114) · [Capturas da #111](evidencias-prs.md#pr-111) · [CI da developer](sistema.md#execucao-da-developer)

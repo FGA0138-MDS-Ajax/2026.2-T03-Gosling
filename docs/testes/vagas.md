@@ -2,7 +2,7 @@
 
 **Entregas:** [PR #68](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/68) e [PR #85](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/85), com o histórico de RF09/RF10 nas [#84](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/84) e [#93](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/93). **Período:** Sprint 9 e acompanhamento na Sprint 10. **Roteiro:** CT02, CT03 e parte de CT14.
 
-Publicação tem execução de sistema com persistência real. As capturas do painel da #85 usam sessão e API simuladas, conforme informado na própria PR. A edição/listagem institucional ainda tem um defeito de integração reproduzido com MySQL, registrado ao final desta página.
+Publicação tem execução de sistema com persistência real. As capturas do painel da #85 usam sessão e API simuladas, conforme informado na própria PR. O defeito de integração de RF09/RF10 de 20/11 e a correção validada em MySQL são descritos abaixo.
 
 ## Publicação — PR 68
 
@@ -55,7 +55,7 @@ A #68 registra que os comentários de Juan levaram a ajustes nos erros por campo
 
 ## Painel da organização — PR 85
 
-A #85 permanece **aberta**. As capturas a seguir foram produzidas com respostas da API simuladas, conforme a declaração da PR. Elas demonstram layout e estados da interface; a integração com o banco real não está aprovada por essas imagens.
+A #85 foi mesclada à `developer` em 24/11. As capturas a seguir foram produzidas com respostas da API simuladas, conforme a declaração da PR. Elas demonstram layout e estados da interface; a integração com o banco real não está aprovada por essas imagens.
 
 | Cenário do painel | Esperado na interface | Evidência da entrega |
 | --- | --- | --- |
@@ -96,10 +96,16 @@ A #85 permanece **aberta**. As capturas a seguir foram produzidas com respostas 
 
 ## Defeito de integração de RF09 e RF10
 
-Em 20/11, fora da suíte aprovada, foi criada uma vaga por POST com retorno 201 no sistema isolado com MySQL migrado. A listagem GET /organizacoes/me/vagas retornou 500; a alteração de estado e a alteração de horário por PUT /vagas/{id} também retornaram 500. Os logs registraram a coluna estado_vaga e a tabela candidaturas ausentes.
+Em 20/11, a listagem e a edição retornavam HTTP 500 no MySQL do sistema isolado. As consultas usavam estruturas que ainda não existiam na versão migrada. O [relatório histórico](../testes.md#validacao-das-correcoes-da-pr-88) registra as requisições e o resultado daquela rodada.
 
-Essa reprodução continua registrada como [DT01/DT02](../debitos-tecnicos.md#registro-de-tratamento). O fechamento exige corrigir o contrato com o esquema real e executar listagem/edição usando banco migrado, incluindo propriedade e candidaturas. Testes com MagicMock e screenshots do painel simulado não encerram esse defeito.
+## Retorno com MySQL na developer
+
+A #94 integrou a rota de listagem institucional, e a #102 acrescentou testes de edição e fechamento. Em 27/11, a #110 trouxe o formulário, a correção da edição e do encerramento e as disputas reais em MySQL. O teste manual publicou uma vaga, editou seu título, encerrou as inscrições e confirmou que o painel refletiu as mudanças. Com candidatura pendente ou aceita, a edição preserva os horários já assumidos, inclusive se for concorrente ao cadastro da candidatura. [PR #110](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/110) · [Capturas da validação](evidencias-prs.md#pr-110)
+
+O fluxo integrado inclui vagas publicadas, rascunhos e mídia. O E2E salva um rascunho com encontro parcial, retoma a edição em duas abas, publica a mesma vaga e edita fotos e modelo de documento. A #108 trouxe testes de transição de estado e preservação de dados. A #122 passou a rejeitar encontros novos que já começaram e a exibir o ano da atividade. [PR #108](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/108) · [PR #122](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122)
 
 ## Evidências do fluxo completo
 
-Veja [Testes de sistema — E2E08](sistema.md#e2e08-publicacao-validacoes-e-encontros) para o roteiro, resultado do CI e capturas reais do formulário, validações e vaga persistida.
+- [Execução da developer](sistema.md#execucao-da-developer), com a suíte que inclui publicação, rascunhos e mídia.
+- [E2E08 da execução de 20/11](sistema.md#e2e08-publicacao-validacoes-e-encontros), com o formulário, as validações e a vaga persistida.
+- [Catálogo de capturas](evidencias-prs.md#pr-85), inclusive a paginação e as telas da #85 com API simulada.

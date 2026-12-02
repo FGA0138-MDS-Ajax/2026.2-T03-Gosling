@@ -1,8 +1,64 @@
 # Testes de sistema
 
+## Execução da developer
+
+O [CI de 02/12/2026][ci-atual] validou a integração da `developer` no commit [`0e6deea`][commit-atual]. A suíte de sistema executou **21 cenários Playwright**, em aproximadamente **2,1 min**, com frontend, Nginx, FastAPI e MySQL 8.4 em Docker Compose. Os 21 cenários passaram. O [artefato de navegação][artefato-atual] fornece o relatório HTML e os anexos.
+
+| Cenários aprovados | Roteiro e verificações |
+| --- | --- |
+| Autenticação e acesso, 5 | Login nos tamanhos 360, 768 e 1280 px, cadastro pelo teclado no celular, carregamento/erros no login, acesso por perfil e limite do Nginx. |
+| Cadastro, perfil e sessão, 5 | Máscara e senha da ONG, cadastro de projeto social por CPF, perfil institucional público com dados privados separados, cadastro/perfil de dois voluntários, isolamento de sessões entre abas. |
+| Publicação, rascunho e mídia, 2 | Erros por campo, carga decimal, encontros e persistência. Salvar rascunho, retomar em duas abas, publicar e editar galeria/modelo. |
+| Busca e localização, 3 | Catálogo de causas compartilhado por ID, busca por causas/distância com restauração dos filtros, endereço da atividade separado da sede e da residência. A consulta de CEP usa respostas controladas. |
+| Favoritos, 2 | Persistência por conta entre telas/navegadores e importação opcional dos favoritos antigos pelo celular. |
+| Notificações, 1 | Uma candidatura gera aviso no sino da ONG. O teste verifica o contraste do contador. |
+| Moderação, 1 | Denúncia, decisão administrativa, bloqueio da organização, recurso e restabelecimento do acesso. |
+| Triagem e indicadores, 1 | Criar e aceitar candidatura, conferir capacidade, validar horas ao fim do encontro e observar painéis/histórico. |
+| Troca de senha, 1 | Atualizar pelo perfil, encerrar a sessão e autenticar com a nova senha. |
+
+O [código dos cenários][specs] registra os passos e as asserções. Candidaturas simultâneas, falhas controladas de persistência, intervalos, proteção da agenda e autorização de downloads também foram testados na integração da API com MySQL. A conferência manual da #122 percorreu candidatura, agenda no dia do encontro, triagem com documentos, contato após o aceite e recurso de voluntário. A [matriz CT01–CT14](../testes.md#rastreabilidade-do-roteiro-ct01-a-ct14) identifica o nível e a fonte de cada resultado. [PR #122][pr122]
+
+??? note "Capturas da execução de 02/12"
+
+    [![Importação opcional dos favoritos legados no celular](../assets/testes/sistema-0e6deea/importacao-salvos-mobile.png){ loading=lazy width="360" height="3979" }](../assets/testes/sistema-0e6deea/importacao-salvos-mobile.png)
+
+    *Importação opcional dos favoritos legados no celular.*
+
+    [![Interesses do perfil consultados com o catálogo compartilhado](../assets/testes/sistema-0e6deea/catalogo-compartilhado-perfil.png){ loading=lazy width="1280" height="1338" }](../assets/testes/sistema-0e6deea/catalogo-compartilhado-perfil.png)
+
+    *Interesses do perfil consultados com o catálogo compartilhado.*
+
+    [![Endereço da atividade exibido no celular sem expor a residência do voluntário](../assets/testes/sistema-0e6deea/endereco-privado-mobile.png){ loading=lazy width="390" height="857" }](../assets/testes/sistema-0e6deea/endereco-privado-mobile.png)
+
+    *Endereço da atividade exibido no celular sem expor a residência do voluntário.*
+
+    [![Painel da organização com o rascunho salvo e ação para retomar](../assets/testes/sistema-0e6deea/rascunhos-no-painel.png){ loading=lazy width="1280" height="720" }](../assets/testes/sistema-0e6deea/rascunhos-no-painel.png)
+
+    *Painel da organização com o rascunho salvo e ação para retomar.*
+
+    [![Vaga publicada com galeria e modelo de documento](../assets/testes/sistema-0e6deea/galeria-e-termo-publicados.png){ loading=lazy width="1280" height="2744" }](../assets/testes/sistema-0e6deea/galeria-e-termo-publicados.png)
+
+    *Vaga publicada com galeria e modelo de documento.*
+
+    [![Sino da organização com contador de nova notificação](../assets/testes/sistema-0e6deea/sino-com-contador.png){ loading=lazy width="1280" height="900" }](../assets/testes/sistema-0e6deea/sino-com-contador.png)
+
+    *Sino da organização com contador de nova notificação.*
+
+[ci-atual]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921
+[artefato-atual]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921/artifacts/15567229331
+[commit-atual]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/0e6deea19e9b5b270fc05b87ebebbd56a5561e49
+[specs]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea/src/frontend/e2e
+[pr122]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122
+
+## Teste com participante
+
+O [relatório de usabilidade](usabilidade.md) registra o CT07, com 67,15 s da abertura do site à candidatura e a captura do cronômetro.
+
+## Execução histórica de 20/11
+
 **Execução:** 20/11/2026, 20h18, horário de Brasília. **Commit:** [fe69315](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/fe69315). **Resultado no CI:** **8 aprovados, 0 falhas, 0 ignorados**, duração total de **17,8 s**.
 
-Os cenários usam Chromium/Playwright contra o VolunJá em Docker Compose, com frontend, Nginx, FastAPI e MySQL. Esta página apresenta o roteiro, o resultado observado e as capturas produzidas pela execução. Os identificadores E2E01–E2E08 organizam este relatório; a relação com o roteiro CT01–CT14 está indicada em cada caso.
+Os cenários usam Chromium/Playwright contra o VolunJá em Docker Compose, com frontend, Nginx, FastAPI e MySQL. O registro a seguir apresenta o roteiro, o resultado observado e as capturas produzidas pela execução. Os identificadores E2E01–E2E08 organizam este relatório; a relação com o roteiro CT01–CT14 está indicada em cada caso.
 
 ## Resultado da execução
 
@@ -208,9 +264,6 @@ Fontes: [execução completa](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gos
 
 *Figura S17 — Vaga persistida e consultada após recarga. Fonte: [artefato da execução no GitHub Actions](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521), commit fe69315. Clique na imagem para ampliar.*
 
+## Relação com a implementação atual
 
-## Lacunas e próxima execução
-
-Os 8 cenários acima não abrangem candidatura/documentos, triagem, calendário, conflito entre compromissos ou a coleta de usabilidade com pessoas. O [roteiro CT01–CT14](../testes.md#rastreabilidade-do-roteiro-ct01-a-ct14) distingue essas pendências. A listagem/edição institucional apresenta o [defeito DT01/DT02](../debitos-tecnicos.md#registro-de-tratamento).
-
-As capturas atuais são evidências do commit fe69315 da branch de trabalho. A PR #88 foi encerrada sem merge na consulta de 20/11; integrar a implementação exige o fluxo de revisão do projeto. Para repetir a suíte, seguir [Como executar](../testes.md#como-executar-e-registrar) e registrar novo commit, ambiente, resultado e artefatos.
+Os oito cenários acima pertencem à #88 e permanecem úteis para acompanhar os reparos de sessão e mídia. O redesign foi integrado pela #97. Os testes da candidatura, agenda, busca avançada e moderação que chegaram depois são descritos na [execução da developer](#execucao-da-developer) e na [galeria de PRs](evidencias-prs.md).

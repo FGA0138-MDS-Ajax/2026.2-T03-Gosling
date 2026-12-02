@@ -19,6 +19,8 @@ nav:
       - Publicação e gestão de vagas: testes/vagas.md
       - Regressões da revisão: testes/regressoes.md
       - Testes de sistema: testes/sistema.md
+      - Usabilidade com participante: testes/usabilidade.md
+      - Evidências visuais das PRs: testes/evidencias-prs.md
   - Acompanhamento:
       - Sprints e métricas: sprints.md
       - Débitos técnicos: debitos-tecnicos.md
@@ -37,6 +39,8 @@ plugins:
 
 markdown_extensions:
   - attr_list
+  - admonition
+  - pymdownx.details
   - tables
   - toc:
       permalink: true

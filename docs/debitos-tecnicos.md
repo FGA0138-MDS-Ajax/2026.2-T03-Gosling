@@ -1,49 +1,35 @@
 # Débitos técnicos e defeitos pendentes
 
-Situação consolidada em **20/11/2026**. O registro reúne problemas que precisam de tratamento para sustentar o conceito de pronto do projeto. A [análise da inspeção](inspecao.md) detalha os apontamentos recebidos, e o [acompanhamento das sprints](sprints.md) propõe a ordem de trabalho.
-
-**Débito técnico** é uma limitação de implementação/processo que exige trabalho posterior. Um defeito reproduzível deve ser corrigido como defeito; uma funcionalidade ainda não implementada continua no backlog do produto. Assim, candidatura, calendário e comprovante não são tratados como funcionalidades entregues com débito.
-
-Os responsáveis abaixo são papéis de encaminhamento. A distribuição nominal e as datas de compromisso precisam ser registradas no planejamento da equipe; este documento não atribui decisões a reuniões passadas.
+Situação em **02/12/2026**, com base na [developer em `0e6deea`][snapshot]. Os identificadores DT01–DT10 foram atribuídos durante a [análise da inspeção](inspecao.md). Os papéis abaixo orientam o encaminhamento. O acompanhamento de entregas e decisões está no [relatório das sprints](sprints.md).
 
 ## Registro de tratamento
 
-| ID e natureza | Problema e consequência | Prioridade / responsável | Evidência e critério de encerramento | Situação |
-| --- | --- | --- | --- | --- |
-| DT01 · defeito de integração | RF09/RF10 consultam `candidaturas` e usam `estado_vaga`, `cidade`, `estado_uf` e `data_criacao`, enquanto o modelo vigente usa `status`, `local` e `ocorrencias_vaga`. A [reprodução com MySQL](testes.md#validacao-das-correcoes-da-pr-88) confirmou HTTP 500 na listagem e na edição. | Crítica · responsáveis pelo backend de vagas e revisor | [Repositório SQL][sql] × [modelos][modelos] e [migrações][migracoes]. Encerrar com contratos alinhados, migração aplicável e testes de listagem/edição no MySQL real sem simular o repositório. | Aberto; não resolvido pela documentação ou pela #88. |
-| DT02 · cobertura de integração | Testes de RF09/RF10 com `MagicMock` validam chamadas e traduções de erros, mas não executam o SQL no esquema real. | Alta · responsáveis por vagas e qualidade | [Testes de listagem][testes-listagem] e [testes de edição][testes-edicao]. Encerrar após criar vagas pelo fluxo real e consultar/editar em banco migrado, incluindo isolamento entre ONGs e falhas. | Aberto. Os mocks podem continuar nos testes unitários, acompanhados dos testes reais. |
-| DT03 · código legado e coleta | `app/jwt_geraçao` e `app/voluntarios` mantêm implementações paralelas não montadas pelo `app.main`; parte da cobertura mede esses módulos. `tests/auth/new_tests.py` não segue o padrão de coleta `test_*.py`/`*_test.py`. | Alta · equipe de backend | [Aplicação principal][main] e [diretório de testes][tests]. Encerrar após mapear imports, portar casos úteis para a aplicação ativa, remover duplicações sem perder comportamento e recalcular a cobertura. | Aberto; não remover pastas sem conferir dependências. |
-| DT04 · homologação provisória | A #65 registra aprovação automática de ONGs enquanto RF24 não estiver implementada. Não equivale à homologação completa prevista no produto. | Alta · responsáveis por organizações e P.O. | [PR #65][pr65]. Encerrar após definir e implementar o fluxo acordado de homologação e testar publicação por ONG homologada/não homologada. | Solução provisória documentada. |
-| DT05 · documentação e métricas | Faltam baselines de compromisso/pontos, atas detalhadas e coleta histórica de M1/M2/M5/M6. | Alta · Scrum Master e qualidade | [Sprints e métricas](sprints.md#metricas-e-interpretacao-dos-resultados). Encerrar com registros contemporâneos de planejamento/fechamento e evidências de coleta; não preencher retroativamente com estimativas apresentadas como fatos. | Parcial: histórico e lacunas consolidados; dados ausentes continuam pendentes. |
-| DT06 · gestão de configuração | Há merges sem aprovação formal registrada, execução de CI com falha em PRs históricas e `main` sem atualização de release. O Pages publicado ficou atrás da documentação da `developer`. | Alta · equipe e mantenedores | [Auditoria das PRs](inspecao.md#revisoes-das-prs). Encerrar com aprovação de outro integrante antes do merge, checks do commit final aprovados, release revisada e publicação dos relatórios. | Aberto; proteção de branch depende dos mantenedores e não foi alterada por este documento. |
-| DT07 · arquivos e convenções | Arquivos `inicio`, `Inicio.brach.txt`, `src/backend/=0.2.0` e configurações locais exigem revisão; commits/branches não seguem uniformemente o padrão do DA. | Média · equipe | [Snapshot inspecionado][snapshot]. Encerrar após verificar a utilidade de cada arquivo, remover apenas o dispensável e aplicar a convenção em novos commits/branches. Preservar o histórico já publicado. | Aberto. |
-| DT08 · sessão entre abas | Login sem persistência removia a sessão lembrada de outra conta. | Alta · responsável pela #88 e revisor | [PR #88][pr88]; testes unitários e cenário de navegador com duas contas, uma delas temporária. | Correção validada em fe69315; PR encerrada sem merge, integração pendente. |
-| DT09 · uploads abandonados | Fotos eram persistidas antes da publicação e não tinham coleta quando o formulário era abandonado. | Média · responsável pela #88 e revisor | [PR #88][pr88]. Limpeza a cada hora de uploads sem vínculo com mais de 24 h; preservar fotos de vagas em qualquer estado, avatares e modelos vinculados. Testar rollback, abandono e upload recente. | Correção validada em fe69315; PR encerrada sem merge, integração pendente. |
-| DT10 · implantação da limpeza | A trava da coleta de mídia atua dentro do processo. A implantação atual usa um worker Uvicorn. | Média ao mudar a implantação · backend/infraestrutura | [Dockerfile da API][dockerfile]. Antes de habilitar múltiplos workers/instâncias, substituir a coordenação por mecanismo compartilhado e testar concorrência entre publicação e coleta. | Limitação conhecida da solução da #88. |
+| ID | Situação | Evidência e ação |
+| --- | --- | --- |
+| DT01 · Integração de RF09/RF10 | **Corrigido.** O defeito de listagem/edição com o esquema antigo gerava HTTP 500 no recorte de 20/11. | O painel usa o esquema migrado com ocorrências e candidaturas. A #110 registra edição e encerramento com MySQL e os testes em disputa com candidatura. [Relatório de vagas](testes/vagas.md#retorno-com-mysql-na-developer) |
+| DT02 · Cobertura de RF09/RF10 | **Tratado.** Há testes de API e MySQL além dos testes isolados de interface. | As #94/#102 cobrem contratos, e #110/#108 acrescentaram os fluxos com acesso real ao banco. [Testes e evidências](testes/vagas.md) |
+| DT03 · Código legado e coleta | **Aberto.** `app/jwt_geraçao` e `app/voluntarios` mantêm caminhos paralelos. `tests/auth/new_tests.py` continua fora do padrão de coleta. | Backend/qualidade. Mapear dependências, preservar os casos úteis na aplicação ativa e medir a cobertura após o ajuste. [Aplicação][main] · [Testes][tests] |
+| DT04 · Homologação provisória | **Parcial.** Novos cadastros são aprovados automaticamente. A publicação consulta o indicador de aprovação. | Organizações/P.O. O fluxo de análise, recusa e registro administrativo de RF24 segue no backlog. [Política no repositório][readme] |
+| DT05 · Documentação e métricas | **Parcial.** Há histórico de entregas, CI e uma primeira medição com participante. | Scrum Master/qualidade. Baselines de compromisso e pontos, atas/retrospectivas e amostra adicional para M6 continuam sem registro suficiente. [Métricas](sprints.md#metricas-e-interpretacao-dos-resultados) |
+| DT06 · Gestão de configuração | **Parcial.** CI do incremento aprovado. Parte dos merges ocorreu sem aprovação formal, e a `main` ainda está no commit inicial. | Mantenedores. Registrar revisão e release conforme o processo da equipe. A publicação da documentação depende da integração na branch `docs`. [Inspeção](inspecao.md#revisoes-das-prs) |
+| DT07 · Arquivos e convenções | **Aberto.** Arquivos de preparação e convenções de commits ainda exigem revisão. | Equipe. Conferir dependências e utilidade dos arquivos auxiliares antes da limpeza. [Snapshot][snapshot] |
+| DT08 · Sessão entre abas | **Corrigido.** Login temporário preserva a sessão lembrada da outra conta. | A #97 integrou a correção da #88. Os testes de navegador e de armazenamento cobrem troca de conta, recarga e logout. [Regressões](testes/regressoes.md) |
+| DT09 · Uploads abandonados | **Corrigido.** Limpeza periódica de mídia sem vínculo com mais de 24 h. | A #97 integrou a coleta. A #108 preservou os vínculos da galeria, dos documentos e dos rascunhos. [Regressões](testes/regressoes.md) · [#108][pr108] |
+| DT10 · Coordenação da limpeza | **Limitação conhecida.** A coordenação funciona dentro de um processo. O Dockerfile inicia um worker Uvicorn. | Infraestrutura/backend. A adoção de múltiplos workers/instâncias exige coordenação compartilhada e teste com publicação concorrente. [Dockerfile][dockerfile] |
 
-## Itens do produto que continuam no backlog
+## Pendências do produto e da avaliação
 
-A #88 declara que vagas salvas ficam no navegador e que candidaturas, agenda e conflitos pertencem a outras entregas. Esses recursos não podem ser contabilizados como concluídos apenas porque existe uma tela, um botão ou uma mensagem de indisponibilidade.
+| Item | Situação |
+| --- | --- |
+| RF05 · Recuperação de senha | O voluntário autenticado troca a senha pelo perfil. O fluxo de redefinição por e-mail permanece pendente. [#121][pr121] |
+| RF24 · Homologação | O indicador de aprovação controla a elegibilidade da publicação. Falta o fluxo administrativo de homologação, com fila e registro de decisão. [Política atual][readme] |
+| RNF01 · Usabilidade | Primeira sessão concluída em 67,15 s, com um participante. Falta completar a avaliação da meta M6. [Relatório](testes/usabilidade.md) |
+| RNF06 · Desempenho da busca | Falta teste de latência no volume e na carga definidos no DA. [Meta MR03](arquitetura.md#24-metas-e-restricoes-arquiteturais) |
 
-As issues [#74][i74] a [#81][i81] detalham evolução de catálogo de causas, localização, filtros, dados institucionais, mídia, rascunhos, indicadores e favoritos. O vínculo de fotos e documentos exigidos feito na #88 atende somente parte desse conjunto. A [#82][i82] trata da validação e regressões do redesenho.
-
-Os requisitos Must de candidatura, documentos, acompanhamento, triagem, contato, comprovante, calendário e conflitos precisam de planejamento explícito com o P.O., conforme a [proposta de replanejamento](sprints.md#replanejamento-proposto-a-partir-de-2011).
-
-## Regra de fechamento
-
-Cada correção deve apontar o ID tratado, a issue/PR, o teste que reproduzia o problema, o resultado após o reparo e a aprovação do revisor. O status muda para encerrado quando a correção estiver integrada e validada. Contornar um erro no teste, simular a consulta que falhava ou apenas publicar um texto não encerra o defeito de execução.
-
-[sql]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/d871469/src/backend/app/vagas/repository.py
-[modelos]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/d871469/src/backend/app/vagas/models.py
-[migracoes]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/d871469/src/backend/migrations/versions
-[testes-listagem]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/d871469/src/backend/tests/organizacoes/test_vagas_me.py
-[testes-edicao]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/d871469/src/backend/tests/vagas/test_atualizar_vaga.py
-[main]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/d871469/src/backend/app/main.py
-[tests]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/d871469/src/backend/tests
-[snapshot]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/d871469
-[pr65]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/65
-[pr88]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/88
-[dockerfile]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/d871469/src/backend/Dockerfile
-[i74]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/issues/74
-[i81]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/issues/81
-[i82]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/issues/82
+[snapshot]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea
+[main]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/app/main.py
+[tests]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea/src/backend/tests
+[readme]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/README.md#perfil-institucional
+[dockerfile]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/Dockerfile
+[pr108]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/108
+[pr121]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/121

@@ -65,4 +65,4 @@ A #59 acrescentou acesso ao cadastro institucional e testes de navegação/estad
 
 ## Continuidade da verificação
 
-Os reparos de sessão entre abas de 20/11 estão em [Regressões da revisão](regressoes.md). A aprovação de uma suíte não comprova funcionalidades de candidatura ou agenda ainda ausentes; a rastreabilidade completa permanece no [roteiro CT01–CT14](../testes.md#rastreabilidade-do-roteiro-ct01-a-ct14).
+Os reparos entre abas da #88 chegaram à developer pela #97. A #119 ampliou os testes de acessibilidade do login para os estados de erro e carregamento. A #121 adicionou troca de senha para voluntário autenticado, com invalidação das sessões anteriores. A #122 ajustou o estado de sessões de contas suspensas e o acesso ao recurso. [Regressões](regressoes.md) · [Capturas de QA](evidencias-prs.md#pr-119) · [Troca de senha](evidencias-prs.md#pr-121) · [PR #122](https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122)
