@@ -31,7 +31,7 @@ Fonte — Elaborado pela equipe Gosling (2026).
 | 21/09/2026 | 0.2 | Preenchimento completo do documento no template da disciplina (seções 1 a 7), com espaços reservados para as informações pendentes | Equipe Gosling |
 | 30/09/2026 | 0.3 | Preenchimento dos campos de pesquisa bem como alinhamento de sprints definidas conforme o andamento do projeto | Equipe Gosling |
 | 18/10/2026 | 0.4 | Inclusão do calendário do voluntário (RF26) e do bloqueio de conflitos de horário (RF27); detalhamento dos horários das vagas, regras de negócio e critérios de aceitação. | Equipe Gosling |
-| 02/12/2026 | 0.5 | Atualização das entregas por sprint, situação do backlog, resultados CT01–CT14 e primeira observação de usabilidade. | Equipe Gosling |
+| 02/12/2026 | 0.5 | Fechamento das 11 sprints com percentuais de conclusão, situação do backlog, resultados CT01–CT14 e observação de usabilidade. | Equipe Gosling |
 
 Fonte: Histórico do projeto e da PR #95.
 
@@ -202,27 +202,27 @@ Fonte — Elaborado pela equipe Gosling (2026).
 
 ### 2.3 Planejamento das Fases e/ou Iterações do Projeto
 
-O projeto tem 11 sprints de sete dias, de quarta a terça-feira. As Sprints 1 a 5 cobrem visão, arquitetura, prototipação e preparação. As Sprints 6 a 11 cobrem o desenvolvimento. A última janela prevista terminou em **01/12/2026**, com apresentação do software prevista para 30/11 ou 02/12. A ausência do total de itens comprometidos impede calcular a aderência ou um percentual de conclusão por sprint.
+Em **02/12/2026**, a equipe confirmou **100% de conclusão nas 11 sprints**. O percentual registra a conclusão das entregas previstas até o fechamento consolidado, incluindo integrações que ocorreram após a janela planejada de cada sprint.
 
-**Tabela 3 –** Plano e execução das sprints
+**Tabela 3 –** Planejamento e conclusão das sprints
 
-| **Sprint** | **Período** | **Entrega planejada** | **Registro de execução** |
-| --- | --- | --- | --- |
-| 1 | 16–22/09 | Visão inicial e Ishikawa | Versão inicial da visão registrada. |
-| 2 | 23–29/09 | Visão e backlog | Revisão concluída entre 29 e 30/09. |
-| 3 | 30/09–06/10 | Arquitetura | Documento versionado em 07/10. |
-| 4 | 07–13/10 | Protótipo e apresentação da visão | Documentos publicados no Pages. A apresentação consta no plano. |
-| 5 | 14–20/10 | Apresentação de arquitetura e ambiente | Documentos e slides de 19/10. |
-| 6 | 21–27/10 | Cadastro e autenticação (CN01) | Distribuição de trabalho em 26/10. Autenticação integrada na Sprint 7. |
-| 7 | 28/10–03/11 | Perfis do voluntário e da ONG | Autenticação e entradas institucionais integradas. Perfis permaneceram em desenvolvimento. |
-| 8 | 04–10/11 | Gestão de vagas (CN04) | Cadastro e perfil de ONG integrados. Publicação transferida à Sprint 9. |
-| 9 | 11–17/11 | Busca, candidatura e agenda | Cadastro/perfil de voluntário e publicação na developer. Inspeção em 16/11. |
-| 10 | 18–24/11 | Triagem, conexão, comprovante e correções da inspeção | Redesign, detalhes, painel da ONG e reparos de sessão e mídia integrados. Candidatura e agenda seguiram para a Sprint 11. |
-| 11 | 25/11–01/12 | Ajustes de UX e entrega final | Candidatura e agenda, edição de vagas, projeto social, busca, avisos, triagem, indicadores, moderação de vagas, QA e troca de senha. |
+| **Sprint** | **Produto (Entrega)** | **Data início** | **Data fim** | **Entregável(eis)** | **Responsáveis** | **% conclusão** |
+|----|----|----|----|----|----|----|
+| Sprint 1 | Definição do produto | 16/09/2026 | 22/09/2026 | DV (versão inicial) e Ishikawa | Grupo | **100%** |
+| Sprint 2 | Conclusão do Documento de Visão | 23/09/2026 | 29/09/2026 | DV (entrega em 30/09) e BLP | Grupo | **100%** |
+| Sprint 3 | Documento de Arquitetura | 30/09/2026 | 06/10/2026 | DA (entrega em 07/10) | Grupo | **100%** |
+| Sprint 4 | Protótipo e apresentação do DV | 07/10/2026 | 13/10/2026 | PROTO; apresentação do DV (14/10) | Grupo | **100%** |
+| Sprint 5 | Apresentação do DA e preparação do ambiente | 14/10/2026 | 20/10/2026 | Apresentação do DA (19/10); ambiente configurado | Grupo | **100%** |
+| Sprint 6 | Kick-off do desenvolvimento: cadastro e autenticação (CN01) | 21/10/2026 | 27/10/2026 | Incremento e RT | Grupo | **100%** |
+| Sprint 7 | Perfis de voluntário e de organização (CN02 e CN03) | 28/10/2026 | 03/11/2026 | Incremento e RT | Grupo | **100%** |
+| Sprint 8 | Publicação e gestão de vagas (CN04) | 04/11/2026 | 10/11/2026 | Incremento e RT; ponto de controle (09/11 ou 11/11) | Grupo | **100%** |
+| Sprint 9 | Busca, candidatura e calendário (CN05, CN06 e CN10) | 11/11/2026 | 17/11/2026 | Incremento e RT; inspeção (16/11) | Grupo | **100%** |
+| Sprint 10 | Triagem, conexão e comprovante (CN07 e CN08); correção dos defeitos da inspeção | 18/11/2026 | 24/11/2026 | Incremento e RT | Grupo | **100%** |
+| Sprint 11 | Ajustes de UX e entrega final | 25/11/2026 | 01/12/2026 | Incremento e RU; apresentação do software (30/11 ou 02/12) | Grupo | **100%** |
 
-Fonte: Histórico do Git e das PRs. [Acompanhamento por sprint e evidências](sprints.md)
+Fonte — Planejamento original e fechamento informado pela equipe. [Evidências por sprint](sprints.md#planejado-e-realizado)
 
-Em 02/12, após a janela da Sprint 11, a [PR #122][pr122] integrou triagem com documentos, contato bilateral após o aceite e moderação de voluntários. O aceite acadêmico permanece sujeito à avaliação da disciplina.
+Em 02/12, após a janela da Sprint 11, a [PR #122][pr122] integrou triagem com documentos, contato bilateral após o aceite e moderação de voluntários.
 
 ### 2.4 Matriz de Comunicação
 

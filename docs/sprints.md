@@ -1,25 +1,26 @@
 # Acompanhamento das sprints
 
-Situação em **02/12/2026**, com base no [calendário do Documento de Visão](visão.md#23-planejamento-das-fases-eou-iteracoes-do-projeto) e na `developer` em [`0e6deea`][snapshot]. O plano prevê 11 sprints de sete dias, de quarta a terça. A Sprint 11 encerrou sua janela em **01/12**. As datas de merge abaixo usam o horário de Brasília. A confirmação da apresentação e do aceite acadêmico cabe aos registros da disciplina.
+Em **02/12/2026**, a equipe confirmou **100% de conclusão nas 11 sprints**. O percentual registra a conclusão das entregas previstas até o fechamento consolidado, incluindo integrações que ocorreram após a janela planejada de cada sprint. As datas abaixo usam o horário de Brasília. A Sprint 11 encerrou sua janela em **01/12**. [Tabela 3 do Documento de Visão](visão.md#23-planejamento-das-fases-eou-iteracoes-do-projeto)
 
 ## Planejado e realizado
 
-| Sprint e período | Planejado | Entrega verificável e desvio |
-| --- | --- | --- |
-| 1 · 16–22/09 | Definir o produto e iniciar a visão. | Documento iniciado em [16/09][inicializacao] e revisto em [21/09][visao-inicial]. |
-| 2 · 23–29/09 | Concluir visão e backlog. | [Revisão de 29/09][revisao-visao], seguida de ajustes para a entrega de 30/09. |
-| 3 · 30/09–06/10 | Elaborar o Documento de Arquitetura. | Ajustes na visão em 30/09. Primeiros commits do [DA em 07/10][arquitetura-inicial]. |
-| 4 · 07–13/10 | Elaborar protótipo e preparar apresentação da visão. | DA versionado em 07/10 e site [publicado em 13/10][pages-inicial]. A apresentação consta no planejamento. |
-| 5 · 14–20/10 | Apresentação do DA e preparação do ambiente. | [Documentos e slides de 19/10][atualizacao-documentos]. O histórico comprova a produção dos materiais. |
-| 6 · 21–27/10 | Iniciar cadastro e autenticação (CN01). | A [ata de 26/10](atas-reuniao/ata-reuniao-2.md) registra a distribuição de trabalho. Autenticação integrada na Sprint 7. |
-| 7 · 28/10–03/11 | Perfis do voluntário e da organização. | Estrutura do sistema em [28/10][estrutura], autenticação em 02/11 e entradas institucionais pelas [#57][pr57], [#59][pr59] e [#61][pr61]. Perfis avançaram nas sprints seguintes. |
-| 8 · 04–10/11 | Publicação e gestão de vagas (CN04), ponto de controle. | Cadastro e perfil de ONG em 09/11 pelas [#65][pr65], [#67][pr67] e [#69][pr69]. A publicação chegaria na Sprint 9. |
-| 9 · 11–17/11 | Busca, candidatura, calendário e inspeção. | Cadastro, perfil e publicação na `developer` pela [#68][pr68] em 13/11, após a integração da [#72][pr72]. Listagem/edição passaram pelas [#84][pr84], [#86][pr86], [#92][pr92] e [#93][pr93]. A inspeção de 16/11 e as falhas de RF09/RF10 motivaram correções. |
-| 10 · 18–24/11 | Triagem, conexão, comprovante e correções da inspeção. | A [#97][pr97] integrou redesign, perfis e detalhes, com os reparos de sessão e mídia da [#88][pr88]. Painel/listagem e testes entraram pelas [#85][pr85], [#94][pr94] e [#102][pr102]. Candidatura, conflito e agenda avançaram nas branches intermediárias e chegaram à `developer` na Sprint 11. |
-| 11 · 25/11–01/12 | Ajustes de UX e entrega final. | Candidatura, comprovante, agenda e conflito ([#98][pr98], [#112][pr112]); gestão de vagas e catálogo ([#100][pr100], [#101][pr101], [#108][pr108], [#110][pr110], [#111][pr111]); avisos, projeto social, busca avançada, moderação de vagas, triagem, indicadores, QA e troca de senha ([#113][pr113], [#114][pr114], [#120][pr120], [#121][pr121]). |
-| Após a Sprint 11 · 02/12 | Ajustes do incremento. | A [#122][pr122] completou a triagem com perfil/documentos, os contatos nos dois sentidos após aceite e a moderação de contas de voluntários. Ajustou datas de encontros e navegação para o dia da atividade na agenda. [CI do merge][ci-atual] aprovado. |
+| Sprint e período | Planejado | Evidência da entrega e data de integração | % conclusão |
+| --- | --- | --- | ---: |
+| 1 · 16–22/09 | Definir o produto e iniciar a visão. | Documento iniciado em [16/09][inicializacao], com a [visão inicial][visao-inicial] e o [Ishikawa](visão.md#112-problema-encontrado). | **100%** |
+| 2 · 23–29/09 | Concluir visão e backlog. | [Revisão de 29/09][revisao-visao], seguida de ajustes para a entrega de 30/09. [Backlog do produto](visão.md#44-tabela-de-backlog-do-produto) | **100%** |
+| 3 · 30/09–06/10 | Elaborar o Documento de Arquitetura. | [DA versionado em 07/10][arquitetura-inicial], após a janela planejada. | **100%** |
+| 4 · 07–13/10 | Elaborar protótipo e apresentar a visão. | Site [publicado em 13/10][pages-inicial], [slides da visão][slides-visao] e [redesign baseado no protótipo][pr97]. | **100%** |
+| 5 · 14–20/10 | Apresentar a arquitetura e preparar o ambiente. | [Documentos de 19/10][atualizacao-documentos], [slides de arquitetura](Slides%20Documento%20de%20Arquitetura.pdf) e [ambiente Docker][compose-inicial]. | **100%** |
+| 6 · 21–27/10 | Iniciar cadastro e autenticação (CN01). | A [ata de 26/10](atas-reuniao/ata-reuniao-2.md) registra a distribuição do trabalho. A autenticação entrou na [#57][pr57] em 02/11. [Relatório de testes](testes/autenticacao.md) | **100%** |
+| 7 · 28/10–03/11 | Entregar perfis do voluntário e da organização. | Autenticação e entradas institucionais nas [#57][pr57], [#59][pr59] e [#61][pr61]. Os perfis chegaram depois, pela [#69][pr69] em 09/11 e pela [#68][pr68] em 13/11. [Testes de perfis](testes/cadastros-perfis.md) | **100%** |
+| 8 · 04–10/11 | Publicação e gestão de vagas (CN04), ponto de controle. | [Material do ponto de controle de 09/11][ponto-controle]. Publicação na [#68][pr68] em 13/11, painel na [#85][pr85] em 24/11 e correção da edição/encerramento na [#110][pr110] em 27/11. [Testes de vagas](testes/vagas.md) | **100%** |
+| 9 · 11–17/11 | Busca, candidatura, calendário, conflito e inspeção. | [Inspeção de 16/11](inspecao.md). Candidatura e agenda entraram na [#98][pr98] em 25/11 e a busca avançada na [#120][pr120] em 01/12, na Sprint 11. [Matriz de testes](testes.md#rastreabilidade-do-roteiro-ct01-a-ct14) | **100%** |
+| 10 · 18–24/11 | Triagem, conexão, comprovante e correções da inspeção. | Reparos de sessão e mídia na [#97][pr97] em 24/11. Comprovante entregue na [#98][pr98] em 25/11. Triagem e liberação de contatos nas [#120][pr120] e [#122][pr122], em 01/12 e 02/12. [Regressões](testes/regressoes.md) | **100%** |
+| 11 · 25/11–01/12 | Ajustes de UX e entrega final. | Candidatura, agenda, gestão de vagas, projeto social, busca, indicadores, moderação, QA e troca de senha. Os commits de UX e QA chegaram pelas [#120][pr120] e [#121][pr121] em 01/12. [Teste de usabilidade](testes/usabilidade.md) · [CI do incremento final][ci-atual] | **100%** |
 
-A `main` permanece no commit inicial [`65f451c`][main]. O incremento está na `developer` e o workflow do GitHub Pages publica a partir de `docs`. O histórico confirma as integrações e execuções acima. Metas de compromisso, pontos concluídos e decisões de retrospectiva dependem dos registros da equipe.
+Em **02/12**, após a janela da Sprint 11, a [#122][pr122] completou a triagem com perfil e anexos, a liberação dos contatos nos dois sentidos após o aceite e a moderação de contas de voluntários. O [CI do merge][ci-atual] aprovou a versão documentada.
+
+A `main` permanece no commit inicial [`65f451c`][main]. O incremento está na `developer` e o workflow do GitHub Pages publica a partir de `docs`. Os links da tabela registram as evidências disponíveis de cada entrega. As apresentações fazem parte do fechamento informado pela equipe, com os materiais versionados nos links acima.
 
 ## Entregas e validação
 
@@ -44,7 +45,7 @@ A avaliação de usabilidade teve uma observação com um voluntário e perfil j
 
 | Métrica do DV | Dado disponível em 02/12 | Interpretação |
 | --- | --- | --- |
-| M1 · Aderência | Baseline de itens comprometidos por sprint indisponível. | O histórico registra os deslocamentos de escopo pelas datas de integração. |
+| M1 · Aderência | O fechamento consolidado registra 100% das entregas das sprints. | A série histórica de aderência ao prazo depende do número de itens comprometidos e concluídos dentro de cada janela. As datas de integração registram os desvios. |
 | M2 · Velocidade | Série de pontos comprometidos/concluídos indisponível. | Os dados do Git medem contribuições e datas. |
 | M3 · Contribuições | Commits por autoria na tabela abaixo. Em 31 merges para `developer` até esta data, há 16 com review formal e 12 com aprovação anterior ao merge de outra conta. | A [auditoria](inspecao.md#revisoes-das-prs) mantém a amostra original e a atualização. |
 | M4 · Cobertura | **94,98%** de linhas do backend no CI de `0e6deea`. | 4.690 de 4.938 linhas registradas no XML, acima da meta de 80% do DA. [CI e artefato][ci-atual] |
@@ -115,3 +116,7 @@ O protocolo definido no Documento de Visão pede que o planejamento registre obj
 [pr120]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/120
 [pr121]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/121
 [pr122]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122
+
+[slides-visao]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/docs/Slides%20Documento%20de%20Visao.pptx
+[compose-inicial]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/9711c9a/compose.yml
+[ponto-controle]: https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/apresentacao/VolunJa_Ponto_de_Controle_2026-11-09.pptx

@@ -6,7 +6,7 @@ O grupo **Gosling** desenvolveu o produto na disciplina de **Métodos de Desenvo
 
 ## Andamento do projeto
 
-O panorama de **02/12/2026** inclui o encerramento da janela da Sprint 11, as integrações da `developer` e as correções da PR #122. [Sprints e métricas](sprints.md) · [Débitos técnicos](debitos-tecnicos.md) · [Tratamento da inspeção Allen](inspecao.md)
+O fechamento de **02/12/2026** registra **100% de conclusão nas 11 sprints**, com o histórico das entregas, as integrações da `developer` e as correções da PR #122. [Sprints e métricas](sprints.md) · [Débitos técnicos](debitos-tecnicos.md) · [Tratamento da inspeção Allen](inspecao.md)
 
 ## Testes de software
 
