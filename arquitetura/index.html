@@ -1,0 +1,1880 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação do produto e do projeto VolunJá, desenvolvido na disciplina MDS em 2026.2.">
+      
+      
+      
+        <link rel="canonical" href="https://fga0138-mds-ajax.github.io/2026.2-T03-Gosling/arquitetura/">
+      
+      
+        <link rel="prev" href="../vis%C3%A3o/">
+      
+      
+        <link rel="next" href="../testes/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Documento de Arquitetura - VolunJá — Grupo Gosling</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#documento-de-arquitetura" class="md-skip">
+          Ir para o conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="VolunJá — Grupo Gosling" class="md-header__button md-logo" aria-label="VolunJá — Grupo Gosling" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            VolunJá — Grupo Gosling
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Documento de Arquitetura
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando a pesquisa
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FGA0138-MDS-Ajax/2026.2-T03-Gosling
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="VolunJá — Grupo Gosling" class="md-nav__button md-logo" aria-label="VolunJá — Grupo Gosling" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    VolunJá — Grupo Gosling
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FGA0138-MDS-Ajax/2026.2-T03-Gosling
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atas de Reunião
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Atas de Reunião
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atas-reuniao/ata-reuniao-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ata 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atas-reuniao/ata-reuniao-2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ata 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Documentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vis%C3%A3o/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documento de Visão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documento de Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documento de Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tabela-1-integrantes-do-grupo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabela 1 – Integrantes do Grupo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tabela-2-historico-de-revisoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabela 2 – Histórico de Revisões
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-introducao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 INTRODUÇÃO
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-representacao-arquitetural" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 REPRESENTAÇÃO ARQUITETURAL
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#referencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REFERÊNCIAS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apendice-a-padroes-de-codificacao-e-de-versionamento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        APÊNDICE A – PADRÕES DE CODIFICAÇÃO E DE VERSIONAMENTO
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testes de Software
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Testes de Software
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plano e cobertura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/autenticacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autenticação e acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/cadastros-perfis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cadastros e perfis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/vagas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publicação e gestão de vagas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/regressoes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Regressões da revisão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/sistema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testes de sistema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/usabilidade/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usabilidade com participante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/evidencias-prs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidências visuais das PRs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acompanhamento
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Acompanhamento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sprints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sprints e métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debitos-tecnicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Débitos técnicos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inspecao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tratamento da inspeção
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<p><strong>Gosling - VolunJá</strong></p>
+<h1 id="documento-de-arquitetura">Documento de Arquitetura<a class="headerlink" href="#documento-de-arquitetura" title="Permanent link">&para;</a></h1>
+<p><strong>Versão 0.4</strong></p>
+<p>Arquivos de referência: <a href="../documento%20de%20arquitetura.pdf">PDF</a> · <a href="../documento%20de%20arquitetura.docx">Word</a>.</p>
+<p>Revisão de <strong>02/12/2026</strong>, baseada na <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea19e9b5b270fc05b87ebebbd56a5561e49">developer em <code>0e6deea</code></a>. O documento descreve os componentes em uso, os contratos de candidatura e agenda, o tratamento de documentos e a implantação de referência. O estado dos requisitos está na <a href="../vis%C3%A3o/">Visão do Produto e do Projeto, versão 0.5</a>.</p>
+<h2 id="tabela-1-integrantes-do-grupo">Tabela 1 – Integrantes do Grupo<a class="headerlink" href="#tabela-1-integrantes-do-grupo" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th><strong>Mat.</strong></th>
+<th><strong>Nome</strong></th>
+<th><strong>Função (responsabilidade)</strong></th>
+<th><strong>Pontos de participação na elaboração</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>231026661</td>
+<td>Cauã Henrique Moura Rodrigues</td>
+<td>Dev Frontend/Backend</td>
+<td>25</td>
+</tr>
+<tr>
+<td>232027529</td>
+<td>Juan Yuri Gabriel Brito Silva</td>
+<td>Scrum Master</td>
+<td>25</td>
+</tr>
+<tr>
+<td>232005432</td>
+<td>Miguel Tobias de Lima Galvão</td>
+<td>Dev Frontend/Backend</td>
+<td>25</td>
+</tr>
+<tr>
+<td>222026528</td>
+<td>Rafael Rodrigues Alencar</td>
+<td>Dev Frontend/Backend</td>
+<td>25</td>
+</tr>
+<tr>
+<td><strong>Total de pontos</strong></td>
+<td></td>
+<td></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Elaborado pela equipe Gosling (2026).</p>
+<h2 id="tabela-2-historico-de-revisoes">Tabela 2 – Histórico de Revisões<a class="headerlink" href="#tabela-2-historico-de-revisoes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th><strong>Data</strong></th>
+<th><strong>Versão</strong></th>
+<th><strong>Descrição</strong></th>
+<th><strong>Autor(es)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>17/09/2026</td>
+<td>0.0</td>
+<td>Criação da estrutura inicial dos documentos de visão e arquitetura</td>
+<td>Cauã Henrique Moura Rodrigues</td>
+</tr>
+<tr>
+<td>05/10/2026</td>
+<td>0.1</td>
+<td>Elaboração do documento conforme o <em>template</em> da disciplina: representação arquitetural, metas e restrições, visões de uso, lógica, estrutural e de implantação, restrições adicionais, referências e padrões de codificação (Apêndice A)</td>
+<td>Equipe Gosling</td>
+</tr>
+<tr>
+<td>06/10/2026</td>
+<td>0.2</td>
+<td>Reestruturação conforme o <em>template</em> da disciplina: implantação simplificada em contêineres Docker, publicada por túnel da Cloudflare; síntese das tecnologias e dos recursos da API; remoção do glossário, das enumerações e do quadro de ambientes; figuras refeitas no Figma</td>
+<td>Equipe Gosling</td>
+</tr>
+<tr>
+<td>18/10/2026</td>
+<td>0.3</td>
+<td>Inclusão de RF26 e RF27: calendário, validação transacional de conflitos, ocorrências de vagas, contrato da API e permissões; roteiro de atualização das figuras no Figma.</td>
+<td>Equipe Gosling</td>
+</tr>
+<tr>
+<td>02/12/2026</td>
+<td>0.4</td>
+<td>Contratos e diagramas atualizados a partir da implementação integrada, incluindo vagas, candidatura, triagem, agenda, indicadores e moderação.</td>
+<td>Equipe Gosling</td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Histórico do projeto e da PR #95.</p>
+<h2 id="1-introducao">1 INTRODUÇÃO<a class="headerlink" href="#1-introducao" title="Permanent link">&para;</a></h2>
+<h3 id="11-proposito">1.1 Propósito<a class="headerlink" href="#11-proposito" title="Permanent link">&para;</a></h3>
+<p>Este documento descreve a arquitetura do sistema <strong>VolunJá</strong>, desenvolvido pelo grupo Gosling na disciplina de Métodos de Desenvolvimento de Software (MDS), edição do segundo semestre de 2026, a fim de fornecer uma visão abrangente do sistema para desenvolvedores, testadores e demais interessados em aspectos relacionados às tecnologias e interfaces do incremento integrado.</p>
+<p>O documento registra as decisões arquiteturais da equipe e as justifica a partir do Documento de Visão do Produto e do Projeto. A arquitetura é apresentada por meio de visões complementares — de uso, de organização lógica, estrutural e de implantação —, inspiradas no modelo de visões arquiteturais proposto por Kruchten (1995) e representadas com a Linguagem de Modelagem Unificada — UML (Object Management Group, 2017).</p>
+<p>Trata-se de um artefato vivo: ele é atualizado sempre que uma decisão arquitetural for revista ao longo das sprints, e cada revisão é registrada no Histórico de Revisões (Tabela 2). Na apresentação do documento, nas referências e nas citações, seguem-se as normas da Associação Brasileira de Normas Técnicas (2011, 2018, 2023): NBR 14724, NBR 6023 e NBR 10520, respectivamente.</p>
+<h3 id="12-escopo">1.2 Escopo<a class="headerlink" href="#12-escopo" title="Permanent link">&para;</a></h3>
+<p>O <a href="../vis%C3%A3o/">Documento de Visão</a>, doravante <strong>DV</strong>, define os perfis, os cenários e os requisitos RF01 a RF27 e RNF01 a RNF07. O VolunJá reúne três jornadas principais.</p>
+<ul>
+<li>Voluntários usam o catálogo público e, após entrar, salvam vagas, se candidatam com documentos, consultam o comprovante e a agenda e acompanham o resultado.</li>
+<li>ONGs e projetos sociais gerenciam perfis e anúncios, recebem inscrições, fazem a triagem, validam horas e podem denunciar voluntários de suas vagas.</li>
+<li>Administradores gerenciam cadastros, analisam denúncias, aplicam decisões e julgam recursos. A homologação administrativa completa (RF24) e a recuperação de senha por e-mail (RF05) permanecem no backlog.</li>
+</ul>
+<p>As Figuras 1 a 8 representam a arquitetura no commit de referência. Os contratos resumidos estão na seção 2.5.2. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/app/main.py">Aplicação FastAPI</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/README.md">API e execução no repositório</a></p>
+<h2 id="2-representacao-arquitetural">2 REPRESENTAÇÃO ARQUITETURAL<a class="headerlink" href="#2-representacao-arquitetural" title="Permanent link">&para;</a></h2>
+<h3 id="21-definicoes">2.1 Definições<a class="headerlink" href="#21-definicoes" title="Permanent link">&para;</a></h3>
+<p>Um estilo arquitetural define os tipos de componentes e de conectores de um sistema e as restrições sobre como eles podem ser combinados (Bass; Clements; Kazman, 2021). O sistema seguirá uma <strong>arquitetura cliente-servidor em camadas</strong>, composta por um <em>front-end</em> do tipo SPA (<em>Single Page Application</em>), desenvolvido em JavaScript com a biblioteca React, e por um <em>back-end</em> que expõe uma API (<em>Application Programming Interface</em>) no estilo REST (Fielding, 2000), desenvolvido em Python com o <em>framework</em> FastAPI. Os dados são armazenados em um banco de dados relacional MySQL.</p>
+<p>Na organização em camadas, cada camada oferece serviços à camada superior e depende apenas da camada inferior, o que isola o impacto das mudanças e facilita os testes (Sommerville, 2018). O <em>back-end</em> é estruturado como um <strong>monólito modular</strong>: uma única aplicação implantável, dividida internamente em módulos de domínio — autenticação, usuários, vagas, candidaturas, documentos, comprovantes, notificações e moderação —, cada um organizado nas camadas de API, de negócio e de persistência.</p>
+<h3 id="22-justificativa-da-escolha">2.2 Justificativa da escolha<a class="headerlink" href="#22-justificativa-da-escolha" title="Permanent link">&para;</a></h3>
+<p>Como recomendam Pressman e Maxim (2016), a escolha do estilo arquitetural partiu da análise de alternativas à luz dos requisitos e das restrições do projeto. Os elementos do Documento de Visão listados a seguir funcionam como condicionantes da arquitetura:</p>
+<ol>
+<li>
+<p><strong>natureza do produto</strong> (DV, seção 1.1.3 e Quadro 2): o VolunJá é uma aplicação web usada por perfis distintos — voluntários, organizações e administradores — que compartilham um catálogo único de vagas. Centralizar os dados e as regras em um servidor, acessado por clientes leves no navegador, é a forma natural de atender a esse cenário;</p>
+</li>
+<li>
+<p><strong>foco na experiência do usuário (UX)</strong> (DV, Quadro 1, objetivo específico 6 e requisitos RNF01 a RNF03): uma SPA em React oferece navegação fluida, retorno imediato nos filtros de busca e componentes de interface reutilizáveis, o que favorece a consistência e a acessibilidade. Como o <em>front-end</em> é desacoplado, ele pode ser ajustado após cada teste de usabilidade (métrica M6) sem alterar o <em>back-end</em>;</p>
+</li>
+<li>
+<p><strong>tecnologias definidas pela equipe</strong> (DV, Quadro 5): JavaScript com React no <em>front-end</em>, Python no <em>back-end</em> e MySQL como banco de dados. Entre os <em>frameworks</em> Python, o FastAPI foi escolhido por gerar automaticamente a documentação no padrão OpenAPI (OpenAPI Initiative, 2021), que serve de contrato entre <em>front-end</em> e <em>back-end</em>, por validar os dados de entrada com Pydantic, por oferecer injeção de dependências para autenticação e testes e por apresentar curva de aprendizado reduzida;</p>
+</li>
+<li>
+<p><strong>equipe, prazo e riscos</strong> (DV, seção 2.1, Tabela 3 e Quadro 8): quatro integrantes e seis sprints de desenvolvimento (Sprints 6 a 11). Um monólito evita a complexidade operacional de sistemas distribuídos, o que mitiga os riscos R2 (inexperiência com as tecnologias) e R3 (escopo grande demais), enquanto a divisão em módulos permite que os integrantes trabalhem em paralelo sobre cenários diferentes;</p>
+</li>
+<li>
+<p><strong>processo e qualidade</strong> (DV, seções 3.2 e 3.3 e Quadro 12): as práticas do XP (<em>Extreme Programming</em>) adotadas, como a integração contínua e os testes automatizados, e a meta de cobertura de testes da métrica M4 (no mínimo 80%) exigem código testável. A separação em camadas, com dependências injetadas, permite testar as regras de negócio isoladamente;</p>
+</li>
+<li>
+<p><strong>perfis e segurança</strong> (DV, Tabela 4, e requisitos RNF04 e RNF05): o controle de acesso por perfil precisa ser garantido em um único ponto confiável. Na arquitetura cliente-servidor, toda verificação de permissão ocorre no <em>back-end</em>, e o <em>front-end</em> apenas oculta as opções não permitidas.</p>
+</li>
+</ol>
+<p>O Quadro 1 resume as alternativas de estilo arquitetural avaliadas pela equipe e o motivo da decisão.</p>
+<p><strong>Quadro 1 –</strong> Alternativas de estilo arquitetural avaliadas</p>
+<table>
+<thead>
+<tr>
+<th><strong>Alternativa</strong></th>
+<th><strong>Vantagens</strong></th>
+<th><strong>Desvantagens no contexto do VolunJá</strong></th>
+<th><strong>Decisão</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Monólito com renderização no servidor (padrão MVC, <em>Model-View-Controller</em>, com páginas geradas no <em>back-end</em>)</strong></td>
+<td>Um único projeto e implantação simples.</td>
+<td>Acopla interface e regras de negócio; limita a interatividade exigida pelo foco em UX; não aproveita o React definido no DV (Quadro 5).</td>
+<td>Descartada</td>
+</tr>
+<tr>
+<td><strong>Microsserviços</strong></td>
+<td>Escalabilidade e implantação independentes por serviço.</td>
+<td>Complexidade de rede, implantação e monitoramento desproporcional a quatro integrantes e seis sprints; agrava os riscos R2 e R3.</td>
+<td>Descartada</td>
+</tr>
+<tr>
+<td><strong><em>Back-end</em> como serviço (BaaS), por exemplo, Firebase</strong></td>
+<td>Infraestrutura gerenciada e autenticação pronta.</td>
+<td>Regras de negócio e de autorização dispersas no cliente; dependência de fornecedor; não utiliza o Python definido no DV.</td>
+<td>Descartada</td>
+</tr>
+<tr>
+<td><strong>Cliente-servidor em camadas: SPA em React e API REST em FastAPI (monólito modular)</strong></td>
+<td>Separação de responsabilidades; trabalho paralelo entre <em>front-end</em> e <em>back-end</em>; contrato OpenAPI; testabilidade; implantação única.</td>
+<td>Duas bases de código (<em>front-end</em> e <em>back-end</em>) e necessidade de configurar o <em>proxy</em> reverso.</td>
+<td><strong>Adotada</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Elaborado pela equipe Gosling (2026).</p>
+<h3 id="23-detalhamento">2.3 Detalhamento<a class="headerlink" href="#23-detalhamento" title="Permanent link">&para;</a></h3>
+<p>O VolunJá usa uma SPA React que chama uma API FastAPI de mesma origem por meio do Nginx. A API é um monólito modular. Rotas e schemas definem os contratos HTTP. Serviços aplicam regras de negócio, e SQLAlchemy mantém o acesso ao MySQL por consultas e modelos de domínio. Migrações do Alembic versionam o esquema.</p>
+<p><strong>Figura 1 –</strong> Camadas da aplicação</p>
+<p><a href="../assets/arquitetura/figura1%20arquitetura.png"><img alt="Navegador e Nginx ligam a SPA às camadas de API, negócio, persistência e dados." src="../assets/arquitetura/figura1%20arquitetura.png" /></a></p>
+<p>Fonte — <code>app.main</code>, <code>compose.yml</code> e configuração do Nginx. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea19e9b5b270fc05b87ebebbd56a5561e49">Código do incremento</a></p>
+<p><strong>Quadro 2 –</strong> Tecnologias em uso</p>
+<table>
+<thead>
+<tr>
+<th><strong>Elemento</strong></th>
+<th><strong>Tecnologia</strong></th>
+<th><strong>Aplicação</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPA</td>
+<td>React 19, React Router, Vite e Axios</td>
+<td>Rotas, sessão, formulários e chamadas à API.</td>
+</tr>
+<tr>
+<td>Servidor web</td>
+<td>Nginx</td>
+<td>SPA, encaminhamento de <code>/api/</code>, limites de requisição e cabeçalhos.</td>
+</tr>
+<tr>
+<td>API</td>
+<td>Python 3.12, FastAPI, Pydantic v2 e Uvicorn</td>
+<td>HTTP, dependências, validação e OpenAPI.</td>
+</tr>
+<tr>
+<td>Persistência</td>
+<td>SQLAlchemy, PyMySQL, MySQL 8.4 e Alembic</td>
+<td>Dados relacionais, transações e migrações.</td>
+</tr>
+<tr>
+<td>Arquivos</td>
+<td>Volume persistente, Pillow e ReportLab</td>
+<td>Imagens, modelos de termo, anexos privados e comprovante em PDF.</td>
+</tr>
+<tr>
+<td>Autenticação</td>
+<td>PyJWT e Argon2 (pwdlib)</td>
+<td>Sessão autenticada e verificação de senhas.</td>
+</tr>
+<tr>
+<td>Notificação</td>
+<td>Registros MySQL, SMTP opcional e BackgroundTasks</td>
+<td>Avisos internos e e-mail de nova candidatura para a instituição.</td>
+</tr>
+<tr>
+<td>Execução e validação</td>
+<td>Docker Compose e GitHub Actions</td>
+<td>Ambientes do produto, lint, build e testes em MySQL e navegador.</td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Dependências e composição versionadas. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/requirements.txt">API</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/frontend/package.json">Frontend</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/compose.yml">Compose</a></p>
+<p>A candidatura abre uma transação e serializa a mudança para o voluntário e para a vaga. A regra de sobreposição usa <code>inicio_existente &lt; fim_novo</code> e <code>fim_existente &gt; inicio_novo</code> em todas as ocorrências. O intervalo é semiaberto: dois encontros podem encostar no horário de término. Só candidaturas <code>PENDENTE</code> ou <code>ACEITA</code> bloqueiam a agenda. O encerramento das inscrições preserva os compromissos ativos. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea/src/backend/app/candidaturas">Serviço de candidaturas</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/candidaturas/test_atomicidade_conflitos.py">Testes de atomicidade</a></p>
+<p><strong>Figura 2 –</strong> Sequência da candidatura</p>
+<p><a href="../assets/arquitetura/figura2%20sequencia%20candidatura.png"><img alt="A SPA envia a inscrição, a API valida perfil e horários e retorna conflito ou confirma a candidatura após o commit." src="../assets/arquitetura/figura2%20sequencia%20candidatura.png" /></a></p>
+<p>Fonte — <code>candidaturas/router.py</code>, <code>service.py</code> e <code>repository.py</code>. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea/src/backend/app/candidaturas">Módulo</a></p>
+<p><strong>Quadro 3 –</strong> Responsabilidades e limites das camadas</p>
+<table>
+<thead>
+<tr>
+<th><strong>Camada</strong></th>
+<th><strong>Responsabilidade</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cliente</td>
+<td>A SPA organiza a navegação por perfil, apresenta mensagens/erros e usa Axios para a API REST. A validação no cliente fornece retorno imediato; regras e permissões são verificadas no servidor.</td>
+</tr>
+<tr>
+<td>Entrada HTTP</td>
+<td>Nginx encaminha a API e serve o build da SPA. FastAPI injeta contexto de usuário e sessão de banco, valida contratos e devolve respostas JSON ou arquivos.</td>
+</tr>
+<tr>
+<td>Negócio</td>
+<td>Serviços coordenam transações, regras de agenda, disponibilidade, catálogo, triagem, capacidade e moderação.</td>
+</tr>
+<tr>
+<td>Persistência</td>
+<td>Repositórios e consultas de domínio usam a sessão SQLAlchemy. MySQL aplica chaves e unicidade. Os serviços também coordenam gravações no banco e nos volumes.</td>
+</tr>
+<tr>
+<td>Arquivos públicos e privados</td>
+<td>Métodos separados para servir mídia pública vinculada, modelos disponibilizados pela vaga e anexos de candidatura com autorização. Anexos PDF/JPG/PNG têm até 5 MiB por arquivo.</td>
+</tr>
+<tr>
+<td>Avisos</td>
+<td>Nova candidatura persiste o aviso à organização na mesma transação. Após o commit, o servidor agenda o e-mail quando há SMTP configurado. Outras notificações incluem triagem, moderação e validação de horas.</td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Código da API e testes de integração. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea/src/backend/app/candidaturas">Módulo de candidaturas</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/113">Avisos e CI da PR #113</a></p>
+<p>Em caso de conflito, a API responde com HTTP 409, código de negócio e os encontros conflitantes; a interface oferece a agenda. A restrição única de voluntário e vaga protege o registro também no banco. Se a persistência falhar, a transação reverte e o serviço remove os arquivos criados naquela tentativa. Em caso de sucesso, o código do comprovante é devolvido com a candidatura. O PDF é gerado sob demanda pelo endpoint do titular. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/candidaturas/test_atomicidade_conflitos.py">Testes de atomicidade</a></p>
+<h3 id="24-metas-e-restricoes-arquiteturais">2.4 Metas e restrições arquiteturais<a class="headerlink" href="#24-metas-e-restricoes-arquiteturais" title="Permanent link">&para;</a></h3>
+<p>O Quadro 4 mantém as metas de projeto e o modo previsto de verificação. Cada item recebe um identificador (MR) para que possa ser rastreado nos critérios de aceitação e nos testes (DV, seção 6).</p>
+<p><strong>Quadro 4 –</strong> Metas e restrições arquiteturais</p>
+<table>
+<thead>
+<tr>
+<th><strong>ID</strong></th>
+<th><strong>Meta ou restrição</strong></th>
+<th><strong>Justificativa</strong></th>
+<th><strong>Verificação</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MR01</strong></td>
+<td>O <em>back-end</em> deve ser desenvolvido em Python 3.12 ou superior com FastAPI; o <em>front-end</em>, em JavaScript com React; e o banco de dados deve ser o MySQL 8.4.</td>
+<td>Tecnologias definidas pela equipe (DV, Quadro 5) e conhecidas pelos integrantes, em coerência com a mitigação do risco R2 (DV, Quadro 8).</td>
+<td>Revisão de código; dependências declaradas nos arquivos do projeto.</td>
+</tr>
+<tr>
+<td><strong>MR02</strong></td>
+<td>A API deve seguir o estilo REST, com JSON, prefixo de versão /api/v1 e documentação OpenAPI gerada automaticamente.</td>
+<td>Contrato único entre <em>front-end</em> e <em>back-end</em>, que permite desenvolvê-los em paralelo.</td>
+<td>OpenAPI na documentação da API local (<code>/docs</code> na porta 8000). Testes de integração no CI.</td>
+</tr>
+<tr>
+<td><strong>MR03</strong></td>
+<td>95% das buscas de vagas com filtros (RF13) devem responder em até 2 segundos, com até 10.000 vagas cadastradas; o ensaio previsto considera páginas de 20 itens.</td>
+<td>Desempenho da busca (RNF06): a busca é a principal tarefa do voluntário (métrica M6).</td>
+<td>Medição de latência da API sob carga em massa representativa. Ensaio ainda pendente.</td>
+</tr>
+<tr>
+<td><strong>MR04</strong></td>
+<td>O código deve seguir os padrões de codificação do Apêndice A.</td>
+<td>Manutenibilidade (RNF07): o DV remete os padrões de código a este documento.</td>
+<td>Ruff e Oxlint no CI. Reviews registrados no acompanhamento da inspeção.</td>
+</tr>
+<tr>
+<td><strong>MR05</strong></td>
+<td>A cobertura de testes do <em>back-end</em> deve ser de, no mínimo, 80%.</td>
+<td>Métrica M4 (DV, Quadro 12) e conceito de pronto (DV, seção 3.3).</td>
+<td>Relatório do pytest-cov a cada <em>pull request</em>.</td>
+</tr>
+<tr>
+<td><strong>MR06</strong></td>
+<td>Toda operação que altera dados ou acessa dados pessoais de usuário logado deve exigir autenticação por JWT e autorização por perfil e por propriedade do recurso.</td>
+<td>Segurança dos dados e controle de acesso por perfil (RNF04 e RNF05; DV, Tabela 4).</td>
+<td>Caso de teste CT06 (DV, Tabela 7) e testes de integração por perfil.</td>
+</tr>
+<tr>
+<td><strong>MR07</strong></td>
+<td>A interface deve ser responsiva a partir de 360 px de largura e atender às diretrizes WCAG 2.1 no nível AA.</td>
+<td>Responsividade e acessibilidade (RNF02 e RNF03) e foco em UX (DV, Quadro 1).</td>
+<td>Playwright em celular, tablet e desktop e verificações axe-core no recorte dos cenários automatizados.</td>
+</tr>
+<tr>
+<td><strong>MR08</strong></td>
+<td>A aplicação deve ser executável em contêineres Docker, com a mesma composição em qualquer máquina da equipe.</td>
+<td>Evita diferenças de configuração entre as máquinas dos integrantes e simplifica a preparação do ambiente na Sprint 5 (DV, Tabela 3).</td>
+<td>O comando docker compose up inicia o sistema completo.</td>
+</tr>
+<tr>
+<td><strong>MR09</strong></td>
+<td>Os documentos das candidaturas devem ser arquivos PDF, JPG ou PNG de até 5 MB cada.</td>
+<td>Segurança dos dados (RNF04): reduz o risco de arquivos maliciosos e o uso excessivo de disco.</td>
+<td>Testes de envio com tipos e tamanhos inválidos.</td>
+</tr>
+<tr>
+<td>MR10</td>
+<td>A verificação de conflitos e o registro da candidatura devem ser atômicos por voluntário, inclusive sob requisições simultâneas.</td>
+<td>RF27 e RN01 a RN05 do DV.</td>
+<td>Testes CT09 a CT12 e CT14 do DV; apenas uma candidatura sobreposta pode ser confirmada.</td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Elaborado pela equipe Gosling (2026).</p>
+<p>Também são de interesse dos desenvolvedores a política de <em>branches</em>, a convenção de mensagens de <em>commit</em> e as regras de revisão de código, descritas no Apêndice A, junto com os padrões de codificação.</p>
+<h3 id="25-visoes">2.5 Visões<a class="headerlink" href="#25-visoes" title="Permanent link">&para;</a></h3>
+<h4 id="251-visao-de-uso">2.5.1 Visão de uso<a class="headerlink" href="#251-visao-de-uso" title="Permanent link">&para;</a></h4>
+<p>O catálogo e os perfis institucionais públicos atendem visitantes. A candidatura começa nos detalhes da vaga e pode exigir anexos. Uma inscrição pendente ou aceita aparece na agenda. A instituição titular vê a candidatura na triagem, com o perfil e a lista de anexos autorizados. Depois do aceite, os dois lados consultam os contatos reservados. <a href="../vis%C3%A3o/#42-perfis">Visão do Produto</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">PR #122</a></p>
+<p><strong>Figura 3 –</strong> Casos de uso por perfil</p>
+<p><a href="../assets/arquitetura/figura3%20casos%20de%20uso.png"><img alt="Visão de uso de visitantes, voluntários, organizações e administradores." src="../assets/arquitetura/figura3%20casos%20de%20uso.png" /></a></p>
+<p>Fonte — Rotas e perfis do aplicativo. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea19e9b5b270fc05b87ebebbd56a5561e49">Código do incremento</a></p>
+<p><strong>Quadro 5 –</strong> Requisitos que afetam os componentes</p>
+<table>
+<thead>
+<tr>
+<th><strong>Requisitos</strong></th>
+<th><strong>Impacto</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RNF01–RNF03</td>
+<td>Componentes web reutilizáveis e validações de interface. As evidências incluem axe-core, teclado e a observação CT07 com participante.</td>
+</tr>
+<tr>
+<td>RNF04–RNF05</td>
+<td>JWT, autorização de perfil e de titularidade, contratos públicos e privados separados.</td>
+</tr>
+<tr>
+<td>RF13, RNF06</td>
+<td>Filtros e ordenação no servidor, paginação e localização estruturada. Meta de latência em MR03.</td>
+</tr>
+<tr>
+<td>RF17, RF22</td>
+<td>Anexos no volume privado, com metadados no MySQL, e comprovante por candidatura.</td>
+</tr>
+<tr>
+<td>RF20, RF25</td>
+<td>Avisos persistidos por conta, análise administrativa de denúncias e recursos.</td>
+</tr>
+<tr>
+<td>RF26, RF27</td>
+<td>Agenda derivada de ocorrências, validação transacional de conflitos e proteção na edição.</td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Implementação integrada e <a href="../testes/#rastreabilidade-do-roteiro-ct01-a-ct14">matriz de testes</a>.</p>
+<p><strong>Figura 4 –</strong> Atividade de candidatura e triagem</p>
+<p><a href="../assets/arquitetura/figura4%20atividades%20candidatura.png"><img alt="A inscrição confirmada segue para triagem. Aceitar libera contatos; recusar ou cancelar libera horário." src="../assets/arquitetura/figura4%20atividades%20candidatura.png" /></a></p>
+<p>Fonte — Candidaturas e rotas de gestão. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea/src/backend/app/candidaturas">Módulo</a></p>
+<p>O aceite é serializado por vaga e respeita a capacidade. Uma candidatura pendente ocupa a agenda, enquanto somente uma aceita ocupa capacidade. A recusa ou o cancelamento liberam horários. A organização valida horas somente para um encontro encerrado da própria vaga e uma candidatura aceita. As horas validadas permanecem no histórico se o voluntário cancelar mais tarde. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/README.md#indicadores-triagem-e-horas-realizadas">Candidaturas e indicadores</a></p>
+<h4 id="252-visao-de-organizacao-logica">2.5.2 Visão de organização lógica<a class="headerlink" href="#252-visao-de-organizacao-logica" title="Permanent link">&para;</a></h4>
+<p><strong>Quadro 6 –</strong> Módulos da aplicação</p>
+<table>
+<thead>
+<tr>
+<th><strong>Módulo</strong></th>
+<th><strong>Responsabilidade</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPA · <code>pages</code> e <code>components</code></td>
+<td>Páginas por perfil, busca, formulários, agenda, candidaturas e painéis.</td>
+</tr>
+<tr>
+<td>SPA · <code>contexts</code>, <code>hooks</code> e <code>services</code></td>
+<td>Sessão por aba, restauração, estado compartilhado e cliente HTTP.</td>
+</tr>
+<tr>
+<td><code>core</code> e <code>dependencies.py</code></td>
+<td>Configuração, banco, data/hora, erros, autenticação, mídia e limpeza de uploads.</td>
+</tr>
+<tr>
+<td><code>auth</code>, <code>usuarios</code> e <code>admin</code></td>
+<td>Identidade, senha, perfis, cadastro institucional por CPF/CNPJ e operações administrativas.</td>
+</tr>
+<tr>
+<td><code>vagas</code>, <code>organizacoes</code>, <code>causas</code>, <code>localizacao</code> e <code>midias</code></td>
+<td>Catálogo, busca, endereços, gestão, rascunhos, perfis, fotos e modelos de documentos.</td>
+</tr>
+<tr>
+<td><code>favoritos</code></td>
+<td>Salvos persistidos na conta, com importação opcional do navegador.</td>
+</tr>
+<tr>
+<td><code>candidaturas</code></td>
+<td>Registro transacional, documentos, agenda, comprovante, triagem, cancelamento e acesso aos contatos.</td>
+</tr>
+<tr>
+<td><code>notificacoes</code></td>
+<td>Avisos com estado de leitura por titular e integração opcional de e-mail.</td>
+</tr>
+<tr>
+<td><code>indicadores</code></td>
+<td>Capacidade, participação validada, dados de painéis e recomendações.</td>
+</tr>
+<tr>
+<td><code>moderacao</code></td>
+<td>Denúncias de vagas e contas, decisões, bloqueio e recursos.</td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Estrutura do repositório e routers montados em <code>app.main</code>. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/app/main.py">Aplicação FastAPI</a></p>
+<p>A agenda em <code>GET /voluntarios/me/calendario</code> recebe <code>inicio</code> e <code>fim</code> em datas de Brasília e usa a identidade da sessão. A resposta reúne os encontros sobrepostos ao intervalo consultado, com dados da vaga, organização, situação e horários em UTC. A interface exibe o horário de Brasília. O dia vazio é representado pela interface quando a consulta retorna lista vazia. A resposta é privada e usa <code>Cache-Control: no-store</code>. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/candidaturas/test_calendario_qa.py">Testes de agenda</a></p>
+<p><strong>Quadro 7 –</strong> Contratos REST em uso (prefixo <code>/api/v1</code>)</p>
+<table>
+<thead>
+<tr>
+<th><strong>Recurso</strong></th>
+<th><strong>Rotas representativas</strong></th>
+<th><strong>Acesso</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identidade</td>
+<td><code>POST /auth/login</code>, <code>GET /auth/me</code>, <code>PUT /auth/senha</code>, <code>POST /admin/login</code></td>
+<td>Login público. Sessão autenticada para <code>/me</code>. Senha pelo perfil do voluntário.</td>
+</tr>
+<tr>
+<td>Cadastros e perfis</td>
+<td><code>POST /voluntarios</code>, <code>POST /organizacoes</code>, <code>POST /projetos-sociais</code>, <code>GET /organizacoes/{id}</code>, <code>GET /voluntarios/me</code></td>
+<td>Cadastro e perfil público institucionais conforme visibilidade. Dados pessoais do titular.</td>
+</tr>
+<tr>
+<td>Vagas</td>
+<td><code>GET /vagas</code>, <code>GET /vagas/{id}</code>, <code>GET /organizacoes/me/vagas</code>, <code>POST /vagas</code>, <code>PUT /vagas/{id}</code></td>
+<td>Catálogo público, gestão pela organização titular.</td>
+</tr>
+<tr>
+<td>Rascunhos</td>
+<td><code>POST /vagas/rascunhos</code>, <code>PATCH /vagas/rascunhos/{id}</code>, <code>POST /vagas/rascunhos/{id}/publicar</code></td>
+<td>Organização titular. A atualização compara a versão do rascunho.</td>
+</tr>
+<tr>
+<td>Candidaturas e agenda</td>
+<td><code>POST /vagas/{id}/candidaturas</code>, <code>GET /voluntarios/me/candidaturas</code>, <code>GET /voluntarios/me/calendario</code>, <code>POST /candidaturas/{id}/cancelamento</code></td>
+<td>Voluntário titular.</td>
+</tr>
+<tr>
+<td>Triagem</td>
+<td><code>GET /vagas/{id}/candidaturas</code>, <code>PUT /candidaturas/{id}/situacao</code>, <code>POST /candidaturas/{id}/participacoes</code></td>
+<td>Organização titular da vaga.</td>
+</tr>
+<tr>
+<td>Documentos e comprovante</td>
+<td><code>GET /candidaturas/{id}/documentos/{documento_id}</code>, <code>GET /candidaturas/{id}/comprovante</code></td>
+<td>Documento para o voluntário e a instituição titular. Comprovante para o voluntário titular.</td>
+</tr>
+<tr>
+<td>Favoritos, avisos e indicadores</td>
+<td><code>GET /voluntarios/me/vagas-salvas</code>, <code>GET /notificacoes/me</code>, <code>GET /indicadores/publicos</code></td>
+<td>Titular da sessão para dados particulares. Agregados públicos no catálogo.</td>
+</tr>
+<tr>
+<td>Denúncias e recursos</td>
+<td><code>POST /vagas/{id}/denuncias</code>, <code>POST /candidaturas/{id}/denuncias</code>, <code>GET /admin/denuncias</code>, <code>GET /admin/recursos</code></td>
+<td>Autenticados na vaga, titular na triagem e administradores na análise. Portal restrito para a instituição recorrer.</td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Contratos da API e documentação técnica. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/app/main.py">Código</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/README.md">README</a></p>
+<p><strong>Figura 5 –</strong> Organização em pacotes</p>
+<p><a href="../assets/arquitetura/figura5%20pacotes.png"><img alt="Pacotes da SPA, routers FastAPI, módulos de domínio e suporte a persistência." src="../assets/arquitetura/figura5%20pacotes.png" /></a></p>
+<p>Fonte — Estrutura de <code>src/frontend/src</code> e <code>src/backend/app</code>. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea19e9b5b270fc05b87ebebbd56a5561e49">Código do incremento</a></p>
+<h4 id="253-visao-estrutural">2.5.3 Visão estrutural<a class="headerlink" href="#253-visao-estrutural" title="Permanent link">&para;</a></h4>
+<p>A SPA se conecta à API REST. O backend compartilha SQL e um volume de uploads entre os módulos. A separação entre contratos públicos e privados permite divulgar as informações institucionais e os locais da atividade sem expor CPF, residência do voluntário ou contato reservado.</p>
+<p><strong>Figura 6 –</strong> Componentes e interfaces</p>
+<p><a href="../assets/arquitetura/figura6%20componentes.png"><img alt="Componentes da web, API, banco, volume de arquivos e SMTP opcional ligados por suas interfaces." src="../assets/arquitetura/figura6%20componentes.png" /></a></p>
+<p>Fonte — Docker Compose e código da aplicação. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/compose.yml">Compose</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/app/main.py">FastAPI</a></p>
+<p>O SQLAlchemy mapeia <code>Usuario</code> com tabelas de especialização para voluntário e organização. Uma organização é ONG ou projeto social e pode possuir muitas vagas. Uma vaga tem ocorrências de início e fim e admite os estados <code>RASCUNHO</code>, <code>ABERTA</code>, <code>ENCERRADA</code> e <code>SUSPENSA</code>. Uma candidatura possui estado <code>PENDENTE</code>, <code>ACEITA</code>, <code>RECUSADA</code> ou <code>CANCELADA</code>.</p>
+<p><code>Candidatura</code> relaciona voluntário e vaga por um par único. A vaga registra a especificação dos documentos exigidos. <code>DocumentoCandidatura</code> guarda os metadados e a referência ao arquivo enviado. <code>ParticipacaoValidada</code> registra as horas por candidatura e ocorrência. <code>VagaSalva</code> guarda os favoritos do titular. As causas vinculam perfis e vagas; a disponibilidade do perfil é utilizada nas recomendações. O compromisso agendado deriva da candidatura e da ocorrência. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea/src/backend/migrations/versions">Modelos e migrações</a></p>
+<p><strong>Figura 7 –</strong> Entidades do domínio da candidatura</p>
+<p><a href="../assets/arquitetura/figura7%20classes.png"><img alt="Relações de usuário, organização, voluntário, vaga, ocorrência, candidatura, anexo, favorito e horas validadas." src="../assets/arquitetura/figura7%20classes.png" /></a></p>
+<p>Fonte — Modelos SQLAlchemy e migrações. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea/src/backend/migrations/versions">Esquema versionado</a></p>
+<h3 id="26-visao-de-implantacao">2.6 Visão de implantação<a class="headerlink" href="#26-visao-de-implantacao" title="Permanent link">&para;</a></h3>
+<p>O <code>compose.yml</code> provisiona <code>web</code> (Nginx), <code>api</code> (FastAPI/Uvicorn) e <code>db</code> (MySQL 8.4). Nginx e API têm portas locais no host. MySQL fica na rede interna do Docker. A API executa <code>alembic upgrade head</code> na inicialização, e a migração de referência é <code>0018_moderacao_voluntarios</code>. Os volumes <code>mysql_data</code> e <code>media_data</code> persistem dados e arquivos. A documentação do GitHub Pages é publicada pelo workflow da branch <code>docs</code>. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/compose.yml">Compose</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea/src/backend/migrations/versions">Migrações</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/da90b60/.github/workflows/ci.yml">Workflow do Pages</a></p>
+<p><strong>Figura 8 –</strong> Implantação de referência</p>
+<p><a href="../assets/arquitetura/figura8%20implantacao.png"><img alt="Implantação com contêineres web, API e MySQL, volumes, SMTP opcional e documentação no GitHub Pages." src="../assets/arquitetura/figura8%20implantacao.png" /></a></p>
+<p>Fonte — Arquivos de infraestrutura versionados. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/compose.yml">Compose</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/infra/nginx/default.conf">Nginx</a></p>
+<p>O túnel Cloudflare aparece no planejamento como opção de exposição externa, configurada fora do Compose. SMTP também depende da configuração do ambiente. O desenho comprova a composição versionada e usada no CI. A operação pública depende do ambiente de hospedagem. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/README.md">README</a></p>
+<p>O <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/.github/workflows/backend.yml">workflow de integração</a> roda Ruff, migrações e pytest com MySQL 8.4. Em paralelo, valida lint, testes e build do frontend. O job de sistema usa Playwright/Chromium com a aplicação em Docker Compose e arquiva o relatório e as capturas. O CI de 02/12 aprovou <strong>801 testes de backend, 330 de frontend e 21 de navegador</strong>. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921">Execução do merge</a></p>
+<h3 id="27-restricoes-adicionais">2.7 Restrições adicionais<a class="headerlink" href="#27-restricoes-adicionais" title="Permanent link">&para;</a></h3>
+<p>A API autoriza pelo perfil autenticado e pela titularidade do recurso. Os contratos públicos preservam contato reservado, CPF, residência e dados de acesso. A organização titular e o próprio voluntário podem baixar os documentos que pertencem à candidatura. A administração verifica denúncias em rotas próprias. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/candidaturas/test_triagem_documentos.py">Testes de triagem</a></p>
+<p>No cliente, a sessão por aba permite manter contas distintas. A troca de senha do voluntário incrementa a versão da sessão e exige nova autenticação. Nginx limita tentativas de login, de troca e de acesso institucional a recursos de moderação. As respostas de sessão, agenda e anexos privados usam cabeçalhos que evitam cache. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/infra/nginx/default.conf">Nginx</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/app/main.py">Aplicação FastAPI</a></p>
+<p>Novos cadastros institucionais recebem aprovação automática. O fluxo administrativo completo de homologação continua previsto no RF24. A moderação usa decisões registradas, suspensão e análise de recurso. O acesso institucional restrito permite consultar a própria decisão e enviar recurso. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/README.md">README</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">PR #122</a></p>
+<p><strong>Quadro 8 –</strong> Evidência de qualidade</p>
+<table>
+<thead>
+<tr>
+<th><strong>Qualidade</strong></th>
+<th><strong>Mecanismo ou dado observado</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Usabilidade</td>
+<td>Busca e candidatura concluídas sem instruções em 67,15 s por um participante. <a href="../testes/usabilidade/">CT07</a></td>
+</tr>
+<tr>
+<td>Responsividade e acessibilidade</td>
+<td>Playwright e axe-core em cenários selecionados, incluindo login em 360, 768 e 1280 px e estados de erro/carregamento. <a href="../testes/sistema/#execucao-da-developer">Sistema</a></td>
+</tr>
+<tr>
+<td>Segurança</td>
+<td>JWT com expiração, hash Argon2, autorização por perfil e propriedade, validação dos anexos e limites do proxy. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/infra/nginx/default.conf">Nginx</a> · <a href="../testes/#rastreabilidade-do-roteiro-ct01-a-ct14">Matriz CT01–CT14</a></td>
+</tr>
+<tr>
+<td>Consistência</td>
+<td>Transações, restrições no banco, rollback e cenários concorrentes no MySQL. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/candidaturas/test_atomicidade_conflitos.py">Testes de atomicidade</a></td>
+</tr>
+<tr>
+<td>Desempenho</td>
+<td>Catálogo paginado e e-mail agendado após a confirmação da inscrição. MR03 permanece sem ensaio de carga.</td>
+</tr>
+<tr>
+<td>Manutenibilidade e portabilidade</td>
+<td>Imagens Docker, esquema versionado, Ruff/Oxlint e cobertura de linhas do backend de 94,98% no CI. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921">CI</a></td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Código e evidências do incremento em 02/12.</p>
+<p><strong>Quadro 9 –</strong> Matriz de permissões do incremento</p>
+<table>
+<thead>
+<tr>
+<th><strong>Funcionalidade</strong></th>
+<th><strong>Visitante</strong></th>
+<th><strong>Voluntário</strong></th>
+<th><strong>Organização</strong></th>
+<th><strong>Administrador</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catálogo e perfis públicos</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Cadastro</td>
+<td>Sim</td>
+<td>—</td>
+<td>—</td>
+<td>Gestão de cadastros</td>
+</tr>
+<tr>
+<td>Perfil da conta</td>
+<td>—</td>
+<td>Próprio</td>
+<td>Próprio</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Publicação e gestão</td>
+<td>—</td>
+<td>—</td>
+<td>Próprias vagas</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Candidatura, histórico, favoritos e agenda</td>
+<td>—</td>
+<td>Próprios</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Triagem e validação de horas</td>
+<td>—</td>
+<td>—</td>
+<td>Próprias vagas</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Documentos de candidatura</td>
+<td>—</td>
+<td>Próprios</td>
+<td>Próprias vagas</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Contato reservado após aceite</td>
+<td>—</td>
+<td>Da vaga</td>
+<td>Do candidato</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Denúncia</td>
+<td>—</td>
+<td>Vaga</td>
+<td>Vaga e candidatos das próprias vagas</td>
+<td>Análise</td>
+</tr>
+<tr>
+<td>Decisão e recurso</td>
+<td>—</td>
+<td>Recurso próprio</td>
+<td>Recurso próprio</td>
+<td>Decisão e análise</td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Dependências e rotas da aplicação. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/app/main.py">Código da API</a></p>
+<h2 id="referencias">REFERÊNCIAS<a class="headerlink" href="#referencias" title="Permanent link">&para;</a></h2>
+<p>ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. <strong>NBR 14724</strong>: informação e documentação: trabalhos acadêmicos: apresentação. Rio de Janeiro: ABNT, 2011.</p>
+<p>ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. <strong>NBR 6023</strong>: informação e documentação: referências: elaboração. Rio de Janeiro: ABNT, 2018.</p>
+<p>ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. <strong>NBR 10520</strong>: informação e documentação: citações em documentos: apresentação. Rio de Janeiro: ABNT, 2023.</p>
+<p>BASS, Len; CLEMENTS, Paul; KAZMAN, Rick. <strong>Software architecture in practice</strong>. 4. ed. Boston: Addison-Wesley, 2021.</p>
+<p>BRASIL. <strong>Lei nº 13.709, de 14 de agosto de 2018</strong>. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm</a>. Acesso em: 5 out. 2026.</p>
+<p>CLOUDFLARE. <strong>Cloudflare Tunnel</strong>. [S. l.]: Cloudflare, 2026. Disponível em: <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/">https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/</a>. Acesso em: 6 out. 2026.</p>
+<p>CONVENTIONAL COMMITS. <strong>Conventional Commits 1.0.0</strong>. [S. l.], 2019. Disponível em: <a href="https://www.conventionalcommits.org/pt-br/v1.0.0/">https://www.conventionalcommits.org/pt-br/v1.0.0/</a>. Acesso em: 5 out. 2026.</p>
+<p>DOCKER. <strong>Docker documentation</strong>. [S. l.]: Docker Inc., 2026. Disponível em: <a href="https://docs.docker.com/">https://docs.docker.com/</a>. Acesso em: 5 out. 2026.</p>
+<p>FASTAPI. <strong>FastAPI documentation</strong>. [S. l.], 2026. Disponível em: <a href="https://fastapi.tiangolo.com/">https://fastapi.tiangolo.com/</a>. Acesso em: 5 out. 2026.</p>
+<p>FIELDING, Roy Thomas. <strong>Architectural styles and the design of network-based software architectures</strong>. 2000. Tese (Doutorado em Information and Computer Science) – University of California, Irvine, 2000.</p>
+<p>FOWLER, Martin. <strong>Patterns of enterprise application architecture</strong>. Boston: Addison-Wesley, 2002.</p>
+<p>GRUPO GOSLING. <strong>VolunJá</strong>: visão do produto e do projeto. Versão 0.5. Brasília, 2026. Documento da disciplina Métodos de Desenvolvimento de Software.</p>
+<p>INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. <strong>ISO/IEC 25010</strong>: systems and software engineering: systems and software quality requirements and evaluation (SQuaRE): system and software quality models. Geneva: ISO, 2011.</p>
+<p>KRUCHTEN, Philippe B. The 4+1 view model of architecture. <strong>IEEE Software</strong>, Los Alamitos, v. 12, n. 6, p. 42-50, nov. 1995.</p>
+<p>MYSQL. <strong>MySQL 8.4 reference manual</strong>. [S. l.]: Oracle, 2026. Disponível em: <a href="https://dev.mysql.com/doc/refman/8.4/en/">https://dev.mysql.com/doc/refman/8.4/en/</a>. Acesso em: 5 out. 2026.</p>
+<p>OBJECT MANAGEMENT GROUP. <strong>OMG Unified Modeling Language (OMG UML)</strong>: version 2.5.1. Needham: OMG, 2017. Disponível em: <a href="https://www.omg.org/spec/UML/2.5.1/">https://www.omg.org/spec/UML/2.5.1/</a>. Acesso em: 5 out. 2026.</p>
+<p>OPENAPI INITIATIVE. <strong>OpenAPI specification</strong>: version 3.1.0. [S. l.], 2021. Disponível em: <a href="https://spec.openapis.org/oas/v3.1.0">https://spec.openapis.org/oas/v3.1.0</a>. Acesso em: 5 out. 2026.</p>
+<p>PRESSMAN, Roger S.; MAXIM, Bruce R. <strong>Engenharia de software</strong>: uma abordagem profissional. 8. ed. Porto Alegre: AMGH, 2016.</p>
+<p>REACT. <strong>React documentation</strong>. [S. l.]: Meta Open Source, 2026. Disponível em: <a href="https://react.dev/">https://react.dev/</a>. Acesso em: 5 out. 2026.</p>
+<p>SOMMERVILLE, Ian. <strong>Engenharia de software</strong>. 10. ed. São Paulo: Pearson, 2018.</p>
+<p>SQLALCHEMY. <strong>SQLAlchemy 2.0 documentation</strong>. [S. l.], 2026. Disponível em: <a href="https://docs.sqlalchemy.org/en/20/">https://docs.sqlalchemy.org/en/20/</a>. Acesso em: 5 out. 2026.</p>
+<p>VAN ROSSUM, Guido; WARSAW, Barry; COGHLAN, Alyssa. <strong>PEP 8</strong>: style guide for Python code. [S. l.]: Python Software Foundation, 2001. Disponível em: <a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>. Acesso em: 5 out. 2026.</p>
+<p>W3C. <strong>Web Content Accessibility Guidelines (WCAG) 2.1</strong>. [S. l.]: W3C, 2018. Disponível em: <a href="https://www.w3.org/TR/WCAG21/">https://www.w3.org/TR/WCAG21/</a>. Acesso em: 5 out. 2026.</p>
+<h2 id="apendice-a-padroes-de-codificacao-e-de-versionamento">APÊNDICE A – PADRÕES DE CODIFICAÇÃO E DE VERSIONAMENTO<a class="headerlink" href="#apendice-a-padroes-de-codificacao-e-de-versionamento" title="Permanent link">&para;</a></h2>
+<p>Este apêndice detalha os padrões referidos na meta MR04 e no requisito RNF07 (DV, Tabela 6). O cumprimento dos padrões é verificado automaticamente na integração contínua e na revisão dos <em>pull requests</em>, como parte do conceito de pronto (DV, seção 3.3). O Quadro 10 resume as convenções de nomenclatura.</p>
+<p><strong>Quadro 10 –</strong> Convenções de nomenclatura</p>
+<table>
+<thead>
+<tr>
+<th><strong>Elemento</strong></th>
+<th><strong>Python (<em>back-end</em>)</strong></th>
+<th><strong>JavaScript (<em>front-end</em>)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Arquivos</strong></td>
+<td><em>snake_case</em> (models.py, vaga_utils.py)</td>
+<td><em>camelCase</em> (vagaService.js); componentes em <em>PascalCase</em> (VagaCard.jsx)</td>
+</tr>
+<tr>
+<td><strong>Classes e componentes</strong></td>
+<td><em>PascalCase</em> (VagaService, VagaCreate)</td>
+<td><em>PascalCase</em> (VagaCard, FiltroVagas)</td>
+</tr>
+<tr>
+<td><strong>Funções e variáveis</strong></td>
+<td><em>snake_case</em> (listar_vagas)</td>
+<td><em>camelCase</em> (listarVagas)</td>
+</tr>
+<tr>
+<td><strong>Constantes</strong></td>
+<td><em>UPPER_SNAKE_CASE</em> (TAMANHO_MAXIMO_ARQUIVO)</td>
+<td><em>UPPER_SNAKE_CASE</em> (API_URL)</td>
+</tr>
+<tr>
+<td><strong><em>Hooks</em></strong></td>
+<td>—</td>
+<td>Prefixo use (useAuth, useVagas)</td>
+</tr>
+<tr>
+<td><strong>Idioma dos nomes</strong></td>
+<td>Termos de domínio em português, sem acentos (vaga, candidatura); termos técnicos em inglês (<em>Service</em>, <em>Repository</em>, Schema)</td>
+<td>Mesmo critério do <em>back-end</em></td>
+</tr>
+</tbody>
+</table>
+<p>Fonte — Elaborado pela equipe Gosling (2026).</p>
+<h3 id="a1-back-end-python">A.1 <em>Back-end</em> (Python)<a class="headerlink" href="#a1-back-end-python" title="Permanent link">&para;</a></h3>
+<p>No <em>back-end</em>, adotam-se os seguintes padrões:</p>
+<ol>
+<li>
+<p>estilo PEP 8 (Van Rossum; Warsaw; Coghlan, 2001), verificado e formatado pelo Ruff, com linhas de até 88 caracteres;</p>
+</li>
+<li>
+<p>anotações de tipo obrigatórias em funções públicas; schemas Pydantic validam contratos de entrada e saída;</p>
+</li>
+<li>
+<p>módulos de domínio separam rotas, schemas, lógica e persistência. Alguns organizam fluxos específicos em arquivos como gestao.py e rascunhos.py;</p>
+</li>
+<li>
+<p>tratadores comuns e regras das rotas padronizam respostas de erro, inclusive códigos de negócio em conflitos de candidatura;</p>
+</li>
+<li>
+<p>testes com pytest na pasta tests, espelhando a estrutura dos módulos, com nomes no formato test_&lt;comportamento_esperado&gt;;</p>
+</li>
+<li>
+<p>configurações e segredos ficam apenas em variáveis de ambiente: o arquivo .env não é versionado, e o arquivo .env.example documenta as variáveis necessárias.</p>
+</li>
+</ol>
+<h3 id="a2-front-end-javascript-e-react">A.2 <em>Front-end</em> (JavaScript e React)<a class="headerlink" href="#a2-front-end-javascript-e-react" title="Permanent link">&para;</a></h3>
+<p>No <em>front-end</em>, adotam-se os seguintes padrões:</p>
+<ol>
+<li>
+<p>Oxlint está configurado no comando de lint do frontend;</p>
+</li>
+<li>
+<p>apenas componentes funcionais com <em>hooks</em>, com um componente por arquivo;</p>
+</li>
+<li>
+<p>chamadas à API feitas somente pelos módulos da pasta <em>services</em>, nunca diretamente nos componentes;</p>
+</li>
+<li>
+<p>estilos CSS por componentes e páginas, com regras compartilhadas da interface;</p>
+</li>
+<li>
+<p>acessibilidade: elementos HTML semânticos, rótulos em todos os campos, textos alternativos em imagens, foco visível e navegação por teclado;</p>
+</li>
+<li>
+<p>testes com Vitest e React Testing Library no mesmo diretório do componente, como VagaCard.test.jsx.</p>
+</li>
+</ol>
+<h3 id="a3-api-rest-e-banco-de-dados">A.3 API REST e banco de dados<a class="headerlink" href="#a3-api-rest-e-banco-de-dados" title="Permanent link">&para;</a></h3>
+<p>Na API e no banco de dados, adotam-se as seguintes convenções:</p>
+<ol>
+<li>
+<p>recursos nomeados no plural e em português (/vagas, /candidaturas), com o prefixo /api/v1;</p>
+</li>
+<li>
+<p>métodos HTTP com a semântica padrão: GET consulta, POST cria, PUT substitui, PATCH altera parcialmente e DELETE remove;</p>
+</li>
+<li>
+<p>JSON com chaves em <em>snake_case</em> e datas no padrão ISO 8601; listas paginadas conforme o recurso e respostas de erro no campo detail;</p>
+</li>
+<li>
+<p>tabelas em <em>snake_case</em> e no plural (vagas, candidaturas), com chave primária id, chaves estrangeiras no formato &lt;entidade&gt;_id e colunas de auditoria criado_em e atualizado_em;</p>
+</li>
+<li>
+<p>toda alteração no esquema do banco de dados é feita por migração do Alembic, versionada no Git; o banco nunca é alterado manualmente.</p>
+</li>
+</ol>
+<h3 id="a4-versionamento">A.4 Versionamento<a class="headerlink" href="#a4-versionamento" title="Permanent link">&para;</a></h3>
+<p>No versionamento do código, adotam-se as seguintes regras:</p>
+<ol>
+<li>
+<p><em>branches</em>: main (versão estável), developer (integração) e <em>branches</em> de trabalho criadas a partir da developer — feature/&lt;cenário&gt;-&lt;descrição&gt; (por exemplo, feature/cn06-candidatura), fix/&lt;descrição&gt; e docs/&lt;descrição&gt;;</p>
+</li>
+<li>
+<p>mensagens de <em>commit</em> no padrão Conventional Commits (Conventional Commits, 2019), no formato &lt;tipo&gt;(&lt;escopo&gt;): &lt;descrição&gt;, com os tipos feat, fix, docs, test, refactor, style e chore — por exemplo, feat(candidaturas): valida documentos exigidos;</p>
+</li>
+<li>
+<p>toda alteração entra na developer por <em>pull request</em> revisado por, no mínimo, um integrante, com <em>lint</em> e testes aprovados;</p>
+</li>
+<li>
+<p>a main é a branch prevista para releases revisadas. Até 02/12 a integração permanece na developer, e a documentação tem publicação própria pela docs.</p>
+</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar ao topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.top", "toc.integrate", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

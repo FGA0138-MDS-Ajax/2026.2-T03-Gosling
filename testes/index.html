@@ -1,0 +1,1409 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação do produto e do projeto VolunJá, desenvolvido na disciplina MDS em 2026.2.">
+      
+      
+      
+        <link rel="canonical" href="https://fga0138-mds-ajax.github.io/2026.2-T03-Gosling/testes/">
+      
+      
+        <link rel="prev" href="../arquitetura/">
+      
+      
+        <link rel="next" href="autenticacao/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Plano e cobertura - VolunJá — Grupo Gosling</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#execucao-e-evidencias-de-testes" class="md-skip">
+          Ir para o conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="VolunJá — Grupo Gosling" class="md-header__button md-logo" aria-label="VolunJá — Grupo Gosling" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            VolunJá — Grupo Gosling
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Plano e cobertura
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando a pesquisa
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FGA0138-MDS-Ajax/2026.2-T03-Gosling
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="VolunJá — Grupo Gosling" class="md-nav__button md-logo" aria-label="VolunJá — Grupo Gosling" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    VolunJá — Grupo Gosling
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FGA0138-MDS-Ajax/2026.2-T03-Gosling
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atas de Reunião
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Atas de Reunião
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atas-reuniao/ata-reuniao-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ata 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atas-reuniao/ata-reuniao-2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ata 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Documentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vis%C3%A3o/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documento de Visão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documento de Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testes de Software
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Testes de Software
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plano e cobertura
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plano e cobertura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#relatorios-e-prints-por-entrega" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relatórios e prints por entrega
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#escopo-e-ambientes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Escopo e ambientes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resultados-historicos-nas-prs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resultados históricos nas PRs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validacao-das-correcoes-da-pr-88" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validação das correções da PR 88
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rastreabilidade-do-roteiro-ct01-a-ct14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rastreabilidade do roteiro CT01 a CT14
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-executar-e-registrar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como executar e registrar
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="autenticacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autenticação e acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="cadastros-perfis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cadastros e perfis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="vagas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publicação e gestão de vagas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="regressoes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Regressões da revisão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sistema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testes de sistema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="usabilidade/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usabilidade com participante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="evidencias-prs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidências visuais das PRs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acompanhamento
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Acompanhamento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sprints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sprints e métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debitos-tecnicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Débitos técnicos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inspecao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tratamento da inspeção
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="execucao-e-evidencias-de-testes">Execução e evidências de testes<a class="headerlink" href="#execucao-e-evidencias-de-testes" title="Permanent link">&para;</a></h1>
+<p>Relatório atualizado em <strong>02/12/2026</strong> com a <code>developer</code> no commit <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/0e6deea19e9b5b270fc05b87ebebbd56a5561e49"><code>0e6deea</code></a>. A <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921">execução de integração</a> aprovou <strong>801 testes de backend no MySQL 8.4</strong>, <strong>330 de frontend</strong> e <strong>21 de sistema</strong>. A cobertura de linhas do backend foi de <strong>94,98%</strong> (4.690 de 4.938 linhas), conforme o XML publicado pelo CI.</p>
+<p>O <a href="#rastreabilidade-do-roteiro-ct01-a-ct14">roteiro CT01–CT14</a> liga o resultado conhecido de cada caso à evidência de API, navegador ou observação manual. O CT07 teve uma primeira sessão acompanhada, com uma candidatura concluída em <strong>67,15 s</strong>. <a href="usabilidade/">Relatório de usabilidade</a></p>
+<h2 id="relatorios-e-prints-por-entrega">Relatórios e prints por entrega<a class="headerlink" href="#relatorios-e-prints-por-entrega" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Relatório</th>
+<th>Roteiro e evidências disponíveis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="autenticacao/">Autenticação e acesso</a></td>
+<td>Login/JWT, segurança, três perfis e prints das PRs #57/#59.</td>
+</tr>
+<tr>
+<td><a href="cadastros-perfis/">Cadastros e perfis</a></td>
+<td>Backend, cadastro da ONG, consulta/salvamento/recarga do perfil e integração do voluntário; PRs #65/#67/#69/#72.</td>
+</tr>
+<tr>
+<td><a href="vagas/">Publicação e gestão de vagas</a></td>
+<td>Publicação, painel, edição, encerramento e proteção de horários, com as evidências da integração com MySQL.</td>
+</tr>
+<tr>
+<td><a href="regressoes/">Regressões da revisão</a></td>
+<td>Defeitos de sessão/mídia, reparos, resultados finais e prints históricos da #88.</td>
+</tr>
+<tr>
+<td><a href="sistema/">Testes de sistema</a></td>
+<td>Os 21 cenários da developer e o histórico dos 8 cenários da execução de 20/11.</td>
+</tr>
+<tr>
+<td><a href="evidencias-prs/">Evidências visuais das PRs</a></td>
+<td>116 capturas com legenda e fonte, incluindo anexos de reviews e da conversa das PRs.</td>
+</tr>
+<tr>
+<td><a href="usabilidade/">Usabilidade com participante</a></td>
+<td>Protocolo, tempo observado, captura do cronômetro e interpretação da M6.</td>
+</tr>
+</tbody>
+</table>
+<p>As imagens foram incorporadas ao repositório e podem ser ampliadas por clique. Cada legenda informa a origem. As contagens do print, da descrição da PR e do CI são diferenciadas quando representam execuções distintas.</p>
+<p><a href="sistema/"><img alt="Relatório Playwright do CI com oito testes de sistema aprovados" height="1000" loading="lazy" src="../assets/testes/sistema-fe69315/relatorio-playwright.png" width="1280" /></a></p>
+<p><em>Relatório de testes de sistema do commit fe69315. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519">GitHub Actions</a>. <a href="sistema/">Abrir roteiro e capturas</a>.</em></p>
+<h2 id="escopo-e-ambientes">Escopo e ambientes<a class="headerlink" href="#escopo-e-ambientes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Camada / nível</th>
+<th>Ferramentas e ambiente</th>
+<th>O que é verificado</th>
+<th>Responsabilidade e momento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backend, unidade/contrato</td>
+<td>pytest; testes de serviços, schemas e rotas, com dublês quando necessário</td>
+<td>Validações, autenticação, respostas e erros isolados</td>
+<td>Autor da funcionalidade durante a implementação; outro integrante revisa a PR.</td>
+</tr>
+<tr>
+<td>Backend, integração</td>
+<td>pytest, SQLAlchemy e banco de teste; SQLite local ou MySQL 8.4 migrado</td>
+<td>Persistência, transações, autenticação, perfis e isolamento nos testes que realmente utilizam o banco</td>
+<td>Autor e qualidade antes do merge; o job <code>backend</code> executa no MySQL. A suíte inclui listagem, edição e concorrência de RF09/RF10.</td>
+</tr>
+<tr>
+<td>Frontend, componente/integração</td>
+<td>Vitest e React Testing Library, em jsdom</td>
+<td>Formulários, navegação, sessão, carregamento, erros e integração com serviços simulados</td>
+<td>Autor antes da PR; job <code>frontend</code> no CI. API simulada neste nível não comprova persistência.</td>
+</tr>
+<tr>
+<td>Sistema</td>
+<td>Playwright/Chromium contra o sistema em Docker Compose: React, Nginx, FastAPI e MySQL</td>
+<td>Login, cadastro/perfis, busca, vagas, sessões, favoritos, notificações, moderação, triagem, indicadores e troca de senha</td>
+<td>Autor e qualidade por incremento; job <code>fluxo-autenticacao</code> após backend/frontend. Algumas requisições de login usam a API direta para isolar cenários; o limite real do proxy tem teste próprio.</td>
+</tr>
+<tr>
+<td>Acessibilidade e responsividade</td>
+<td>axe-core, teclado e viewports de 360, 768 e 1280 px</td>
+<td>Violações automatizáveis e comportamento dos fluxos inspecionados</td>
+<td>Durante os testes de sistema; não comprova conformidade integral de todas as páginas.</td>
+</tr>
+<tr>
+<td>Usabilidade com participantes</td>
+<td>Roteiro de tarefas e registro da métrica M6</td>
+<td>Se pessoas concluem busca/candidatura sem treinamento, com sucesso ≥ 80%</td>
+<td>Equipe de UX/qualidade. Primeira observação registrada com um participante.</td>
+</tr>
+</tbody>
+</table>
+<p>O <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/.github/workflows/backend.yml">workflow versionado</a> mantém os três jobs. Os artefatos previstos são <code>cobertura-backend</code> (<code>coverage.xml</code>) e <code>evidencias-autenticacao</code> (<code>test-results</code> e <code>playwright-report</code>). O nome do último job é histórico: a suíte percorre catálogo, candidatura, vagas e os demais fluxos descritos em <a href="sistema/#execucao-da-developer">Sistema</a>.</p>
+<h2 id="resultados-historicos-nas-prs">Resultados históricos nas PRs<a class="headerlink" href="#resultados-historicos-nas-prs" title="Permanent link">&para;</a></h2>
+<p>Os números abaixo são os resultados <strong>relatados nas respectivas PRs</strong>, com os escopos e datas de cada entrega. Não devem ser somados nem apresentados como execuções realizadas no encerramento das sprints anteriores. O relatório atual recupera essas evidências; não cria relatórios contemporâneos que não existiam.</p>
+<table>
+<thead>
+<tr>
+<th>PR e momento de integração</th>
+<th>Resultado informado / evidência</th>
+<th>Relação com as sprints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/57">#57</a> · 02/11</td>
+<td>62 testes de backend, cobertura de 99,63%; 31 de frontend; 4 de sistema com Docker/navegador; prints na PR. Os 5 testes de hash são subconjunto da validação descrita.</td>
+<td>Sprint 7, entrega de autenticação originalmente prevista na 6.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/59">#59</a> · 02/11</td>
+<td>33 testes de frontend, lint/build e prints; inclui acesso ao cadastro, teclado, restauração e logout da ONG.</td>
+<td>Sprint 7.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/61">#61</a> · 03/11</td>
+<td>39 testes de frontend no total, incluindo 6 do login de projeto social.</td>
+<td>Sprint 7.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/65">#65</a> · 09/11</td>
+<td>113 testes de backend; cobertura aproximada de 90,8%; migração e MySQL relatados como verificados.</td>
+<td>Sprint 8; cadastro e perfil institucional.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/69">#69</a> · 09/11</td>
+<td>Testes de frontend, lint/build, consulta/edição com API real e persistência após recarga, com imagens na PR.</td>
+<td>Sprint 8.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/72">#72</a> · 11/11</td>
+<td>218 testes de backend, 87,84% de cobertura; 99 de frontend; integração de cadastro/perfil. Merge desta PR em <code>test/fluxos-isolamento</code>.</td>
+<td>Sprint 9; consolidação posterior na <code>developer</code> pela #68.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/68">#68</a> · 13/11</td>
+<td>283 testes de backend, 88,90% de cobertura; 140 de frontend; 7 de navegador contra Docker/MySQL. A <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/43507230528">execução do commit final</a> concluiu com sucesso.</td>
+<td>Sprint 9; publicação e integração de cadastro/perfil.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/88">#88</a> · aberta em 16/11, encerrada sem merge na consulta de 20/11</td>
+<td>A descrição original registrava 341 testes de backend, 89,73% de cobertura, 169 de frontend e 8 Playwright. A contagem mudou após integração da <code>developer</code> e os reparos de revisão.</td>
+<td>Sprint 9/10; evidência do commit da branch, sem comprovação de integração na <code>developer</code>. Resultado abaixo.</td>
+</tr>
+</tbody>
+</table>
+<p>| <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/98">#98</a> · 25/11 | 478 testes de backend e 226 de frontend relatados em execução local, mais CI aprovado em MySQL. Reúne candidatura, comprovante, agenda e conflito. | Sprint 11. |
+| <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/110">#110</a> · 27/11 | Edição e encerramento com teste manual no Compose e disputas reais com MySQL. | Sprint 11. |
+| <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/112">#112</a> · 29/11 | 639 testes no MySQL (93,65%), 269 de frontend e 13 de sistema no CI da PR. | Sprint 11, atomicidade e conflito. |
+| <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/114">#114</a> a <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/120">#120</a> · 01/12 | Integração da busca, projeto social, moderação, indicadores e QA. No CI da #119, 783 testes no MySQL (94,80%), 311 de frontend e 20 de sistema. | Sprint 11. |
+| <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/121">#121</a> · 01/12 | Oito testes focados de troca de senha da API e um de navegador na rodada anexada. | Sprint 11. |
+| <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">#122</a> · 02/12 | Correções de candidatura, agenda, triagem e moderação de voluntários. No CI do merge, 801/330/21 testes aprovados (API/frontend/sistema). | Após a janela da Sprint 11. |</p>
+<p>Os relatórios em PDF de <a href="../TESTS_REFERENTES_A_JWT.pdf">JWT</a>, <a href="../TESTES_REFERENTES_A_VOLUNTARIOS.pdf">cadastro de voluntários</a> e <a href="../Documenta%C3%A7%C3%A3o%20de%20Testes%20-%20Issue%20%2320%20%28Volunj%C3%A1%20API%29.pdf">perfil — issue #20</a> também existem. Parte deles descreve módulos legados ou contratos anteriores; são evidência histórica e precisam ser lidos junto ao código da aplicação ativa, sem assumir que validam os endpoints atuais.</p>
+<p>Na #68, os prints exibem 246 testes de backend/88,75% de cobertura e 129 de frontend, enquanto a descrição final relata 283/140 e o CI final registra 307/140. A <a href="vagas/#execucoes-e-versoes-das-evidencias">conferência por execução</a> apresenta cada fonte separadamente.</p>
+<h2 id="validacao-das-correcoes-da-pr-88">Validação das correções da PR 88<a class="headerlink" href="#validacao-das-correcoes-da-pr-88" title="Permanent link">&para;</a></h2>
+<p>Execução de <strong>20/11/2026</strong>, sobre o <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/fe69315">commit <code>fe69315</code></a>, após incorporar a <code>developer</code> no commit <code>4bc26f2</code>. Os ambientes foram separados: SQLite efêmero, banco <code>volunja_test</code> no MySQL 8.4 e sistema Docker para o navegador. Foram usados dados fictícios.</p>
+<table>
+<thead>
+<tr>
+<th>Verificação</th>
+<th>Resultado observado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backend com SQLite</td>
+<td><strong>391 aprovados</strong>, cobertura de <strong>90,50%</strong> de <code>app</code>.</td>
+</tr>
+<tr>
+<td>Backend com MySQL 8.4, após Alembic</td>
+<td><strong>391 aprovados</strong>, cobertura de <strong>90,50%</strong> de <code>app</code>.</td>
+</tr>
+<tr>
+<td>Frontend com Vitest</td>
+<td><strong>171 aprovados</strong>, em 16 arquivos.</td>
+</tr>
+<tr>
+<td>Playwright contra Docker/MySQL/Nginx</td>
+<td><strong>8 aprovados</strong>.</td>
+</tr>
+<tr>
+<td>Ruff, lint do frontend e build de produção</td>
+<td>Aprovados. Formatação dos arquivos de mídia novos/alterados conferida.</td>
+</tr>
+</tbody>
+</table>
+<p>O <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519">GitHub Actions do commit <code>fe69315</code></a> também concluiu com <strong>sucesso nos três jobs</strong>: <code>backend</code>, <code>frontend</code> e <code>fluxo-autenticacao</code>, incluindo migrações no MySQL e publicação dos artefatos de cobertura/navegação.</p>
+<p>A sessão temporária de uma segunda conta passou a preservar a sessão lembrada da primeira. O <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/frontend/src/services/sessionStore.test.js">teste de armazenamento</a> cobre persistência, expiração atualizada, logout e restauração em nova aba; o <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/frontend/e2e/integracao.spec.js">cenário Playwright</a> inclui login sem persistência em outra aba, recarga e logout sem apagar a conta lembrada.</p>
+<p>Os <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/backend/tests/vagas/test_limpeza_midia.py">testes de limpeza de mídia</a> verificam upload abandonado, upload recente, preservação de fotos em todos os estados da vaga, avatar e modelo vinculado, rollback da publicação, rejeição de imagem já removida, indisponibilidade do banco e retomada periódica após falha. A coleta verifica os vínculos a cada hora e remove somente uploads sem vínculo com mais de 24 horas. A coordenação atual considera o único worker da API.</p>
+<p>Em 20/11, a suíte de aprovação ainda simulava as consultas de RF09/RF10. A validação adicional com MySQL, fora daquela suíte, confirmou o problema:</p>
+<table>
+<thead>
+<tr>
+<th>Requisição no sistema isolado com MySQL migrado</th>
+<th>Esperado</th>
+<th>Observado em 20/11</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /api/v1/vagas</code>, ONG fictícia autenticada</td>
+<td>201</td>
+<td>201</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/organizacoes/me/vagas</code></td>
+<td>200 com lista</td>
+<td><strong>500</strong>; consulta depende de estruturas ausentes do esquema.</td>
+</tr>
+<tr>
+<td><code>PUT /api/v1/vagas/{id}</code>, com <code>estado_vaga=ENCERRADA</code></td>
+<td>Atualização válida conforme contrato acordado</td>
+<td><strong>500</strong>; coluna <code>estado_vaga</code> inexistente.</td>
+</tr>
+<tr>
+<td><code>PUT /api/v1/vagas/{id}</code>, alterando <code>data_inicio</code></td>
+<td>Validar encontros/candidaturas</td>
+<td><strong>500</strong>; tabela <code>candidaturas</code> inexistente.</td>
+</tr>
+</tbody>
+</table>
+<p>Os logs registraram os erros MySQL 1054 (<code>Unknown column 'estado_vaga'</code>) e 1146 (<code>Table 'volunja.candidaturas' doesn't exist</code>). O problema ficou registrado como <strong>DT01/DT02</strong>. A edição, o encerramento e a listagem foram corrigidos e validados depois na #110 e nas integrações de vagas da Sprint 11. <a href="vagas/#retorno-com-mysql-na-developer">Evidência da correção</a></p>
+<h2 id="rastreabilidade-do-roteiro-ct01-a-ct14">Rastreabilidade do roteiro CT01 a CT14<a class="headerlink" href="#rastreabilidade-do-roteiro-ct01-a-ct14" title="Permanent link">&para;</a></h2>
+<p>O nível da execução aparece junto ao resultado e à fonte. Os totais das suítes não indicam o número de ciclos de cada CT.</p>
+<table>
+<thead>
+<tr>
+<th>CT</th>
+<th>Resultado e nível</th>
+<th>Evidência</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CT01 · Cadastro de voluntário</td>
+<td><strong>Sistema.</strong> Cadastro em três etapas cria sessão. O perfil persistiu após recarregar e permaneceu isolado entre contas.</td>
+<td><a href="sistema/#execucao-da-developer">Sistema</a> e <a href="evidencias-prs/#pr-119">prints da #119</a>.</td>
+</tr>
+<tr>
+<td>CT02 · Publicação</td>
+<td><strong>Sistema.</strong> Vaga persistida e visível no catálogo. Validações por campo, carga decimal e múltiplos encontros.</td>
+<td><a href="sistema/#execucao-da-developer">Sistema</a> e <a href="vagas/">publicação</a>.</td>
+</tr>
+<tr>
+<td>CT03 · Busca com filtros</td>
+<td><strong>Sistema e integração.</strong> Navegação consulta a API real, combina causas e distância e restaura os filtros. A API cobre filtros de modalidade, local, período, carga e agenda.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/116">#116</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/vagas/test_busca_avancada.py">suíte da busca</a>.</td>
+</tr>
+<tr>
+<td>CT04 · Candidatura com documentos</td>
+<td><strong>Integração e sistema.</strong> API valida PDF/imagem, registra a candidatura e entrega comprovante privado. O fluxo de sistema cobre candidatura na triagem e nas notificações. A #122 descreve a conferência manual do download para triagem.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/98">#98</a>, <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/112">#112</a>, <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">#122</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/candidaturas/test_criar_candidatura.py">teste de criação</a>.</td>
+</tr>
+<tr>
+<td>CT05 · Triagem e conexão</td>
+<td><strong>Integração, sistema e conferência manual.</strong> Aceite altera capacidade. Contatos reservados são liberados aos dois lados depois do aceite e os documentos ficam restritos às partes.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/118">#118</a>, <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">#122</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/candidaturas/test_triagem_documentos.py">testes de triagem</a>.</td>
+</tr>
+<tr>
+<td>CT06 · Controle de acesso</td>
+<td><strong>Integração e sistema.</strong> Login e permissões por perfil, isolamento de dados privados, acesso restrito a anexos e decisões de moderação.</td>
+<td><a href="sistema/#execucao-da-developer">Sistema</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">#122</a>.</td>
+</tr>
+<tr>
+<td>CT07 · Usabilidade</td>
+<td><strong>Sistema, observação manual.</strong> O participante encontrou uma vaga e concluiu a candidatura sem instruções, em 67,15 s. Uma conclusão em uma tentativa.</td>
+<td><a href="usabilidade/">Relatório com cronômetro</a>.</td>
+</tr>
+<tr>
+<td>CT08 · Calendário</td>
+<td><strong>Integração e conferência manual.</strong> A agenda lista ocorrências de candidaturas pendentes/aceitas, preserva compromissos de vagas encerradas e representa dias sem atividades. A interface direciona ao dia do encontro.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/98">#98</a>, <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">#122</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/candidaturas/test_calendario_qa.py">testes da agenda</a>.</td>
+</tr>
+<tr>
+<td>CT09 · Conflito</td>
+<td><strong>Integração e componente.</strong> Sobreposição em qualquer encontro ativo retorna conflito com vaga e intervalo e preserva a agenda, sem nova candidatura, documento ou comprovante. A interface apresenta o conflito.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/98">#98</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/112">#112</a>.</td>
+</tr>
+<tr>
+<td>CT10 · Intervalos permitidos</td>
+<td><strong>Integração.</strong> Candidaturas em horários consecutivos foram aceitas. A suíte cobre sobreposição atravessando meia-noite e datas distintas.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/112">#112</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/candidaturas/test_atomicidade_conflitos.py">testes de conflitos</a>.</td>
+</tr>
+<tr>
+<td>CT11 · Liberação de horário</td>
+<td><strong>Integração.</strong> Recusa e cancelamento liberam o horário. O aceite mantém a ocupação da agenda.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/118">#118</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/indicadores/test_gestao_participacoes.py">testes da gestão</a>.</td>
+</tr>
+<tr>
+<td>CT12 · Candidaturas simultâneas</td>
+<td><strong>Integração MySQL 8.4.</strong> Disputas sobrepostas e duplicadas aceitam um registro. Horários consecutivos válidos podem coexistir. Falha controlada reverte banco e novos arquivos.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/112">#112</a> e <a href="evidencias-prs/#pr-112">captura da rodada concorrente</a>.</td>
+</tr>
+<tr>
+<td>CT13 · Proteção da agenda</td>
+<td><strong>Integração.</strong> A consulta retorna apenas compromissos do voluntário autenticado. Testes cobrem outro perfil e ausência de sessão.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/109">#109</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/src/backend/tests/candidaturas/test_calendario_qa.py">testes da agenda</a>.</td>
+</tr>
+<tr>
+<td>CT14 · Ocorrências e edição</td>
+<td><strong>Sistema, integração e conferência manual.</strong> Encontros inválidos são rejeitados. Atividades com candidaturas ativas têm horários bloqueados. MySQL cobre a disputa entre editar, encerrar e candidatar.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/110">#110</a>, <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/112">#112</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">#122</a>.</td>
+</tr>
+</tbody>
+</table>
+<p>A responsividade e a acessibilidade automatizada foram exercitadas nos estados de login, erro e carregamento e nos fluxos descritos em <a href="sistema/#execucao-da-developer">Sistema</a>. A observação do CT07 é a primeira coleta de M6. O RNF06 segue sem uma execução cronometrada da API com a massa e a carga previstas no DA.</p>
+<h2 id="como-executar-e-registrar">Como executar e registrar<a class="headerlink" href="#como-executar-e-registrar" title="Permanent link">&para;</a></h2>
+<p>No backend, após instalar <code>requirements-dev.txt</code>, os comandos usados são:</p>
+<pre><code class="language-powershell">python -m ruff check app tests migrations
+python -m pytest
+</code></pre>
+<p>Sem <code>TEST_DATABASE_URL</code>, os testes usam SQLite efêmero. Para a integração MySQL, usar <strong>um banco exclusivo de testes</strong>: definir <code>DATABASE_URL</code> e <code>TEST_DATABASE_URL</code> apontando para ele, aplicar <code>python -m alembic upgrade head</code> e executar pytest. O job <code>backend</code> configura esse ambiente automaticamente. Esses comandos não devem apontar para uma base de uso real.</p>
+<p>No frontend:</p>
+<pre><code class="language-powershell">npm ci
+npm run lint
+npm test
+npm run build
+</code></pre>
+<p>Para sistema, iniciar o Compose e criar as contas fictícias conforme o <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/README.md">README</a>, instalar o Chromium do Playwright e executar:</p>
+<pre><code class="language-powershell">$env:DEMO_PASSWORD = '&lt;senha das contas fictícias do seu ambiente&gt;'
+$env:E2E_BASE_URL = 'http://127.0.0.1:8080'
+npm run test:e2e
+</code></pre>
+<p>Na validação de 20/11 foi usado um projeto Compose isolado, porta web 8082 e MySQL de testes separado; isso não altera a porta padrão do projeto.</p>
+<p>Em cada execução futura, registrar sprint, commit, ambiente, comando, esperado/obtido, número de aprovados/falhos, CTs relacionados e link do CI/artefato. Se houver falha, abrir ou relacionar o defeito, registrar o reparo e a reexecução. Um check aprovado só sustenta os testes que efetivamente foram coletados e executados.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar ao topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.top", "toc.integrate", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

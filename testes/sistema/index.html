@@ -1,0 +1,1422 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação do produto e do projeto VolunJá, desenvolvido na disciplina MDS em 2026.2.">
+      
+      
+      
+        <link rel="canonical" href="https://fga0138-mds-ajax.github.io/2026.2-T03-Gosling/testes/sistema/">
+      
+      
+        <link rel="prev" href="../regressoes/">
+      
+      
+        <link rel="next" href="../usabilidade/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Testes de sistema - VolunJá — Grupo Gosling</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#testes-de-sistema" class="md-skip">
+          Ir para o conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="VolunJá — Grupo Gosling" class="md-header__button md-logo" aria-label="VolunJá — Grupo Gosling" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            VolunJá — Grupo Gosling
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Testes de sistema
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando a pesquisa
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FGA0138-MDS-Ajax/2026.2-T03-Gosling
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="VolunJá — Grupo Gosling" class="md-nav__button md-logo" aria-label="VolunJá — Grupo Gosling" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    VolunJá — Grupo Gosling
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FGA0138-MDS-Ajax/2026.2-T03-Gosling
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atas de Reunião
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Atas de Reunião
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../atas-reuniao/ata-reuniao-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ata 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../atas-reuniao/ata-reuniao-2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ata 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Documentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vis%C3%A3o/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documento de Visão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documento de Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testes de Software
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Testes de Software
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plano e cobertura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../autenticacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autenticação e acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cadastros-perfis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cadastros e perfis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vagas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publicação e gestão de vagas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../regressoes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Regressões da revisão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testes de sistema
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testes de sistema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#execucao-da-developer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execução da developer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#teste-com-participante" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Teste com participante
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execucao-historica-de-2011" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execução histórica de 20/11
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resultado-da-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resultado da execução
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ambiente-e-preparacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ambiente e preparação
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e2e01-responsividade-e-acessibilidade-do-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2E01 — Responsividade e acessibilidade do login
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e2e02-cadastro-acessivel-pelo-teclado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2E02 — Cadastro acessível pelo teclado
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e2e03-acesso-erros-e-tres-perfis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2E03 — Acesso, erros e três perfis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e2e04-limite-real-de-tentativas-no-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2E04 — Limite real de tentativas no proxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e2e05-telefone-e-regras-da-senha-no-cadastro-da-ong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2E05 — Telefone e regras da senha no cadastro da ONG
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e2e06-cadastro-perfil-persistencia-e-isolamento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2E06 — Cadastro, perfil, persistência e isolamento
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e2e07-contas-distintas-em-abas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2E07 — Contas distintas em abas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e2e08-publicacao-validacoes-e-encontros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2E08 — Publicação, validações e encontros
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relacao-com-a-implementacao-atual" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relação com a implementação atual
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usabilidade/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usabilidade com participante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evidencias-prs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidências visuais das PRs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acompanhamento
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Acompanhamento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sprints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sprints e métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../debitos-tecnicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Débitos técnicos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inspecao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tratamento da inspeção
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="testes-de-sistema">Testes de sistema<a class="headerlink" href="#testes-de-sistema" title="Permanent link">&para;</a></h1>
+<h2 id="execucao-da-developer">Execução da developer<a class="headerlink" href="#execucao-da-developer" title="Permanent link">&para;</a></h2>
+<p>O <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921">CI de 02/12/2026</a> validou a integração da <code>developer</code> no commit <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/0e6deea19e9b5b270fc05b87ebebbd56a5561e49"><code>0e6deea</code></a>. A suíte de sistema executou <strong>21 cenários Playwright</strong>, em aproximadamente <strong>2,1 min</strong>, com frontend, Nginx, FastAPI e MySQL 8.4 em Docker Compose. Os 21 cenários passaram. O <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921/artifacts/15567229331">artefato de navegação</a> fornece o relatório HTML e os anexos.</p>
+<table>
+<thead>
+<tr>
+<th>Cenários aprovados</th>
+<th>Roteiro e verificações</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Autenticação e acesso, 5</td>
+<td>Login nos tamanhos 360, 768 e 1280 px, cadastro pelo teclado no celular, carregamento/erros no login, acesso por perfil e limite do Nginx.</td>
+</tr>
+<tr>
+<td>Cadastro, perfil e sessão, 5</td>
+<td>Máscara e senha da ONG, cadastro de projeto social por CPF, perfil institucional público com dados privados separados, cadastro/perfil de dois voluntários, isolamento de sessões entre abas.</td>
+</tr>
+<tr>
+<td>Publicação, rascunho e mídia, 2</td>
+<td>Erros por campo, carga decimal, encontros e persistência. Salvar rascunho, retomar em duas abas, publicar e editar galeria/modelo.</td>
+</tr>
+<tr>
+<td>Busca e localização, 3</td>
+<td>Catálogo de causas compartilhado por ID, busca por causas/distância com restauração dos filtros, endereço da atividade separado da sede e da residência. A consulta de CEP usa respostas controladas.</td>
+</tr>
+<tr>
+<td>Favoritos, 2</td>
+<td>Persistência por conta entre telas/navegadores e importação opcional dos favoritos antigos pelo celular.</td>
+</tr>
+<tr>
+<td>Notificações, 1</td>
+<td>Uma candidatura gera aviso no sino da ONG. O teste verifica o contraste do contador.</td>
+</tr>
+<tr>
+<td>Moderação, 1</td>
+<td>Denúncia, decisão administrativa, bloqueio da organização, recurso e restabelecimento do acesso.</td>
+</tr>
+<tr>
+<td>Triagem e indicadores, 1</td>
+<td>Criar e aceitar candidatura, conferir capacidade, validar horas ao fim do encontro e observar painéis/histórico.</td>
+</tr>
+<tr>
+<td>Troca de senha, 1</td>
+<td>Atualizar pelo perfil, encerrar a sessão e autenticar com a nova senha.</td>
+</tr>
+</tbody>
+</table>
+<p>O <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/tree/0e6deea/src/frontend/e2e">código dos cenários</a> registra os passos e as asserções. Candidaturas simultâneas, falhas controladas de persistência, intervalos, proteção da agenda e autorização de downloads também foram testados na integração da API com MySQL. A conferência manual da #122 percorreu candidatura, agenda no dia do encontro, triagem com documentos, contato após o aceite e recurso de voluntário. A <a href="../#rastreabilidade-do-roteiro-ct01-a-ct14">matriz CT01–CT14</a> identifica o nível e a fonte de cada resultado. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">PR #122</a></p>
+<details class="note">
+<summary>Capturas da execução de 02/12</summary>
+<p><a href="../../assets/testes/sistema-0e6deea/importacao-salvos-mobile.png"><img alt="Importação opcional dos favoritos legados no celular" height="3979" loading="lazy" src="../../assets/testes/sistema-0e6deea/importacao-salvos-mobile.png" width="360" /></a></p>
+<p><em>Importação opcional dos favoritos legados no celular.</em></p>
+<p><a href="../../assets/testes/sistema-0e6deea/catalogo-compartilhado-perfil.png"><img alt="Interesses do perfil consultados com o catálogo compartilhado" height="1338" loading="lazy" src="../../assets/testes/sistema-0e6deea/catalogo-compartilhado-perfil.png" width="1280" /></a></p>
+<p><em>Interesses do perfil consultados com o catálogo compartilhado.</em></p>
+<p><a href="../../assets/testes/sistema-0e6deea/endereco-privado-mobile.png"><img alt="Endereço da atividade exibido no celular sem expor a residência do voluntário" height="857" loading="lazy" src="../../assets/testes/sistema-0e6deea/endereco-privado-mobile.png" width="390" /></a></p>
+<p><em>Endereço da atividade exibido no celular sem expor a residência do voluntário.</em></p>
+<p><a href="../../assets/testes/sistema-0e6deea/rascunhos-no-painel.png"><img alt="Painel da organização com o rascunho salvo e ação para retomar" height="720" loading="lazy" src="../../assets/testes/sistema-0e6deea/rascunhos-no-painel.png" width="1280" /></a></p>
+<p><em>Painel da organização com o rascunho salvo e ação para retomar.</em></p>
+<p><a href="../../assets/testes/sistema-0e6deea/galeria-e-termo-publicados.png"><img alt="Vaga publicada com galeria e modelo de documento" height="2744" loading="lazy" src="../../assets/testes/sistema-0e6deea/galeria-e-termo-publicados.png" width="1280" /></a></p>
+<p><em>Vaga publicada com galeria e modelo de documento.</em></p>
+<p><a href="../../assets/testes/sistema-0e6deea/sino-com-contador.png"><img alt="Sino da organização com contador de nova notificação" height="900" loading="lazy" src="../../assets/testes/sistema-0e6deea/sino-com-contador.png" width="1280" /></a></p>
+<p><em>Sino da organização com contador de nova notificação.</em></p>
+</details>
+<h2 id="teste-com-participante">Teste com participante<a class="headerlink" href="#teste-com-participante" title="Permanent link">&para;</a></h2>
+<p>O <a href="../usabilidade/">relatório de usabilidade</a> registra o CT07, com 67,15 s da abertura do site à candidatura e a captura do cronômetro.</p>
+<h2 id="execucao-historica-de-2011">Execução histórica de 20/11<a class="headerlink" href="#execucao-historica-de-2011" title="Permanent link">&para;</a></h2>
+<p><strong>Execução:</strong> 20/11/2026, 20h18, horário de Brasília. <strong>Commit:</strong> <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/fe69315">fe69315</a>. <strong>Resultado no CI:</strong> <strong>8 aprovados, 0 falhas, 0 ignorados</strong>, duração total de <strong>17,8 s</strong>.</p>
+<p>Os cenários usam Chromium/Playwright contra o VolunJá em Docker Compose, com frontend, Nginx, FastAPI e MySQL. O registro a seguir apresenta o roteiro, o resultado observado e as capturas produzidas pela execução. Os identificadores E2E01–E2E08 organizam este relatório; a relação com o roteiro CT01–CT14 está indicada em cada caso.</p>
+<h2 id="resultado-da-execucao">Resultado da execução<a class="headerlink" href="#resultado-da-execucao" title="Permanent link">&para;</a></h2>
+<p><a href="../../assets/testes/sistema-fe69315/relatorio-playwright.png"><img alt="Relatório Playwright da execução fe69315 com oito testes aprovados e nenhuma falha" height="1000" loading="lazy" src="../../assets/testes/sistema-fe69315/relatorio-playwright.png" width="1280" /></a></p>
+<p><em>Figura S1 — Relatório real do Playwright, aberto a partir do artefato do CI. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<table>
+<thead>
+<tr>
+<th>Caso</th>
+<th>Verificação</th>
+<th>Resultado</th>
+<th>Duração</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#e2e01-responsividade-e-acessibilidade-do-login">E2E01</a></td>
+<td>Login em 360, 768 e 1280 px; axe-core.</td>
+<td>Aprovado</td>
+<td>2,0 s</td>
+</tr>
+<tr>
+<td><a href="#e2e02-cadastro-acessivel-pelo-teclado">E2E02</a></td>
+<td>Acesso ao cadastro do voluntário pelo teclado no celular.</td>
+<td>Aprovado</td>
+<td>1,0 s</td>
+</tr>
+<tr>
+<td><a href="#e2e03-acesso-erros-e-tres-perfis">E2E03</a></td>
+<td>Proteção de acesso, erro de login, três perfis, recarga e encerramento de sessão.</td>
+<td>Aprovado</td>
+<td>1,6 s</td>
+</tr>
+<tr>
+<td><a href="#e2e04-limite-real-de-tentativas-no-proxy">E2E04</a></td>
+<td>Resposta 429 no login e saúde sem bloqueio.</td>
+<td>Aprovado</td>
+<td>87 ms</td>
+</tr>
+<tr>
+<td><a href="#e2e05-telefone-e-regras-da-senha-no-cadastro-da-ong">E2E05</a></td>
+<td>Máscara de telefone, checklist da senha e axe-core.</td>
+<td>Aprovado</td>
+<td>1,0 s</td>
+</tr>
+<tr>
+<td><a href="#e2e06-cadastro-perfil-persistencia-e-isolamento">E2E06</a></td>
+<td>Cadastro em etapas, edição, persistência no MySQL e isolamento.</td>
+<td>Aprovado</td>
+<td>3,7 s</td>
+</tr>
+<tr>
+<td><a href="#e2e07-contas-distintas-em-abas">E2E07</a></td>
+<td>Contas persistente/temporária em abas distintas.</td>
+<td>Aprovado</td>
+<td>3,0 s</td>
+</tr>
+<tr>
+<td><a href="#e2e08-publicacao-validacoes-e-encontros">E2E08</a></td>
+<td>Publicação, erros por campo, local longo, carga decimal e encontros.</td>
+<td>Aprovado</td>
+<td>2,7 s</td>
+</tr>
+</tbody>
+</table>
+<p>Fontes: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519">execução completa</a>, <a href="../../assets/testes/sistema-fe69315/execucao-ci.txt">recorte textual do log</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato original</a>. As capturas foram incorporadas ao repositório para permanecerem disponíveis no Pages após a expiração do artefato no Actions.</p>
+<h2 id="ambiente-e-preparacao">Ambiente e preparação<a class="headerlink" href="#ambiente-e-preparacao" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Configuração utilizada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sistema</td>
+<td>Serviços web, api e db do Docker Compose; Nginx na frente da API.</td>
+</tr>
+<tr>
+<td>Banco</td>
+<td>MySQL 8.4 com as migrações Alembic aplicadas.</td>
+</tr>
+<tr>
+<td>Contas</td>
+<td>Perfis fictícios de voluntário, ONG e administrador; contas próprias criadas e removidas pelas fixtures dos fluxos de integração.</td>
+</tr>
+<tr>
+<td>Navegador</td>
+<td>Chromium, Playwright, um worker e nenhuma repetição automática da suíte.</td>
+</tr>
+<tr>
+<td>Segurança dos dados de teste</td>
+<td>Nomes, e-mails, CPF/CNPJ e senhas utilizados são dados fictícios de demonstração.</td>
+</tr>
+<tr>
+<td>Sessões</td>
+<td>Em E2E07 o login é encaminhado à API real para isolar o teste da sessão; o limite do Nginx é exercitado separadamente em E2E04.</td>
+</tr>
+<tr>
+<td>Acessibilidade</td>
+<td>axe-core e navegação por teclado nos fluxos explicitados; não é a coleta de usabilidade com pessoas da métrica M6.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="e2e01-responsividade-e-acessibilidade-do-login">E2E01 — Responsividade e acessibilidade do login<a class="headerlink" href="#e2e01-responsividade-e-acessibilidade-do-login" title="Permanent link">&para;</a></h2>
+<p><strong>Relação:</strong> RNF02/RNF03. <strong>Implementação:</strong> <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/frontend/e2e/auth.spec.js#L4">auth.spec.js:4</a>.</p>
+<p><strong>Roteiro:</strong> abrir o login em larguras de 1280, 768 e 360 px; conferir o título, ausência de rolagem horizontal e resultado do axe-core nas regras WCAG 2 A/AA e 2.1 AA.</p>
+<p><strong>Esperado:</strong> formulário visível e nenhuma violação automatizada nas verificações executadas. <strong>Obtido:</strong> cenário aprovado nos três tamanhos; as capturas seguintes pertencem à mesma execução.</p>
+<p><a href="../../assets/testes/sistema-fe69315/login-1280.png"><img alt="Tela de login em 1280 pixels na execução de sistema" height="900" loading="lazy" src="../../assets/testes/sistema-fe69315/login-1280.png" width="1280" /></a></p>
+<p><em>Figura S2 — Login em largura de desktop. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<p><a href="../../assets/testes/sistema-fe69315/login-768.png"><img alt="Tela de login em 768 pixels na execução de sistema" height="900" loading="lazy" src="../../assets/testes/sistema-fe69315/login-768.png" width="768" /></a></p>
+<p><em>Figura S3 — Login em largura de tablet. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<p><a href="../../assets/testes/sistema-fe69315/login-360.png"><img alt="Tela de login em 360 pixels na execução de sistema" height="900" loading="lazy" src="../../assets/testes/sistema-fe69315/login-360.png" width="360" /></a></p>
+<p><em>Figura S4 — Login em largura de celular. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<h2 id="e2e02-cadastro-acessivel-pelo-teclado">E2E02 — Cadastro acessível pelo teclado<a class="headerlink" href="#e2e02-cadastro-acessivel-pelo-teclado" title="Permanent link">&para;</a></h2>
+<p><strong>Relação:</strong> acesso ao CT01 e RNF03. <strong>Implementação:</strong> <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/frontend/e2e/auth.spec.js#L20">auth.spec.js:20</a>.</p>
+<p><strong>Roteiro:</strong> em 360 px, focar Criar conta, pressionar Enter, escolher Continuar como voluntário pelo teclado e verificar a rota de cadastro; executar axe-core e voltar ao login.</p>
+<p><strong>Esperado:</strong> navegação alcança o cadastro sem mouse e retorna ao login; nenhuma violação automatizada no recorte verificado. <strong>Obtido:</strong> aprovado. Este caso valida o acesso; a criação efetiva da conta está em E2E06.</p>
+<p><a href="../../assets/testes/sistema-fe69315/e2e-02-relatorio.png"><img alt="Caso de navegação pelo teclado aprovado no relatório Playwright" height="1000" loading="lazy" src="../../assets/testes/sistema-fe69315/e2e-02-relatorio.png" width="1280" /></a></p>
+<p><em>Figura S5 — Resultado e passos registrados do E2E02. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<h2 id="e2e03-acesso-erros-e-tres-perfis">E2E03 — Acesso, erros e três perfis<a class="headerlink" href="#e2e03-acesso-erros-e-tres-perfis" title="Permanent link">&para;</a></h2>
+<p><strong>Relação:</strong> CT06, RF04 e RNF05. <strong>Implementação:</strong> <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/frontend/e2e/auth.spec.js#L37">auth.spec.js:37</a>.</p>
+<p><strong>Roteiro:</strong> tentar acessar a área do voluntário sem sessão; enviar senha incorreta; autenticar voluntário, ONG e administrador; recarregar cada área; invalidar o token do voluntário e conferir o 401 global; sair das demais contas.</p>
+<p><strong>Esperado:</strong> redirecionamento ao login sem sessão, mensagem de credencial inválida, área correspondente ao perfil, restauração após recarga e remoção do token ao encerrar a sessão. <strong>Obtido:</strong> todas as verificações do cenário aprovadas.</p>
+<p><a href="../../assets/testes/sistema-fe69315/e2e-03-relatorio.png"><img alt="Cenário dos três perfis e erros de sessão aprovado no Playwright" height="1000" loading="lazy" src="../../assets/testes/sistema-fe69315/e2e-03-relatorio.png" width="1280" /></a></p>
+<p><em>Figura S6 — Execução registrada do E2E03. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<h2 id="e2e04-limite-real-de-tentativas-no-proxy">E2E04 — Limite real de tentativas no proxy<a class="headerlink" href="#e2e04-limite-real-de-tentativas-no-proxy" title="Permanent link">&para;</a></h2>
+<p><strong>Relação:</strong> RF04 e segurança da autenticação. <strong>Implementação:</strong> <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/frontend/e2e/auth.spec.js#L83">auth.spec.js:83</a>.</p>
+<p><strong>Roteiro:</strong> enviar tentativas inválidas ao login pelo Nginx, variando X-Forwarded-For, até obter 429 dentro do limite de 20 pedidos do teste; consultar a rota de saúde na sequência.</p>
+<p><strong>Esperado:</strong> antes do bloqueio, 401; ao atingir o limitador, 429; GET /api/v1/health continua com 200. <strong>Obtido:</strong> aprovado, com as asserções e requisições registradas no relatório.</p>
+<p><a href="../../assets/testes/sistema-fe69315/e2e-04-relatorio.png"><img alt="Teste de limitação real do proxy aprovado, com as requisições no relatório" height="1000" loading="lazy" src="../../assets/testes/sistema-fe69315/e2e-04-relatorio.png" width="1280" /></a></p>
+<p><em>Figura S7 — Execução registrada do E2E04. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<h2 id="e2e05-telefone-e-regras-da-senha-no-cadastro-da-ong">E2E05 — Telefone e regras da senha no cadastro da ONG<a class="headerlink" href="#e2e05-telefone-e-regras-da-senha-no-cadastro-da-ong" title="Permanent link">&para;</a></h2>
+<p><strong>Relação:</strong> validações de RF02, RNF02/RNF03. <strong>Implementação:</strong> <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/frontend/e2e/integracao.spec.js#L68">integracao.spec.js:68</a>.</p>
+<p><strong>Roteiro:</strong> digitar telefone maior que o permitido, conferir a máscara e o limite; substituir por telefone fixo; digitar senha e acompanhar cada requisito; inserir/remover espaço e executar axe-core.</p>
+<p><strong>Esperado:</strong> máscara correta para fixo/celular, máximo de 11 dígitos, checklist atualizado durante a digitação e nenhuma violação automatizada no formulário analisado. <strong>Obtido:</strong> aprovado. O envio completo do cadastro institucional está documentado na <a href="../cadastros-perfis/#cadastro-da-ong-pr-67">PR #67</a>.</p>
+<p><a href="../../assets/testes/sistema-fe69315/e2e-05-relatorio.png"><img alt="Validação de máscara e checklist da senha aprovada no Playwright" height="1000" loading="lazy" src="../../assets/testes/sistema-fe69315/e2e-05-relatorio.png" width="1280" /></a></p>
+<p><em>Figura S8 — Execução registrada do E2E05. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<h2 id="e2e06-cadastro-perfil-persistencia-e-isolamento">E2E06 — Cadastro, perfil, persistência e isolamento<a class="headerlink" href="#e2e06-cadastro-perfil-persistencia-e-isolamento" title="Permanent link">&para;</a></h2>
+<p><strong>Relação:</strong> CT01, CT06, RF01 e RF06. <strong>Implementação:</strong> <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/frontend/e2e/integracao.spec.js#L90">integracao.spec.js:90</a>.</p>
+<p><strong>Roteiro:</strong></p>
+<ol>
+<li>Preencher os dados fictícios do voluntário, consentimento, interesses e disponibilidade; enviar o cadastro e conferir HTTP 201 e sessão inicial.</li>
+<li>Editar nome, telefone, cidade, biografia, interesses e carga semanal; salvar e recarregar.</li>
+<li>Conferir a grade semanal e os dados retornados pela API; enviar atualização legada e dados inválidos para verificar preservação/rejeição.</li>
+<li>Criar outro voluntário e tentar direcionar consulta/edição por parâmetro de ID; conferir que a identidade vem do JWT, a outra conta permanece inalterada e perfis indevidos são recusados.</li>
+</ol>
+<p><strong>Esperado:</strong> conta persistida, perfil atualizado após recarga, dados privados protegidos e isolamento entre titulares. <strong>Obtido:</strong> cenário aprovado, incluindo HTTP 201, validação de persistência e negativas 401/403/422 previstas no teste.</p>
+<p><a href="../../assets/testes/sistema-fe69315/cadastro-voluntario-dados.png"><img alt="Primeira etapa do cadastro do voluntário preenchida com dados fictícios" height="1258" loading="lazy" src="../../assets/testes/sistema-fe69315/cadastro-voluntario-dados.png" width="1280" /></a></p>
+<p><em>Figura S9 — Dados pessoais antes do envio do cadastro. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<p><a href="../../assets/testes/sistema-fe69315/cadastro-voluntario-interesses.png"><img alt="Seleção de interesses no cadastro do voluntário" height="900" loading="lazy" src="../../assets/testes/sistema-fe69315/cadastro-voluntario-interesses.png" width="1280" /></a></p>
+<p><em>Figura S10 — Etapa de interesses do mesmo cadastro. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<p><a href="../../assets/testes/sistema-fe69315/cadastro-voluntario-disponibilidade.png"><img alt="Grade de disponibilidade e carga semanal do voluntário" height="900" loading="lazy" src="../../assets/testes/sistema-fe69315/cadastro-voluntario-disponibilidade.png" width="1280" /></a></p>
+<p><em>Figura S11 — Etapa de disponibilidade antes da criação da conta. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<p><a href="../../assets/testes/sistema-fe69315/perfil-voluntario-salvo.png"><img alt="Perfil do voluntário após salvar as alterações pela API real" height="1382" loading="lazy" src="../../assets/testes/sistema-fe69315/perfil-voluntario-salvo.png" width="1280" /></a></p>
+<p><em>Figura S12 — Resultado da edição do perfil persistido. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<p><a href="../../assets/testes/sistema-fe69315/perfil-voluntario-celular.png"><img alt="Perfil do voluntário no celular após recarregar e conferir os dados" height="922" loading="lazy" src="../../assets/testes/sistema-fe69315/perfil-voluntario-celular.png" width="360" /></a></p>
+<p><em>Figura S13 — Perfil após recarga, em largura de celular. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<h2 id="e2e07-contas-distintas-em-abas">E2E07 — Contas distintas em abas<a class="headerlink" href="#e2e07-contas-distintas-em-abas" title="Permanent link">&para;</a></h2>
+<p><strong>Relação:</strong> RF04, RF06 e CT06; regressão da revisão de sessão. <strong>Implementação:</strong> <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/frontend/e2e/integracao.spec.js#L190">integracao.spec.js:190</a>.</p>
+<p><strong>Roteiro:</strong> criar duas contas; manter uma aba de login aberta antes de lembrar a primeira; entrar com a segunda sem persistência; recarregar e sair sem apagar a conta lembrada; abrir outra sessão persistente, editar o perfil da primeira e conferir a preservação da segunda; recarregar e sair das abas.</p>
+<p><strong>Esperado:</strong> cada aba mantém o próprio titular; o login temporário não remove a sessão lembrada de outra conta; editar um perfil não altera o outro. <strong>Obtido:</strong> aprovado, incluindo as novas asserções da correção fe69315.</p>
+<p><a href="../../assets/testes/sistema-fe69315/e2e-07-relatorio.png"><img alt="Regressão de contas persistentes e temporárias em abas distintas aprovada" height="1000" loading="lazy" src="../../assets/testes/sistema-fe69315/e2e-07-relatorio.png" width="1280" /></a></p>
+<p><em>Figura S14 — Execução registrada do E2E07, após a correção de sessão. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<h2 id="e2e08-publicacao-validacoes-e-encontros">E2E08 — Publicação, validações e encontros<a class="headerlink" href="#e2e08-publicacao-validacoes-e-encontros" title="Permanent link">&para;</a></h2>
+<p><strong>Relação:</strong> CT02 e validação de ocorrências de CT14; RF08 e RF14. <strong>Implementação:</strong> <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/fe69315/src/frontend/e2e/integracao.spec.js#L267">integracao.spec.js:267</a>.</p>
+<p><strong>Pré-condição:</strong> ONG fictícia criada pela API administrativa; sessão emitida pela API real e revalidada em /auth/me.</p>
+<p><strong>Roteiro:</strong></p>
+<ol>
+<li>Abrir Publicar vaga e enviar vazio; verificar mensagem, aria-invalid, descrição acessível e foco no primeiro erro.</li>
+<li>Preencher descrição e atividades, local maior que 200 caracteres, carga de 1,25 h e dois encontros.</li>
+<li>Publicar, recarregar e abrir os detalhes; conferir local completo, carga decimal, quantidade de encontros e conversão UTC/Brasília.</li>
+<li>Abrir um contexto de visitante e confirmar que a vaga permanece pública, sem botão de publicação.</li>
+</ol>
+<p><strong>Esperado:</strong> formulário inválido não publica; dados válidos são gravados no MySQL e exibidos após recarga, com os dois intervalos corretos. <strong>Obtido:</strong> aprovado. Edição com candidatura ativa e conflito entre candidaturas continuam fora deste cenário.</p>
+<p><a href="../../assets/testes/sistema-fe69315/vagas-erros-por-campo.png"><img alt="Formulário de publicação com mensagens e foco nos campos inválidos" height="1126" loading="lazy" src="../../assets/testes/sistema-fe69315/vagas-erros-por-campo.png" width="1280" /></a></p>
+<p><em>Figura S15 — Validação do formulário antes da publicação. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<p><a href="../../assets/testes/sistema-fe69315/vagas-limites-e-encontros.png"><img alt="Formulário com carga decimal e mais de um encontro" height="1126" loading="lazy" src="../../assets/testes/sistema-fe69315/vagas-limites-e-encontros.png" width="1280" /></a></p>
+<p><em>Figura S16 — Dados válidos e múltiplos encontros antes do envio. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<p><a href="../../assets/testes/sistema-fe69315/vaga-publicada.png"><img alt="Página da vaga publicada com dois encontros e carga de 1,25 hora" height="2120" loading="lazy" src="../../assets/testes/sistema-fe69315/vaga-publicada.png" width="1280" /></a></p>
+<p><em>Figura S17 — Vaga persistida e consultada após recarga. Fonte: <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/44835433519/artifacts/14678950521">artefato da execução no GitHub Actions</a>, commit fe69315. Clique na imagem para ampliar.</em></p>
+<h2 id="relacao-com-a-implementacao-atual">Relação com a implementação atual<a class="headerlink" href="#relacao-com-a-implementacao-atual" title="Permanent link">&para;</a></h2>
+<p>Os oito cenários acima pertencem à #88 e permanecem úteis para acompanhar os reparos de sessão e mídia. O redesign foi integrado pela #97. Os testes da candidatura, agenda, busca avançada e moderação que chegaram depois são descritos na <a href="#execucao-da-developer">execução da developer</a> e na <a href="../evidencias-prs/">galeria de PRs</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar ao topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.top", "toc.integrate", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

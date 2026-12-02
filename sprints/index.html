@@ -1,0 +1,1333 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentação do produto e do projeto VolunJá, desenvolvido na disciplina MDS em 2026.2.">
+      
+      
+      
+        <link rel="canonical" href="https://fga0138-mds-ajax.github.io/2026.2-T03-Gosling/sprints/">
+      
+      
+        <link rel="prev" href="../testes/evidencias-prs/">
+      
+      
+        <link rel="next" href="../debitos-tecnicos/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Sprints e métricas - VolunJá — Grupo Gosling</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#acompanhamento-das-sprints" class="md-skip">
+          Ir para o conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="VolunJá — Grupo Gosling" class="md-header__button md-logo" aria-label="VolunJá — Grupo Gosling" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            VolunJá — Grupo Gosling
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Sprints e métricas
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando a pesquisa
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FGA0138-MDS-Ajax/2026.2-T03-Gosling
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="VolunJá — Grupo Gosling" class="md-nav__button md-logo" aria-label="VolunJá — Grupo Gosling" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    VolunJá — Grupo Gosling
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling" title="Ir ao repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FGA0138-MDS-Ajax/2026.2-T03-Gosling
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atas de Reunião
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Atas de Reunião
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atas-reuniao/ata-reuniao-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ata 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atas-reuniao/ata-reuniao-2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ata 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Documentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vis%C3%A3o/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documento de Visão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documento de Arquitetura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testes de Software
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Testes de Software
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plano e cobertura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/autenticacao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autenticação e acesso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/cadastros-perfis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cadastros e perfis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/vagas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publicação e gestão de vagas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/regressoes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Regressões da revisão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/sistema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testes de sistema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/usabilidade/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usabilidade com participante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testes/evidencias-prs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidências visuais das PRs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acompanhamento
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Acompanhamento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sprints e métricas
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sprints e métricas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#planejado-e-realizado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planejado e realizado
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#entregas-e-validacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entregas e validação
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#desvios-e-pendencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Desvios e pendências
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metricas-e-interpretacao-dos-resultados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Métricas e interpretação dos resultados
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#registro-das-proximas-sprints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registro das próximas sprints
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../debitos-tecnicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Débitos técnicos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inspecao/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tratamento da inspeção
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="acompanhamento-das-sprints">Acompanhamento das sprints<a class="headerlink" href="#acompanhamento-das-sprints" title="Permanent link">&para;</a></h1>
+<p>Em <strong>02/12/2026</strong>, a equipe confirmou <strong>100% de conclusão nas 11 sprints</strong>. O percentual registra a conclusão das entregas previstas até o fechamento consolidado, incluindo integrações que ocorreram após a janela planejada de cada sprint. As datas abaixo usam o horário de Brasília. A Sprint 11 encerrou sua janela em <strong>01/12</strong>. <a href="../vis%C3%A3o/#23-planejamento-das-fases-eou-iteracoes-do-projeto">Tabela 3 do Documento de Visão</a></p>
+<h2 id="planejado-e-realizado">Planejado e realizado<a class="headerlink" href="#planejado-e-realizado" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sprint e período</th>
+<th>Planejado</th>
+<th>Evidência da entrega e data de integração</th>
+<th style="text-align: right;">% conclusão</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 16–22/09</td>
+<td>Definir o produto e iniciar a visão.</td>
+<td>Documento iniciado em <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/80083eb">16/09</a>, com a <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/8044d0a">visão inicial</a> e o <a href="../vis%C3%A3o/#112-problema-encontrado">Ishikawa</a>.</td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>2 · 23–29/09</td>
+<td>Concluir visão e backlog.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/bbd6160">Revisão de 29/09</a>, seguida de ajustes para a entrega de 30/09. <a href="../vis%C3%A3o/#44-tabela-de-backlog-do-produto">Backlog do produto</a></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>3 · 30/09–06/10</td>
+<td>Elaborar o Documento de Arquitetura.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/f373966">DA versionado em 07/10</a>, após a janela planejada.</td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>4 · 07–13/10</td>
+<td>Elaborar protótipo e apresentar a visão.</td>
+<td>Site <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/da90b60">publicado em 13/10</a>, <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/docs/Slides%20Documento%20de%20Visao.pptx">slides da visão</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/97">redesign baseado no protótipo</a>.</td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>5 · 14–20/10</td>
+<td>Apresentar a arquitetura e preparar o ambiente.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/d8f70fc">Documentos de 19/10</a>, <a href="../Slides%20Documento%20de%20Arquitetura.pdf">slides de arquitetura</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/9711c9a/compose.yml">ambiente Docker</a>.</td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>6 · 21–27/10</td>
+<td>Iniciar cadastro e autenticação (CN01).</td>
+<td>A <a href="../atas-reuniao/ata-reuniao-2/">ata de 26/10</a> registra a distribuição do trabalho. A autenticação entrou na <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/57">#57</a> em 02/11. <a href="../testes/autenticacao/">Relatório de testes</a></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>7 · 28/10–03/11</td>
+<td>Entregar perfis do voluntário e da organização.</td>
+<td>Autenticação e entradas institucionais nas <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/57">#57</a>, <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/59">#59</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/61">#61</a>. Os perfis chegaram depois, pela <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/69">#69</a> em 09/11 e pela <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/68">#68</a> em 13/11. <a href="../testes/cadastros-perfis/">Testes de perfis</a></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>8 · 04–10/11</td>
+<td>Publicação e gestão de vagas (CN04), ponto de controle.</td>
+<td><a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/blob/0e6deea/apresentacao/VolunJa_Ponto_de_Controle_2026-11-09.pptx">Material do ponto de controle de 09/11</a>. Publicação na <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/68">#68</a> em 13/11, painel na <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/85">#85</a> em 24/11 e correção da edição/encerramento na <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/110">#110</a> em 27/11. <a href="../testes/vagas/">Testes de vagas</a></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>9 · 11–17/11</td>
+<td>Busca, candidatura, calendário, conflito e inspeção.</td>
+<td><a href="../inspecao/">Inspeção de 16/11</a>. Candidatura e agenda entraram na <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/98">#98</a> em 25/11 e a busca avançada na <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/120">#120</a> em 01/12, na Sprint 11. <a href="../testes/#rastreabilidade-do-roteiro-ct01-a-ct14">Matriz de testes</a></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>10 · 18–24/11</td>
+<td>Triagem, conexão, comprovante e correções da inspeção.</td>
+<td>Reparos de sessão e mídia na <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/97">#97</a> em 24/11. Comprovante entregue na <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/98">#98</a> em 25/11. Triagem e liberação de contatos nas <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/120">#120</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">#122</a>, em 01/12 e 02/12. <a href="../testes/regressoes/">Regressões</a></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+<tr>
+<td>11 · 25/11–01/12</td>
+<td>Ajustes de UX e entrega final.</td>
+<td>Candidatura, agenda, gestão de vagas, projeto social, busca, indicadores, moderação, QA e troca de senha. Os commits de UX e QA chegaram pelas <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/120">#120</a> e <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/121">#121</a> em 01/12. <a href="../testes/usabilidade/">Teste de usabilidade</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921">CI do incremento final</a></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Em <strong>02/12</strong>, após a janela da Sprint 11, a <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/122">#122</a> completou a triagem com perfil e anexos, a liberação dos contatos nos dois sentidos após o aceite e a moderação de contas de voluntários. O <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921">CI do merge</a> aprovou a versão documentada.</p>
+<p>A <code>main</code> permanece no commit inicial <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/commit/65f451c"><code>65f451c</code></a>. O incremento está na <code>developer</code> e o workflow do GitHub Pages publica a partir de <code>docs</code>. Os links da tabela registram as evidências disponíveis de cada entrega. As apresentações fazem parte do fechamento informado pela equipe, com os materiais versionados nos links acima.</p>
+<h2 id="entregas-e-validacao">Entregas e validação<a class="headerlink" href="#entregas-e-validacao" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Janela</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sprint 7</td>
+<td>Login, sessão, autorização por perfil, contêineres e primeiro CI. <a href="../testes/autenticacao/">Autenticação</a></td>
+</tr>
+<tr>
+<td>Sprint 8</td>
+<td>Cadastro e edição de ONG com persistência. As telas de Rafael para cadastro/perfil do voluntário foram incorporadas mais tarde no fluxo integrado. <a href="../testes/cadastros-perfis/">Cadastro e perfis</a> · <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/pull/72#issuecomment-6809131855">Atribuição na #72</a></td>
+</tr>
+<tr>
+<td>Sprint 9</td>
+<td>Cadastro/perfil do voluntário e publicação com validações e múltiplos encontros. A gestão de vagas tinha defeitos de integração, registrados no acompanhamento da inspeção. <a href="../testes/vagas/">Vagas</a> · <a href="../inspecao/">Inspeção</a></td>
+</tr>
+<tr>
+<td>Sprint 10</td>
+<td>Revisão de sessão e uploads, redesign e detalhes testados, suíte histórica com oito cenários de navegador. A #88 foi encerrada e a #97 levou os reparos à developer. <a href="../testes/regressoes/">Regressões</a></td>
+</tr>
+<tr>
+<td>Sprint 11</td>
+<td>O MySQL validou a disputa entre candidatura, edição e encerramento da #110 e a atomicidade da #112. A #108 incorporou localização e rascunhos das #103/#106. As #116–#119 chegaram pela #120, com busca, moderação, indicadores e QA. <a href="../testes/evidencias-prs/">Evidências das PRs</a></td>
+</tr>
+<tr>
+<td>02/12</td>
+<td>A integração da #122 aprovou 801 testes de backend, 330 de frontend e 21 de sistema. <a href="../testes/sistema/#execucao-da-developer">Execução da developer</a></td>
+</tr>
+</tbody>
+</table>
+<p>A avaliação de usabilidade teve uma observação com um voluntário e perfil já cadastrado. A busca e a candidatura foram concluídas em <strong>67,15 s</strong> sem instruções. A data da sessão ficou sem registro no relato. <a href="../testes/usabilidade/">Protocolo e cronômetro</a></p>
+<h2 id="desvios-e-pendencias">Desvios e pendências<a class="headerlink" href="#desvios-e-pendencias" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A candidatura e a agenda planejadas para a Sprint 9 chegaram na Sprint 11. Triagem com a liberação bilateral de contatos, prevista para a Sprint 10, foi completada pela #122 em 02/12.</li>
+<li>O incremento oferece troca de senha para voluntário autenticado. A recuperação via e-mail (RF05) e a homologação administrativa completa (RF24) continuam no backlog.</li>
+<li>A sessão de usabilidade permite descrever um caso observado. A validação da meta M6 com mais participantes, o ensaio de desempenho RNF06 e o registro formal de release seguem em aberto. <a href="../debitos-tecnicos/">Débitos e acompanhamento</a></li>
+</ul>
+<h2 id="metricas-e-interpretacao-dos-resultados">Métricas e interpretação dos resultados<a class="headerlink" href="#metricas-e-interpretacao-dos-resultados" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Métrica do DV</th>
+<th>Dado disponível em 02/12</th>
+<th>Interpretação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 · Aderência</td>
+<td>O fechamento consolidado registra 100% das entregas das sprints.</td>
+<td>A série histórica de aderência ao prazo depende do número de itens comprometidos e concluídos dentro de cada janela. As datas de integração registram os desvios.</td>
+</tr>
+<tr>
+<td>M2 · Velocidade</td>
+<td>Série de pontos comprometidos/concluídos indisponível.</td>
+<td>Os dados do Git medem contribuições e datas.</td>
+</tr>
+<tr>
+<td>M3 · Contribuições</td>
+<td>Commits por autoria na tabela abaixo. Em 31 merges para <code>developer</code> até esta data, há 16 com review formal e 12 com aprovação anterior ao merge de outra conta.</td>
+<td>A <a href="../inspecao/#revisoes-das-prs">auditoria</a> mantém a amostra original e a atualização.</td>
+</tr>
+<tr>
+<td>M4 · Cobertura</td>
+<td><strong>94,98%</strong> de linhas do backend no CI de <code>0e6deea</code>.</td>
+<td>4.690 de 4.938 linhas registradas no XML, acima da meta de 80% do DA. <a href="https://github.com/FGA0138-MDS-Ajax/2026.2-T03-Gosling/actions/runs/46804186921">CI e artefato</a></td>
+</tr>
+<tr>
+<td>M5 · Densidade de defeitos</td>
+<td>Falta o total de pontos entregues, denominador da métrica.</td>
+<td>A <a href="../inspecao/#tratamento-dos-apontamentos">inspeção</a> descreve as ocorrências e seu tratamento.</td>
+</tr>
+<tr>
+<td>M6 · Sucesso em tarefa</td>
+<td><strong>1/1</strong> concluiu busca e candidatura sem instruções. Tempo observado de <strong>67,15 s</strong>.</td>
+<td>Primeira medição descritiva. A meta de sucesso para o público-alvo requer mais sessões. <a href="../testes/usabilidade/">CT07</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="autoria-de-commits-nas-sprints">Autoria de commits nas sprints<a class="headerlink" href="#autoria-de-commits-nas-sprints" title="Permanent link">&para;</a></h3>
+<p>Contagem na ancestralidade de <code>0e6deea</code>, por data de autoria em Brasília, com exclusão de merges. As grafias de Cauã foram agrupadas e <code>notkazui</code> foi associado a Juan. A inclusão tardia de branches pode alterar a contagem de uma sprint anterior. A tabela mede commits, complementados pelos registros de revisão e atribuição.</p>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th style="text-align: right;">Cauã</th>
+<th style="text-align: right;">Juan (<code>notkazui</code>)</th>
+<th style="text-align: right;">Miguel</th>
+<th style="text-align: right;">Rafael</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>7</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>8</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>9</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>10</td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>11</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>O commit de inicialização de Sophia na ancestralidade da <code>developer</code> é de 12/09, antes da Sprint 1. <a href="../inspecao/#autoria-e-identificacao-dos-integrantes">Identificação de autoria</a></p>
+<h2 id="registro-das-proximas-sprints">Registro das próximas sprints<a class="headerlink" href="#registro-das-proximas-sprints" title="Permanent link">&para;</a></h2>
+<p>O protocolo definido no Documento de Visão pede que o planejamento registre objetivo, itens comprometidos, estimativas e responsáveis. O fechamento registra entregas integradas, aprovações, evidências de teste, mudanças de escopo e decisões da equipe. <a href="../vis%C3%A3o/#26-criterios-de-replanejamento">Documento de Visão</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar ao topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.top", "toc.integrate", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
