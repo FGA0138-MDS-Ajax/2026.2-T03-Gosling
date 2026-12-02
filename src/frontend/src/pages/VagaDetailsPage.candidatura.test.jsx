@@ -11,7 +11,7 @@ import { VAGAS_TESTE } from '../test/fixtures/vagas'
 
 vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../services/vagasService', () => ({ detalharVaga: vi.fn(), listarVagas: vi.fn() }))
-vi.mock('../services/candidaturasService', () => ({ enviarCandidatura: vi.fn(), baixarComprovante: vi.fn() }))
+vi.mock('../services/candidaturasService', () => ({ enviarCandidatura: vi.fn(), baixarComprovante: vi.fn(), listarMinhasCandidaturas: vi.fn() }))
 
 const voluntario = { id: 3, nome: 'Ana', perfil: 'VOLUNTARIO' }
 const vaga = {
@@ -36,10 +36,11 @@ beforeEach(() => {
   useAuth.mockReturnValue({ usuario: voluntario, loading: false })
   vagas.listarVagas.mockResolvedValue({ itens: VAGAS_TESTE })
   candidaturas.enviarCandidatura.mockResolvedValue(criada)
+  candidaturas.listarMinhasCandidaturas.mockResolvedValue({ itens: [] })
 })
 afterEach(() => vi.restoreAllMocks())
 
-async function abrirCandidatura(dados = vaga) {
+async function abrirVaga(dados = vaga) {
   vagas.detalharVaga.mockResolvedValue(dados)
   render(
     <MemoryRouter initialEntries={['/vagas/1']}>
@@ -51,10 +52,52 @@ async function abrirCandidatura(dados = vaga) {
     </MemoryRouter>,
   )
   await screen.findByRole('heading', { name: dados.titulo, exact: true })
+}
+
+async function abrirCandidatura(dados = vaga) {
+  await abrirVaga(dados)
   const user = userEvent.setup()
-  await user.click(screen.getAllByRole('button', { name: 'Quero me candidatar' })[0])
+  await user.click((await screen.findAllByRole('button', { name: 'Quero me candidatar' }))[0])
   return { user, dialog: within(screen.getByRole('dialog', { name: 'Confirmar candidatura' })) }
 }
+
+describe('candidatura já registrada ao voltar para a vaga', () => {
+  it('consulta a candidatura da conta e mostra a situação no lugar do envio', async () => {
+    candidaturas.listarMinhasCandidaturas.mockResolvedValue({ itens: [{ id: 41, situacao: 'PENDENTE' }] })
+    await abrirVaga()
+    const resumo = within(screen.getByRole('complementary', { name: 'Participar desta vaga' }))
+    expect(await resumo.findByRole('button', { name: 'Candidatura enviada' })).toBeDisabled()
+    expect(resumo.getByText('Aguardando a análise da organização.')).toBeVisible()
+    expect(resumo.getByRole('link', { name: 'Ver minhas candidaturas' })).toHaveAttribute('href', '/voluntario/candidaturas')
+    expect(screen.queryByRole('button', { name: 'Quero me candidatar' })).not.toBeInTheDocument()
+    expect(candidaturas.listarMinhasCandidaturas).toHaveBeenCalledWith(expect.objectContaining({ vagaId: '1' }))
+  })
+
+  it.each([
+    ['ACEITA', 'Candidatura aceita', true],
+    ['RECUSADA', 'Candidatura recusada', true],
+    ['CANCELADA', 'Candidatura cancelada', false],
+  ])('mostra a situação %s no lugar do envio, inclusive com os encontros encerrados', async (situacao, rotulo, encerrada) => {
+    candidaturas.listarMinhasCandidaturas.mockResolvedValue({ itens: [{ id: 41, situacao }] })
+    await abrirVaga({
+      ...vaga,
+      candidaturas_disponiveis: !encerrada,
+      ...(encerrada && { ocorrencias: [{ id: 1, inicio: '2020-03-10T12:00:00Z', fim: '2020-03-10T15:00:00Z' }] }),
+    })
+    expect((await screen.findAllByRole('button', { name: rotulo }))[0]).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Quero me candidatar' })).not.toBeInTheDocument()
+  })
+
+  it('só oferece o envio depois de conferir a conta e mantém o envio se a consulta falhar', async () => {
+    let falhar
+    candidaturas.listarMinhasCandidaturas.mockReturnValue(new Promise((_, reject) => { falhar = reject }))
+    await abrirVaga()
+    expect(screen.getAllByText('Verificando sua candidatura…')[0]).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Quero me candidatar' })).not.toBeInTheDocument()
+    falhar(new Error('rede'))
+    expect((await screen.findAllByRole('button', { name: 'Quero me candidatar' }))[0]).toBeEnabled()
+  })
+})
 
 async function anexarTudo(user, dialog) {
   await user.upload(dialog.getByLabelText('Documento com foto'), pdf('rg.pdf'))

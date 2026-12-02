@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 Texto = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=10, max_length=2000)
 ]
-Acao = Literal[
+AcaoVaga = Literal[
     "ARQUIVAR",
     "SUSPENDER_VAGA",
     "REMOVER_VAGA",
@@ -14,6 +14,8 @@ Acao = Literal[
     "SUSPENDER_ORGANIZACAO",
     "REMOVER_ORGANIZACAO",
 ]
+AcaoVoluntario = Literal["ARQUIVAR", "SUSPENDER_VOLUNTARIO"]
+Acao = Literal[AcaoVaga, AcaoVoluntario]
 Motivo = Literal[
     "FRAUDE", "CONTEUDO_INADEQUADO", "INFORMACAO_INCORRETA", "RISCO_SEGURANCA", "OUTRO"
 ]
@@ -27,7 +29,13 @@ class DenunciaRequest(BaseModel):
 
 class DecisaoRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    acao: Acao
+    acao: AcaoVaga
+    justificativa: Texto
+
+
+class DecisaoVoluntarioRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    acao: AcaoVoluntario
     justificativa: Texto
 
 
@@ -69,7 +77,8 @@ class RecursoPublico(BaseModel):
 class DecisaoPublica(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
-    vaga_id: int
+    vaga_id: int | None
+    voluntario_id: int | None = None
     acao: Acao
     justificativa: str
     criado_em: datetime
@@ -107,6 +116,31 @@ class DetalheDenuncias(BaseModel):
     por_pagina: int
 
 
+class VoluntarioDenunciado(BaseModel):
+    voluntario_id: int
+    nome: str
+    ativo: bool
+    total_denuncias: int
+    pendentes: int
+    ultima_denuncia: datetime
+
+
+class ListaVoluntariosDenunciados(BaseModel):
+    itens: list[VoluntarioDenunciado]
+    total: int
+    pagina: int
+    por_pagina: int
+
+
+class DetalheVoluntarioDenunciado(BaseModel):
+    voluntario: VoluntarioDenunciado
+    denuncias: list[DenunciaAdministrativa]
+    decisoes: list[DecisaoPublica]
+    total: int
+    pagina: int
+    por_pagina: int
+
+
 class ListaDecisoes(BaseModel):
     itens: list[DecisaoPublica]
     total: int
@@ -122,8 +156,9 @@ class ListaRecursos(BaseModel):
 
 
 class RecursoAdministrativo(RecursoPublico):
-    vaga_id: int
-    organizacao_id: int
+    vaga_id: int | None
+    organizacao_id: int | None
+    voluntario_id: int | None = None
     acao: Acao
     motivo_medida: str
 

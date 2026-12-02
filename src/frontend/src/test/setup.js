@@ -20,7 +20,14 @@ vi.mock('../services/indicadoresService', async () => {
     consultarRecomendacoes: vi.fn(async () => ({ itens: [] })) }
 })
 
-beforeEach(() => { sessionStorage.clear(); localStorage.clear() })
+beforeEach(() => {
+  sessionStorage.clear()
+  localStorage.clear()
+  // A sessão também fica no cookie compartilhado entre abas (sessionStore).
+  for (const cookie of document.cookie.split('; ').filter(Boolean)) {
+    document.cookie = `${cookie.split('=')[0]}=; path=/; max-age=0`
+  }
+})
 HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); this.querySelector('input,select,textarea,button')?.focus() }
 HTMLDialogElement.prototype.close = function () { this.removeAttribute('open') }
 afterEach(() => {

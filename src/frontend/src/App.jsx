@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
+import { useAuth } from './hooks/useAuth'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import OrganizationPublicPage from './pages/OrganizationPublicPage'
@@ -25,11 +26,14 @@ const AdminModeracaoPage = lazy(() => import('./pages/AdminModeracaoPage'))
 const PortalRecursosPage = lazy(() => import('./pages/PortalRecursosPage'))
 const CandidaturasPage = lazy(() => import('./pages/CandidaturasPage'))
 const TriagemPage = lazy(() => import('./pages/TriagemPage'))
+const ContaSuspensaPage = lazy(() => import('./pages/ContaSuspensaPage'))
 
 export default function App() {
+  const { usuario } = useAuth()
   return (
     <Suspense fallback={<main className={styles.status} aria-busy="true"><p role="status">Carregando página…</p></main>}>
-      <Routes>
+      {/* Conta suspensa pela moderação: qualquer endereço leva à tela de suspensão. */}
+      {usuario?.suspensa ? <ContaSuspensaPage /> : <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/vagas" element={<VagasPage />} />
         <Route path="/vagas/:id" element={<VagaDetailsPage />} />
@@ -62,7 +66,7 @@ export default function App() {
           <Route path="/admin/denuncias" element={<AdminModeracaoPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      </Routes>}
     </Suspense>
   )
 }

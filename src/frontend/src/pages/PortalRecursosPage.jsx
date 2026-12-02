@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { ACOES_MODERACAO, SITUACOES, acessarRecursos, dataModeracao, enviarRecurso, erroModeracao, minhasDecisoes } from '../services/moderacaoService'
 import s from './Moderacao.module.css'
 
-function Decisao({ decisao, token, onSave, onExpired }) {
+// Também usada na tela de conta suspensa, que envia o recurso pela sessão comum.
+export function Decisao({ decisao, enviar: enviarPedido, onSave, onExpired }) {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const pendente = useRef(false)
@@ -11,12 +12,12 @@ function Decisao({ decisao, token, onSave, onExpired }) {
     event.preventDefault()
     if (pendente.current) return
     pendente.current = true; setEnviando(true); setErro('')
-    try { await enviarRecurso(token, decisao.id, Object.fromEntries(new FormData(event.currentTarget))); onSave() }
-    catch (error) { if (error.response?.status === 401) onExpired(); else setErro(erroModeracao(error)) }
+    try { await enviarPedido(decisao.id, Object.fromEntries(new FormData(event.currentTarget))); onSave() }
+    catch (error) { if (error.response?.status === 401 && onExpired) onExpired(); else setErro(erroModeracao(error)) }
     finally { pendente.current = false; setEnviando(false) }
   }
   return <article className={s.card} aria-label={'Decisão ' + decisao.id}>
-    <h2>Decisão #{decisao.id} · {ACOES_MODERACAO[decisao.acao]}</h2><p>Vaga #{decisao.vaga_id} · {dataModeracao(decisao.criado_em)}</p>
+    <h2>Decisão #{decisao.id} · {ACOES_MODERACAO[decisao.acao]}</h2><p>{decisao.vaga_id && `Vaga #${decisao.vaga_id} · `}{dataModeracao(decisao.criado_em)}</p>
     <p><strong>Justificativa da administração:</strong> {decisao.justificativa}</p>
     {decisao.revogada_em && <p className={s.feedback}>Medida revogada em {dataModeracao(decisao.revogada_em)}. {decisao.motivo_revogacao}</p>}
     {decisao.recurso ? <div className={s.history}><h3>Seu recurso · {SITUACOES[decisao.recurso.situacao]}</h3><p>{decisao.recurso.justificativa}</p>{decisao.recurso.resposta && <p><strong>Resposta:</strong> {decisao.recurso.resposta}</p>}</div>
@@ -68,7 +69,7 @@ export default function PortalRecursosPage() {
       <p role="status" className={s.feedback}>{mensagem}</p>{erro && <p role="alert" className={s.error}>{erro}</p>}
       {!token ? <form className={s.form} aria-label="Acessar recursos" onSubmit={entrar}><fieldset disabled={enviando}><label>E-mail da organização<input type="email" name="email" autoComplete="username" required maxLength={254} /></label><label>Senha<input type="password" name="senha" autoComplete="current-password" required maxLength={1024} /></label><button className={s.primary}>{enviando ? 'Entrando…' : 'Acessar recursos'}</button></fieldset></form>
         : <><div className={s.line}><button className={s.secondary} onClick={() => { setErro(''); setRevisao(n => n+1) }} disabled={carregando}>Atualizar decisões</button><button className={s.secondary} onClick={() => { setToken(null); setResultado({ chave: null, lista: null }); setMensagem('') }}>Sair do portal</button></div>
-          {carregando ? <p role="status">Carregando suas decisões…</p> : lista && <><p>{lista.total} decisões para sua organização</p>{lista.itens.length === 0 && <p>Nenhuma medida de moderação registrada nesta página.</p>}{lista.itens.map(d => <Decisao key={d.id} decisao={d} token={token} onSave={atualizar} onExpired={expirar} />)}
+          {carregando ? <p role="status">Carregando suas decisões…</p> : lista && <><p>{lista.total} decisões para sua organização</p>{lista.itens.length === 0 && <p>Nenhuma medida de moderação registrada nesta página.</p>}{lista.itens.map(d => <Decisao key={d.id} decisao={d} enviar={(id, dados) => enviarRecurso(token, id, dados)} onSave={atualizar} onExpired={expirar} />)}
             {lista.total > 20 && <nav className={s.pagination} aria-label="Paginação das decisões"><button className={s.secondary} disabled={pagina === 1} onClick={() => setPagina(pagina-1)}>Anterior</button><span>Página {pagina} de {Math.ceil(lista.total/20)}</span><button className={s.secondary} disabled={pagina*20 >= lista.total} onClick={() => setPagina(pagina+1)}>Próxima</button></nav>}
           </>}
         </>}

@@ -1,6 +1,7 @@
 import axios from 'axios'
 import {
   clearSession,
+  CONTA_SUSPENSA_EVENT,
   readSession,
   SESSION_EXPIRED_EVENT,
 } from './sessionStore'
@@ -34,6 +35,15 @@ http.interceptors.response.use(
     ) {
       clearSession({ expired: true })
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+    }
+    // A conta foi suspensa durante a sessão: a interface passa à tela de suspensão.
+    if (
+      error.response?.status === 403 &&
+      error.response.data?.detail?.codigo === 'CONTA_SUSPENSA' &&
+      request?.authToken &&
+      request.authToken === readSession()?.access_token
+    ) {
+      window.dispatchEvent(new Event(CONTA_SUSPENSA_EVENT))
     }
     return Promise.reject(error)
   },

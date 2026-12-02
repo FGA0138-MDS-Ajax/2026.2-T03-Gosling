@@ -1,4 +1,5 @@
 import math
+from datetime import UTC, datetime
 
 from fastapi import HTTPException
 from fastapi.exceptions import RequestValidationError
@@ -45,6 +46,22 @@ class AlteracaoHorarioNaoPermitidaException(Exception):
     pass
 
 
+def exigir_encontros_futuros(ocorrencias, mantidos=()):
+    """Encontros novos começam no futuro; os já salvos na vaga podem ter passado."""
+    agora = datetime.now(UTC)
+    erros = [
+        {
+            "loc": ("body", "ocorrencias", indice, "inicio"),
+            "msg": "O encontro precisa começar depois do horário atual.",
+            "type": "value_error",
+        }
+        for indice, (inicio, fim) in enumerate(ocorrencias)
+        if (inicio, fim) not in mantidos and inicio <= agora
+    ]
+    if erros:
+        raise RequestValidationError(erros)
+
+
 class VagaService:
     def __init__(self, repository: VagaRepository):
         self.repository = repository
@@ -77,6 +94,9 @@ class VagaService:
     def _confirmar_publicacao(
         self, vaga: Vaga, organizacao: Organizacao, dados: CadastroVagaRequest
     ) -> VagaPublica:
+        exigir_encontros_futuros(
+            [(item.inicio, item.fim) for item in dados.ocorrencias]
+        )
         db = self.repository.session
         midias, arquivos = preparar_midias(
             db,
@@ -444,6 +464,7 @@ class VagaService:
                     "Os horários não podem mudar enquanto houver "
                     "candidaturas pendentes, aceitas ou participação validada."
                 )
+            exigir_encontros_futuros(novos, existentes.keys())
             vaga.ocorrencias = [
                 existentes.get((inicio, fim)) or OcorrenciaVaga(inicio=inicio, fim=fim)
                 for inicio, fim in novos

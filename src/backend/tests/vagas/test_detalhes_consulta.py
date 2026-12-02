@@ -25,9 +25,9 @@ def test_ocorrencias_em_fusos_diferentes_saem_ordenadas_e_em_utc(
     client, db, contas, dados_vaga
 ):
     dados_vaga["ocorrencias"] = [
-        {"inicio": "2026-12-10T19:00:00-03:00", "fim": "2026-12-10T21:00:00-03:00"},
-        {"inicio": "2026-12-01T12:00:00Z", "fim": "2026-12-01T15:00:00Z"},
-        {"inicio": "2026-12-05T08:00:00-05:00", "fim": "2026-12-05T10:00:00-05:00"},
+        {"inicio": "2037-12-10T19:00:00-03:00", "fim": "2037-12-10T21:00:00-03:00"},
+        {"inicio": "2037-12-01T12:00:00Z", "fim": "2037-12-01T15:00:00Z"},
+        {"inicio": "2037-12-05T08:00:00-05:00", "fim": "2037-12-05T10:00:00-05:00"},
     ]
     publicado = publicar(client, autenticar(client, contas), dados_vaga)
     db.expire_all()
@@ -35,24 +35,24 @@ def test_ocorrencias_em_fusos_diferentes_saem_ordenadas_e_em_utc(
     ocorrencias = client.get(f"/api/v1/vagas/{publicado['id']}").json()["ocorrencias"]
 
     assert [(o["inicio"], o["fim"]) for o in ocorrencias] == [
-        ("2026-12-01T12:00:00Z", "2026-12-01T15:00:00Z"),
-        ("2026-12-05T13:00:00Z", "2026-12-05T15:00:00Z"),
-        ("2026-12-10T22:00:00Z", "2026-12-11T00:00:00Z"),
+        ("2037-12-01T12:00:00Z", "2037-12-01T15:00:00Z"),
+        ("2037-12-05T13:00:00Z", "2037-12-05T15:00:00Z"),
+        ("2037-12-10T22:00:00Z", "2037-12-11T00:00:00Z"),
     ]
 
 
 def test_encontro_noturno_em_brasilia_vira_o_dia_em_utc(client, db, contas, dados_vaga):
     dados_vaga["periodo"] = "NOITE"
     dados_vaga["ocorrencias"] = [
-        {"inicio": "2026-12-16T22:00:00-03:00", "fim": "2026-12-16T23:30:00-03:00"}
+        {"inicio": "2037-12-16T22:00:00-03:00", "fim": "2037-12-16T23:30:00-03:00"}
     ]
     publicado = publicar(client, autenticar(client, contas), dados_vaga)
     db.expire_all()
 
     ocorrencia = client.get(f"/api/v1/vagas/{publicado['id']}").json()["ocorrencias"][0]
 
-    assert ocorrencia["inicio"] == "2026-12-17T01:00:00Z"
-    assert ocorrencia["fim"] == "2026-12-17T02:30:00Z"
+    assert ocorrencia["inicio"] == "2037-12-17T01:00:00Z"
+    assert ocorrencia["fim"] == "2037-12-17T02:30:00Z"
 
 
 @pytest.mark.parametrize("conta", [None, "voluntario", "organizacao"])

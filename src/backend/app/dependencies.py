@@ -39,6 +39,16 @@ def get_sessao(
     return auth.obter_sessao(get_token(credentials))
 
 
+def get_sessao_titular(
+    response: Response,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
+) -> SessaoResponse:
+    """Aceita conta suspensa: só consulta a sessão e as próprias medidas."""
+    response.headers["Cache-Control"] = "no-store"
+    return auth.obter_sessao(get_token(credentials), permitir_suspensa=True)
+
+
 def require_perfil(
     perfil: Perfil,
 ) -> Callable[..., UsuarioPublico]:

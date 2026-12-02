@@ -2,29 +2,36 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from functools import cached_property
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, lazyload
 
+from app.auth.schemas import SessaoResponse
 from app.candidaturas.enums import STATUS_ATIVOS, StatusCandidatura
-from app.candidaturas.models import Candidatura
+from app.candidaturas.models import Candidatura, DocumentoCandidatura
 from app.candidaturas.repository import CandidaturaRepository
+from app.causas.repository import CausaRepository
+from app.causas.service import CatalogoService
 from app.core.database import get_db
+from app.core.midia import resposta_arquivo
 from app.indicadores.models import ParticipacaoValidada
 from app.moderacao.service import transacional
 from app.notificacoes.service import registrar_notificacao
 from app.usuarios.enums import Perfil
 from app.usuarios.models import Organizacao, Voluntario
 from app.usuarios.schemas import UsuarioPublico
-from app.dependencies import require_perfil
+from app.dependencies import get_sessao, require_perfil
 from app.vagas.enums import StatusVaga
 from app.vagas.models import OcorrenciaVaga, Vaga
 from app.vagas.repository import VagaRepository
 from app.vagas.schemas import OcorrenciaPublica, VagaPublica
+
+TIPOS_DOCUMENTO = {"pdf": "application/pdf", "jpg": "image/jpeg", "png": "image/png"}
 
 
 class SituacaoRequest(BaseModel):
@@ -49,11 +56,18 @@ class ParticipacaoPublica(BaseModel):
     observacao: str | None
 
 
+class DocumentoGestao(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    nome: str
+
+
 class CandidaturaGestao(BaseModel):
     id: int
     situacao: StatusCandidatura
     criado_em: datetime
     voluntario: dict
+    documentos: list[DocumentoGestao] = Field(default_factory=list)
     participacoes: list[ParticipacaoPublica]
 
 
@@ -96,14 +110,63 @@ class GestaoCandidaturasService:
             )
         )
 
+    @cached_property
+    def catalogo(self):
+        return CatalogoService(CausaRepository(self.session))
+
     def resposta(self, candidatura):
         pessoa = self.session.get(Voluntario, candidatura.voluntario_id)
+        ids, _ = self.catalogo.interesses_atuais(pessoa.causa_ids, pessoa.causas)
+        perfil = dict(
+            id=pessoa.id,
+            nome=pessoa.nome,
+            foto_url=pessoa.foto_url,
+            cidade=pessoa.cidade,
+            estado=pessoa.estado,
+            biografia=pessoa.biografia,
+            interesses=[
+                self.catalogo.por_id[i].nome for i in ids if i in self.catalogo.por_id
+            ],
+        )
+        # RF21: o contato da pessoa só chega à organização depois do aceite.
+        if candidatura.status == StatusCandidatura.ACEITA:
+            perfil.update(email=pessoa.email, telefone=pessoa.telefone)
         return dict(
             id=candidatura.id,
             situacao=candidatura.status,
             criado_em=candidatura.criado_em,
-            voluntario=dict(id=pessoa.id, nome=pessoa.nome, foto_url=pessoa.foto_url),
+            voluntario=perfil,
+            documentos=self.session.scalars(
+                select(DocumentoCandidatura)
+                .where(DocumentoCandidatura.candidatura_id == candidatura.id)
+                .order_by(DocumentoCandidatura.indice)
+            ).all(),
             participacoes=self.participacoes(candidatura.id),
+        )
+
+    def documento(self, candidatura_id, documento_id, usuario_id):
+        # RNF04: só a organização da vaga e o próprio voluntário acessam o arquivo.
+        documento = self.session.scalar(
+            select(DocumentoCandidatura)
+            .join(Candidatura, Candidatura.id == DocumentoCandidatura.candidatura_id)
+            .join(Vaga, Vaga.id == Candidatura.vaga_id)
+            .where(
+                DocumentoCandidatura.id == documento_id,
+                DocumentoCandidatura.candidatura_id == candidatura_id,
+                or_(
+                    Vaga.organizacao_id == usuario_id,
+                    Candidatura.voluntario_id == usuario_id,
+                ),
+            )
+        )
+        if documento is None:
+            raise HTTPException(404, "Documento não encontrado.")
+        extensao = documento.arquivo.rsplit(".", 1)[-1]
+        return resposta_arquivo(
+            f"candidaturas/{documento.arquivo}",
+            TIPOS_DOCUMENTO[extensao],
+            nome_publico=f"{documento.nome}.{extensao}",
+            privado=True,
         )
 
     def listar(self, vaga_id, org_id, pagina, por_pagina):
@@ -132,8 +195,10 @@ class GestaoCandidaturasService:
             capacidade_total=vaga.numero_vagas,
         )
 
-    def minhas(self, vol_id, pagina, por_pagina, somente_validadas=False):
+    def minhas(self, vol_id, pagina, por_pagina, somente_validadas=False, vaga_id=None):
         filtro = Candidatura.voluntario_id == vol_id
+        if vaga_id is not None:
+            filtro = filtro & (Candidatura.vaga_id == vaga_id)
         if somente_validadas:
             filtro = (
                 filtro
@@ -354,9 +419,10 @@ def minhas(
     pagina: Pagina = 1,
     por_pagina: Tamanho = 20,
     somente_validadas: bool = False,
+    vaga_id: Annotated[int | None, Query(gt=0)] = None,
 ):
     return GestaoCandidaturasService(db).minhas(
-        usuario.id, pagina, por_pagina, somente_validadas
+        usuario.id, pagina, por_pagina, somente_validadas, vaga_id
     )
 
 
@@ -380,4 +446,16 @@ def cancelar(candidatura_id: int, db: Banco, usuario: Vol):
 def validar(candidatura_id: int, dados: ParticipacaoRequest, db: Banco, usuario: Org):
     return GestaoCandidaturasService(db).validar_participacao(
         candidatura_id, usuario.id, dados
+    )
+
+
+@router.get("/candidaturas/{candidatura_id}/documentos/{documento_id}")
+def baixar_documento(
+    candidatura_id: int,
+    documento_id: int,
+    db: Banco,
+    sessao: Annotated[SessaoResponse, Depends(get_sessao)],
+):
+    return GestaoCandidaturasService(db).documento(
+        candidatura_id, documento_id, sessao.usuario.id
     )

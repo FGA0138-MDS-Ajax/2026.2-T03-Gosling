@@ -29,7 +29,12 @@ class UsuarioPublico(BaseModel):
     tipo: TipoOrganizacao | None = None
 
 
-class UsuarioCredenciais(UsuarioPublico):
+class UsuarioSessao(UsuarioPublico):
+    # Conta suspensa pela moderação: a interface mostra só a tela de suspensão.
+    suspensa: bool = False
+
+
+class UsuarioCredenciais(UsuarioSessao):
     senha_hash: str
     versao_sessao: int
     ativo: bool

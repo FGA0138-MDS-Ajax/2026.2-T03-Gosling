@@ -24,8 +24,8 @@ def dados_vaga():
         "numero_vagas": 10,
         "ocorrencias": [
             {
-                "inicio": "2026-11-16T09:00:00-03:00",
-                "fim": "2026-11-16T12:00:00-03:00",
+                "inicio": "2037-11-16T09:00:00-03:00",
+                "fim": "2037-11-16T12:00:00-03:00",
             }
         ],
     }
@@ -60,15 +60,15 @@ def test_publica_e_consulta_sem_autenticacao_apos_nova_sessao(
         "homologada": True, "descricao": None,
     }
     assert resultado["status"] == "ABERTA"
-    assert resultado["ocorrencias"][0]["inicio"] == "2026-11-16T12:00:00Z"
-    assert resultado["ocorrencias"][0]["fim"] == "2026-11-16T15:00:00Z"
+    assert resultado["ocorrencias"][0]["inicio"] == "2037-11-16T12:00:00Z"
+    assert resultado["ocorrencias"][0]["fim"] == "2037-11-16T15:00:00Z"
 
     with Session(
         bind=db.get_bind(), join_transaction_mode="create_savepoint"
     ) as outra_sessao:
         salvo = outra_sessao.get(Vaga, resultado["id"])
         assert salvo is not None
-        assert salvo.ocorrencias[0].inicio == datetime(2026, 11, 16, 12, tzinfo=UTC)
+        assert salvo.ocorrencias[0].inicio == datetime(2037, 11, 16, 12, tzinfo=UTC)
 
     db.expire_all()
     resposta = client.get("/api/v1/vagas")
@@ -135,9 +135,9 @@ def test_limites_de_local_e_carga_horaria(client, contas, dados_vaga, carga):
 @pytest.mark.parametrize(
     "intervalo",
     [
-        {"inicio": "2026-11-16T09:00:00", "fim": "2026-11-16T12:00:00"},
-        {"inicio": "2026-11-16T12:00:00Z", "fim": "2026-11-16T12:00:00Z"},
-        {"inicio": "2026-11-16T13:00:00Z", "fim": "2026-11-16T12:00:00Z"},
+        {"inicio": "2037-11-16T09:00:00", "fim": "2037-11-16T12:00:00"},
+        {"inicio": "2037-11-16T12:00:00Z", "fim": "2037-11-16T12:00:00Z"},
+        {"inicio": "2037-11-16T13:00:00Z", "fim": "2037-11-16T12:00:00Z"},
     ],
 )
 def test_intervalo_exige_fuso_e_inicio_anterior_ao_fim(
@@ -156,14 +156,14 @@ def test_multiplos_encontros_consecutivos_entre_dias_sao_permitidos(
 ):
     headers = autenticar(client, contas)
     encontros = [
-        {"inicio": "2026-11-16T23:30:00-03:00", "fim": "2026-11-17T00:30:00-03:00"},
-        {"inicio": "2026-11-17T00:30:00-03:00", "fim": "2026-11-17T01:30:00-03:00"},
+        {"inicio": "2037-11-16T23:30:00-03:00", "fim": "2037-11-17T00:30:00-03:00"},
+        {"inicio": "2037-11-17T00:30:00-03:00", "fim": "2037-11-17T01:30:00-03:00"},
     ]
     resultado = publicar(
         client, headers, {**dados_vaga, "ocorrencias": list(reversed(encontros))}
     )
     assert len(resultado["ocorrencias"]) == 2
-    assert resultado["ocorrencias"][0]["inicio"] == "2026-11-17T02:30:00Z"
+    assert resultado["ocorrencias"][0]["inicio"] == "2037-11-17T02:30:00Z"
 
 
 def test_encontros_sobrepostos_na_mesma_vaga_sao_recusados(
@@ -172,7 +172,7 @@ def test_encontros_sobrepostos_na_mesma_vaga_sao_recusados(
     headers = autenticar(client, contas)
     dados = deepcopy(dados_vaga)
     dados["ocorrencias"].append(
-        {"inicio": "2026-11-16T11:00:00-03:00", "fim": "2026-11-16T13:00:00-03:00"}
+        {"inicio": "2037-11-16T11:00:00-03:00", "fim": "2037-11-16T13:00:00-03:00"}
     )
     resposta = client.post("/api/v1/vagas", headers=headers, json=dados)
     assert resposta.status_code == 422
@@ -276,3 +276,38 @@ def test_publicacoes_reutilizam_o_catalogo_com_nome_legado_ou_id(
     assert primeira["causa"]["id"] == segunda["causa"]["id"]
     assert primeira["id"] != segunda["id"]
     assert quantidade(db, Causa) == causas_antes
+
+
+def test_encontro_no_passado_e_recusado_na_publicacao(client, db, contas, dados_vaga):
+    headers = autenticar(client, contas)
+    dados_vaga["ocorrencias"].append(
+        {"inicio": "2020-03-10T09:00:00-03:00", "fim": "2020-03-10T12:00:00-03:00"}
+    )
+    resposta = client.post("/api/v1/vagas", headers=headers, json=dados_vaga)
+    assert resposta.status_code == 422
+    # Os encontros são ordenados antes da validação: o de 2020 fica na posição 0.
+    assert resposta.json()["detail"][0]["loc"] == ["body", "ocorrencias", 0, "inicio"]
+    assert quantidade(db, Vaga) == 0
+
+
+def test_edicao_mantem_encontro_passado_e_recusa_novo_no_passado(
+    client, db, contas, dados_vaga
+):
+    headers = autenticar(client, contas)
+    vaga = publicar(client, headers, dados_vaga)
+    encontro = db.get(OcorrenciaVaga, vaga["ocorrencias"][0]["id"])
+    encontro.inicio = datetime(2020, 3, 10, 12, tzinfo=UTC)
+    encontro.fim = datetime(2020, 3, 10, 15, tzinfo=UTC)
+    db.commit()
+    url = f"/api/v1/vagas/{vaga['id']}"
+    passado = {"inicio": "2020-03-10T12:00:00Z", "fim": "2020-03-10T15:00:00Z"}
+    futuro = {"inicio": "2037-11-20T12:00:00Z", "fim": "2037-11-20T15:00:00Z"}
+
+    titulo = client.put(url, headers=headers, json={"titulo": "Novo título"})
+    assert titulo.status_code == 200, titulo.text
+    mantido = client.put(url, headers=headers, json={"ocorrencias": [passado, futuro]})
+    assert mantido.status_code == 200, mantido.text
+    novo = {"inicio": "2020-03-17T12:00:00Z", "fim": "2020-03-17T15:00:00Z"}
+    recusado = client.put(url, headers=headers, json={"ocorrencias": [passado, novo]})
+    assert recusado.status_code == 422
+    assert recusado.json()["detail"][0]["loc"] == ["body", "ocorrencias", 1, "inicio"]

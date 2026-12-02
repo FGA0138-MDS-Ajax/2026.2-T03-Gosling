@@ -96,7 +96,7 @@ async function preencherFormulario(user) {
   await user.type(screen.getByLabelText('Local ou atividade remota'), 'Brasília')
   await user.type(screen.getByLabelText('Carga horária (horas)'), '3')
   await user.type(screen.getByLabelText('Número de vagas'), '2')
-  preencherEncontro(1, '2026-11-16', '09:00', '12:00')
+  preencherEncontro(1, '2037-11-16', '09:00', '12:00')
 }
 
 function botaoEnviar() {
@@ -172,7 +172,7 @@ describe('página pública de vagas', () => {
     expect(vagasService.publicarVaga).toHaveBeenCalledWith(
       expect.objectContaining({
         causa_id: 1,
-        ocorrencias: [{ inicio: '2026-11-16T12:00:00.000Z', fim: '2026-11-16T15:00:00.000Z' }],
+        ocorrencias: [{ inicio: '2037-11-16T12:00:00.000Z', fim: '2037-11-16T15:00:00.000Z' }],
       }),
     )
     expect(vagasService.publicarVaga.mock.calls[0][0]).not.toHaveProperty('causa')
@@ -206,12 +206,12 @@ describe('página pública de vagas', () => {
     await screen.findAllByRole('article')
     await preencherFormulario(user)
     await user.click(screen.getByRole('button', { name: 'Adicionar encontro' }))
-    preencherEncontro(2, '2026-11-16', '11:00', '13:00')
+    preencherEncontro(2, '2037-11-16', '11:00', '13:00')
     expect(screen.getByRole('alert')).toHaveTextContent('horários sobrepostos')
     await user.click(botaoEnviar())
     expect(vagasService.publicarVaga).not.toHaveBeenCalled()
 
-    preencherEncontro(2, '2026-11-16', '12:00', '13:00')
+    preencherEncontro(2, '2037-11-16', '12:00', '13:00')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await user.click(botaoEnviar())
     await screen.findByRole('heading', { name: 'Oficina de leitura' })

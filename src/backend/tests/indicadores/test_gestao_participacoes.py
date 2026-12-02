@@ -289,3 +289,23 @@ def test_historico_filtra_validadas_antes_da_paginacao(
         resposta.json()["total"] == 1
         and resposta.json()["itens"][0]["id"] == inscricao.id
     )
+
+
+def test_lista_do_voluntario_filtra_a_vaga_consultada(
+    client, contas, criar_vaga, candidatar
+):
+    vaga = criar_vaga()
+    inscricao = candidatar(vaga, "CANCELADA")
+    candidatar(criar_vaga())
+    candidatar(vaga, pessoa=True)
+    credenciais = headers(contas["voluntario"])
+    endpoint = "/api/v1/voluntarios/me/candidaturas?vaga_id="
+    dados = client.get(endpoint + str(vaga.id), headers=credenciais).json()
+    assert dados["total"] == 1
+    assert (dados["itens"][0]["id"], dados["itens"][0]["situacao"]) == (
+        inscricao.id,
+        "CANCELADA",
+    )
+    sem_inscricao = client.get(endpoint + str(criar_vaga().id), headers=credenciais)
+    assert sem_inscricao.json()["itens"] == []
+    assert client.get(endpoint + "0", headers=credenciais).status_code == 422

@@ -253,14 +253,17 @@ def test_conta_bloqueada_so_consegue_recorrer_e_token_nunca_serve_como_sessao(
     normal = auth(contas["organizacao"])
     denunciar(client, vaga, contas)
     decisao = decidir(client, vaga, contas, acao)
-    assert client.get("/api/v1/organizacoes/me", headers=normal).status_code == 401
-    assert (
-        client.post(
-            "/api/v1/auth/login",
-            json={"email": contas["organizacao"].email, "senha": "SenhaDeTeste123!"},
-        ).status_code
-        == 401
+    # A sessão continua válida, mas só para a tela de suspensão e o recurso.
+    bloqueada = client.get("/api/v1/organizacoes/me", headers=normal)
+    assert bloqueada.status_code == 403
+    assert bloqueada.json()["detail"]["codigo"] == "CONTA_SUSPENSA"
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": contas["organizacao"].email, "senha": "SenhaDeTeste123!"},
     )
+    assert login.status_code == 200 and login.json()["usuario"]["suspensa"] is True
+    me = client.get("/api/v1/auth/me", headers=normal)
+    assert me.status_code == 200 and me.json()["usuario"]["suspensa"] is True
     assert client.get("/api/v1/vagas").json()["total"] == 0
     credenciais = acesso(client, contas["organizacao"])
     payload = decode_access_token(credenciais["Authorization"][7:])
@@ -323,7 +326,7 @@ def test_deferir_um_recurso_nao_revoga_outras_sancoes(client, contas, vaga):
         client.get(
             "/api/v1/organizacoes/me", headers=auth(contas["organizacao"])
         ).status_code
-        == 401
+        == 403
     )
     analisar(client, recurso(client, d4, credenciais), contas)
     assert (

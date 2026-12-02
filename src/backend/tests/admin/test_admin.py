@@ -239,8 +239,8 @@ def test_exclusao_de_ong_exige_confirmacao_e_remove_vagas_e_encontros(
             "modalidade": "PRESENCIAL", "local": "Brasília, DF",
             "periodo": "MANHA", "carga_horaria": 3, "numero_vagas": 10,
             "ocorrencias": [{
-                "inicio": "2026-11-16T12:00:00Z",
-                "fim": "2026-11-16T15:00:00Z",
+                "inicio": "2037-11-16T12:00:00Z",
+                "fim": "2037-11-16T15:00:00Z",
             }],
         },
     )

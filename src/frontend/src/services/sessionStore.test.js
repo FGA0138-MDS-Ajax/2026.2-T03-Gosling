@@ -89,6 +89,41 @@ describe('armazenamento da sessão', () => {
     expect(localStorage.getItem('volunja:session')).toBeNull()
   })
 
+  // "Abrir em nova guia" começa com o sessionStorage vazio; fechar o navegador apaga o cookie de sessão.
+  const novaAba = () => sessionStorage.clear()
+  const fecharNavegador = () => { novaAba(); document.cookie = 'volunja_session=; path=/; max-age=0' }
+
+  it('leva a sessão sem persistência para uma nova aba até o navegador fechar', () => {
+    writeSession('token', 2000000000)
+    novaAba()
+    expect(readSession()?.access_token).toBe('token')
+    fecharNavegador()
+    expect(readSession()).toBeNull()
+  })
+
+  it('não leva para novas abas a conta que saiu', () => {
+    writeSession('token', 2000000000)
+    clearSession()
+    novaAba()
+    expect(readSession()).toBeNull()
+  })
+
+  it('usa a última conta conectada nas novas abas e a lembrada depois de fechar o navegador', () => {
+    writeSession('conta-A', 2000000000, true)
+    novaAba()
+    writeSession('conta-B', 2000000100)
+    novaAba()
+    expect(readSession()?.access_token).toBe('conta-B')
+    fecharNavegador()
+    expect(readSession()?.access_token).toBe('conta-A')
+  })
+
+  it('descarta um cookie de sessão corrompido', () => {
+    document.cookie = 'volunja_session=invalido; path=/'
+    expect(readSession()).toBeNull()
+    expect(document.cookie).not.toContain('volunja_session')
+  })
+
   it('ignora um armazenamento persistente corrompido ao restaurar a conta da aba', () => {
     writeSession('token', 2000000000, true)
     localStorage.setItem('volunja:session', 'invalido')

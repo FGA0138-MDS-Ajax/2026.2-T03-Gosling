@@ -5,7 +5,9 @@ import { denunciarVaga, erroModeracao, MOTIVOS_DENUNCIA } from '../services/mode
 import Modal from './ui/Modal'
 import s from '../pages/Moderacao.module.css'
 
-export default function DenunciaDialog({ vagaId, onClose }) {
+export default function DenunciaDialog({
+  vagaId, titulo = 'Denunciar esta vaga', enviarDenuncia = dados => denunciarVaga(vagaId, dados), onClose,
+}) {
   const { usuario } = useAuth()
   const [enviando, setEnviando] = useState(false)
   const [enviada, setEnviada] = useState(false)
@@ -16,12 +18,12 @@ export default function DenunciaDialog({ vagaId, onClose }) {
     if (pendente.current) return
     pendente.current = true; setEnviando(true); setErro('')
     try {
-      await denunciarVaga(vagaId, Object.fromEntries(new FormData(event.currentTarget)))
+      await enviarDenuncia(Object.fromEntries(new FormData(event.currentTarget)))
       setEnviada(true)
     } catch (error) { setErro(erroModeracao(error)) }
     finally { pendente.current = false; setEnviando(false) }
   }
-  return <Modal title="Denunciar esta vaga" onClose={onClose}>
+  return <Modal title={titulo} onClose={onClose}>
     {!usuario ? <><p>Entre na sua conta para enviar uma denúncia.</p><Link to="/login" state={{ from: '/vagas/' + vagaId }}>Entrar para denunciar</Link></>
       : enviada ? <><p role="status">Denúncia enviada. A administração vai analisar as informações.</p><button type="button" className={s.primary} onClick={onClose}>Concluir</button></>
         : <form className={s.form} onSubmit={enviar}>

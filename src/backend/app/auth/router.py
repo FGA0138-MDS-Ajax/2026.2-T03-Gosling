@@ -9,7 +9,7 @@ from app.auth.schemas import (
     SessaoResponse,
 )
 from app.auth.service import AuthService
-from app.dependencies import get_auth_service, get_sessao, get_token
+from app.dependencies import get_auth_service, get_sessao_titular, get_token
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
@@ -38,7 +38,7 @@ def alterar_senha(
 @router.get("/me", response_model=SessaoResponse)
 def me(
     response: Response,
-    sessao: Annotated[SessaoResponse, Depends(get_sessao)],
+    sessao: Annotated[SessaoResponse, Depends(get_sessao_titular)],
 ) -> SessaoResponse:
     response.headers["Cache-Control"] = "no-store"
     return sessao

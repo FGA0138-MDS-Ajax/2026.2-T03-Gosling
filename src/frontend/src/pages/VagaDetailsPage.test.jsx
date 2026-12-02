@@ -5,10 +5,12 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import VagaDetailsPage from './VagaDetailsPage'
 import { useAuth } from '../hooks/useAuth'
 import * as service from '../services/vagasService'
+import * as candidaturas from '../services/candidaturasService'
 import { VAGAS_TESTE } from '../test/fixtures/vagas'
 
 vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../services/vagasService', () => ({ detalharVaga: vi.fn(), listarVagas: vi.fn() }))
+vi.mock('../services/candidaturasService', () => ({ listarMinhasCandidaturas: vi.fn() }))
 const vaga = { ...VAGAS_TESTE[0], fotos: ['/design/detalhe-imgContainer.png'],
   ocorrencias: [
     { id: 1, inicio: '2027-11-16T12:00:00Z', fim: '2027-11-16T15:00:00Z' },
@@ -20,14 +22,15 @@ beforeEach(() => {
   useAuth.mockReturnValue({ usuario: null, loading: false })
   service.detalharVaga.mockResolvedValue(vaga)
   service.listarVagas.mockResolvedValue({ itens: VAGAS_TESTE })
+  candidaturas.listarMinhasCandidaturas.mockResolvedValue({ itens: [] })
 })
 function open() { return render(<MemoryRouter initialEntries={['/vagas/1']}><Routes><Route path="/vagas/:id" element={<VagaDetailsPage />} /><Route path="/login" element={<h1>Login de destino</h1>} /></Routes></MemoryRouter>) }
 const loaded = () => screen.findByRole('heading', { name: vaga.titulo, exact: true })
 it('apresenta todos os encontros em Brasília, documentos e dados públicos', async () => {
   open(); await loaded()
   const encontros=within(screen.getByRole('list',{name:'Encontros da vaga'}))
-  expect(encontros.getByText('Terça-feira, 16 de novembro')).toBeVisible()
-  expect(encontros.getByText('Terça-feira, 23 de novembro')).toBeVisible()
+  expect(encontros.getByText('Terça-feira, 16 de novembro de 2027')).toBeVisible()
+  expect(encontros.getByText('Terça-feira, 23 de novembro de 2027')).toBeVisible()
   expect(encontros.getAllByText('09:00 – 12:00 · 3 horas')).toHaveLength(2)
   expect(screen.getByText('Todas as datas e horários no horário de Brasília.')).toBeVisible()
   expect(screen.getByRole('link', { name: 'Baixar modelo' })).toHaveAttribute('href', 'https://example.com/modelo.pdf')
@@ -35,7 +38,7 @@ it('apresenta todos os encontros em Brasília, documentos e dados públicos', as
   expect(screen.getByRole('link', { name: 'Como chegar' })).toHaveAttribute('href', expect.stringContaining('Bras%C3%ADlia'))
   expect(screen.queryByText('ong@example.com')).not.toBeInTheDocument()
   const resumo=within(screen.getByRole('complementary',{name:'Participar desta vaga'}))
-  expect(resumo.getByText('Terça-feira, 16 de novembro')).toBeVisible()
+  expect(resumo.getByText('Terça-feira, 16 de novembro de 2027')).toBeVisible()
   expect(resumo.getByText('09:00 – 12:00 · mais 1 encontro')).toBeVisible()
 })
 it('conduz o visitante ao login a partir da ação de candidatura', async () => {

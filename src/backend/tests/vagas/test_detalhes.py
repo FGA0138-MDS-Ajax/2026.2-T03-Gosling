@@ -24,8 +24,8 @@ def test_detalhes_completos_publicos_e_privacidade(client, db, contas, dados_vag
     )
     dados_vaga["ocorrencias"].append(
         {
-            "inicio": "2026-11-23T09:00:00-03:00",
-            "fim": "2026-11-23T12:00:00-03:00",
+            "inicio": "2037-11-23T09:00:00-03:00",
+            "fim": "2037-11-23T12:00:00-03:00",
         }
     )
     publicado = publicar(client, autenticar(client, contas), dados_vaga)
@@ -35,7 +35,7 @@ def test_detalhes_completos_publicos_e_privacidade(client, db, contas, dados_vag
     vaga = resposta.json()
     assert vaga == publicado
     assert len(vaga["ocorrencias"]) == 2
-    assert vaga["ocorrencias"][1]["inicio"] == "2026-11-23T12:00:00Z"
+    assert vaga["ocorrencias"][1]["inicio"] == "2037-11-23T12:00:00Z"
     assert vaga["fotos"] == dados_vaga["fotos"]
     assert len(vaga["documentos_exigidos"]) == 2
     assert set(vaga["organizacao"]) == {"id", "nome", "homologada", "descricao"}

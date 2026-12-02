@@ -6,7 +6,7 @@ import App from '../App'
 import AuthProvider from '../contexts/AuthProvider'
 import * as auth from '../services/authService'
 import * as service from '../services/organizationService'
-import { writeSession } from '../services/sessionStore'
+import { clearSession, writeSession } from '../services/sessionStore'
 import { consultarCep } from '../services/cepService'
 
 vi.mock('../services/vagasService', () => ({ listarVagas: async () => ({ itens: [], total: 0, pagina: 1, por_pagina: 20 }) }))
@@ -218,7 +218,7 @@ describe('perfil institucional — RF07', () => {
   })
 
   it('protege a rota de acesso sem sessão', async () => {
-    sessionStorage.clear()
+    clearSession()
     open()
     expect(await screen.findByRole('heading', { name: 'Entrar no VolunJá' })).toBeVisible()
     expect(service.getOrganization).not.toHaveBeenCalled()
