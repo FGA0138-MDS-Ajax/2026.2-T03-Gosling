@@ -80,6 +80,9 @@ export default function LoginPage({
           <img className={layout.logo} src={designAssets.login.imgImageVolunJa} width="71" height="56" alt="" />
           <h1>{titulo}</h1>
           <p className={layout.subtitle}>{subtitulo}</p>
+          {location.state?.senhaAlterada && (
+            <p role="status" className={styles.notice}>Senha alterada com sucesso. Entre com a nova senha.</p>
+          )}
           {sessionExpired && (
             <p role="status" className={styles.notice}>
               Sua sessão expirou. Entre novamente.

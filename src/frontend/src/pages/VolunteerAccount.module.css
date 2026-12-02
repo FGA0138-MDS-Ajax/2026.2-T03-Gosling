@@ -45,6 +45,7 @@
 .field label { font-size: 14px; font-weight: 600; }
 .field input, .field select, .field textarea { padding: 14px 16px; color: #1d1d1f; border: 1px solid #d2d2d7; border-radius: 12px; min-width: 0; width: 100%; background: white; }
 .field textarea { min-height: 120px; resize: vertical; }
+.passwordHint { color: #6e6e73; font-size: 13px; line-height: 1.5; }
 .confirm { border: 0; border-radius: 999px; padding: 14px 24px; background: #0f766e; color: white; font-weight: 600; margin-top: 8px; }
 .error { color: #b91c1c; font-size: 14px; line-height: 1.5; }
 .success { color: #0b6c37; font-size: 14px; }

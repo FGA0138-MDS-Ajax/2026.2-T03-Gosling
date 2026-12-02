@@ -7,6 +7,7 @@ import { Availability, Interests } from '../components/VolunteerPreferences'
 import { BottomNav, Header, Icon } from '../components/ui/Layout'
 import { initials } from '../utils/initials'
 import Modal from '../components/ui/Modal'
+import VolunteerPasswordDialog from './VolunteerPasswordDialog'
 import { useAuth } from '../hooks/useAuth'
 import { useCausas } from '../hooks/useCausas'
 import {
@@ -631,7 +632,8 @@ export default function VolunteerProfilePage() {
                   </form>
                 </Modal>
               )}
-              {notice && (
+              {notice === 'Senha e segurança' && <VolunteerPasswordDialog onClose={() => setNotice('')} />}
+              {notice && notice !== 'Senha e segurança' && (
                 <Modal title={notice} onClose={() => setNotice('')}>
                   {notice === 'Prévia do perfil' ? (
                     <div className={s.preview}>

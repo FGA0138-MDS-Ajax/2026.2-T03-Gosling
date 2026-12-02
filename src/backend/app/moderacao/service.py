@@ -3,7 +3,6 @@ from functools import wraps
 
 from fastapi import HTTPException
 from jwt.exceptions import InvalidTokenError
-from pwdlib.exceptions import UnknownHashError
 from sqlalchemy import case, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import lazyload
@@ -236,10 +235,7 @@ class ModeracaoService:
         org = self.session.scalar(
             select(Organizacao).where(Organizacao.email == email.strip().lower())
         )
-        try:
-            valida = verify_password(senha, org.senha_hash if org else DUMMY_HASH)
-        except UnknownHashError:
-            valida = False
+        valida = verify_password(senha, org.senha_hash if org else DUMMY_HASH)
         if (
             not org
             or not valida
@@ -248,7 +244,10 @@ class ModeracaoService:
             raise NaoAutenticadoError("E-mail ou senha inválidos.")
         return {
             "access_token": create_access_token(
-                org.id, Perfil.ORGANIZACAO.value, escopo=ESCOPO_RECURSO
+                org.id,
+                Perfil.ORGANIZACAO.value,
+                escopo=ESCOPO_RECURSO,
+                versao_sessao=org.versao_sessao,
             )
         }
 
@@ -261,7 +260,11 @@ class ModeracaoService:
             ):
                 raise ValueError()
             org = self.session.get(Organizacao, int(payload["sub"]))
-            if org is None or (not org.ativo and org.ativo_antes_moderacao is None):
+            if (
+                org is None
+                or org.versao_sessao != payload.get("versao_sessao", 0)
+                or (not org.ativo and org.ativo_antes_moderacao is None)
+            ):
                 raise ValueError()
         except (InvalidTokenError, ValueError, TypeError) as error:
             raise NaoAutenticadoError() from error

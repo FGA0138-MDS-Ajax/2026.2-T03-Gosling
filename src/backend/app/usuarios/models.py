@@ -25,6 +25,7 @@ class Usuario(Base):
     nome: Mapped[str] = mapped_column(String(150))
     email: Mapped[str] = mapped_column(String(254), unique=True)
     senha_hash: Mapped[str] = mapped_column(String(255))
+    versao_sessao: Mapped[int] = mapped_column(default=0, server_default="0")
     perfil: Mapped[Perfil] = mapped_column(Enum(Perfil, name="perfil_usuario"))
     ativo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
     criado_em: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
