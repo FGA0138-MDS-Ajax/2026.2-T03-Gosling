@@ -31,6 +31,7 @@ class UsuarioPublico(BaseModel):
 
 class UsuarioCredenciais(UsuarioPublico):
     senha_hash: str
+    versao_sessao: int
     ativo: bool
 
 

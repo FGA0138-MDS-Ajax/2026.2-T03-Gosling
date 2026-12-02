@@ -22,15 +22,21 @@ def get_auth_service(session: Annotated[Session, Depends(get_db)]) -> AuthServic
     return AuthService(usuarios)
 
 
+def get_token(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> str:
+    if credentials is None:
+        raise NaoAutenticadoError()
+    return credentials.credentials
+
+
 def get_sessao(
     response: Response,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     auth: Annotated[AuthService, Depends(get_auth_service)],
 ) -> SessaoResponse:
-    if credentials is None:
-        raise NaoAutenticadoError()
     response.headers["Cache-Control"] = "no-store"
-    return auth.obter_sessao(credentials.credentials)
+    return auth.obter_sessao(get_token(credentials))
 
 
 def require_perfil(

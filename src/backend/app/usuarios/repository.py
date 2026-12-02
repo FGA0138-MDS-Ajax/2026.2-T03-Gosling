@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -14,6 +14,23 @@ class UsuarioRepository:
 
     def buscar_por_id(self, usuario_id: int) -> Usuario | None:
         return self.session.scalar(select(Usuario).where(Usuario.id == usuario_id))
+
+    def atualizar_senha(
+        self, usuario_id: int, versao_sessao: int, senha_hash: str
+    ) -> bool:
+        resultado = self.session.execute(
+            update(Usuario)
+            .where(
+                Usuario.id == usuario_id,
+                Usuario.ativo.is_(True),
+                Usuario.versao_sessao == versao_sessao,
+            )
+            .values(senha_hash=senha_hash, versao_sessao=versao_sessao + 1)
+        )
+        if resultado.rowcount != 1:
+            return False
+        self.session.commit()
+        return True
 
     def adicionar(self, usuario: Usuario) -> None:
         self.session.add(usuario)

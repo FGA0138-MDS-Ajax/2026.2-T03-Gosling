@@ -39,6 +39,11 @@ class UsuarioService:
             UsuarioCredenciais.model_validate(usuario) if usuario is not None else None
         )
 
+    def atualizar_senha(self, usuario: UsuarioCredenciais, nova_senha: str) -> bool:
+        return self.repository.atualizar_senha(
+            usuario.id, usuario.versao_sessao, hash_password(nova_senha)
+        )
+
 
 class OrganizacaoService:
     def __init__(self, repository: UsuarioRepository):

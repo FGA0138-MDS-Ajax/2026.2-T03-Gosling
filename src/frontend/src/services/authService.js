@@ -14,6 +14,10 @@ export async function getSession() {
   return data
 }
 
+export async function alterarSenha(dados, expectedAuthToken) {
+  await http.put('/auth/senha', dados, { expectedAuthToken })
+}
+
 export async function loginAdmin(email, senha) {
   const { data } = await http.post(
     '/admin/login',

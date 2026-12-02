@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.core.security import create_access_token
+from app.core.security import create_access_token, decode_access_token
 from app.usuarios.models import Usuario
 
 
@@ -16,6 +16,107 @@ def entrar(client: TestClient, email: str) -> dict:
     )
     assert response.status_code == 200, response.text
     return response.json()
+
+
+DADOS_TROCA = {
+    "senha_atual": "SenhaDeTeste123!",
+    "nova_senha": "NovaSenha456!",
+    "confirmacao_senha": "NovaSenha456!",
+}
+
+
+def test_troca_de_senha_exige_sessao(client: TestClient) -> None:
+    assert client.put("/api/v1/auth/senha", json=DADOS_TROCA).status_code == 401
+
+
+@pytest.mark.parametrize(
+    "alteracoes",
+    [
+        {"senha_atual": "SenhaErrada789!"},
+        {"nova_senha": "fraca", "confirmacao_senha": "fraca"},
+        {
+            "nova_senha": DADOS_TROCA["senha_atual"],
+            "confirmacao_senha": DADOS_TROCA["senha_atual"],
+        },
+        {"confirmacao_senha": "SenhaDiferente789!"},
+        {"usuario_id": 999},
+    ],
+)
+def test_troca_invalida_preserva_senha_e_sessao(
+    alteracoes: dict, client: TestClient, contas: dict[str, Usuario]
+) -> None:
+    conta = contas["voluntario"]
+    token = entrar(client, conta.email)["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    dados = {**DADOS_TROCA, **alteracoes}
+    resposta = client.put("/api/v1/auth/senha", headers=headers, json=dados)
+    assert resposta.status_code == 422
+    assert resposta.headers["cache-control"] == "no-store"
+    assert dados["senha_atual"] not in resposta.text
+    assert dados["nova_senha"] not in resposta.text
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 200
+    entrar(client, conta.email)
+
+
+def test_troca_de_senha_revoga_sessoes_da_conta(
+    client: TestClient, contas: dict[str, Usuario], jwt_secret: str
+) -> None:
+    email = contas["voluntario"].email
+    token = entrar(client, email)["access_token"]
+    payload_legado = decode_access_token(token)
+    del payload_legado["versao_sessao"]
+    token_legado = jwt.encode(payload_legado, jwt_secret, algorithm="HS256")
+    headers = {"Authorization": f"Bearer {token}"}
+    headers_legados = {"Authorization": f"Bearer {token_legado}"}
+    assert client.get("/api/v1/auth/me", headers=headers_legados).status_code == 200
+    token_ong = entrar(client, contas["organizacao"].email)["access_token"]
+
+    resposta = client.put("/api/v1/auth/senha", headers=headers, json=DADOS_TROCA)
+    assert resposta.status_code == 204
+    assert resposta.headers["cache-control"] == "no-store"
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 401
+    assert client.get("/api/v1/auth/me", headers=headers_legados).status_code == 401
+    assert client.get(
+        "/api/v1/auth/me", headers={"Authorization": f"Bearer {token_ong}"}
+    ).status_code == 200
+
+    login = "/api/v1/auth/login"
+    assert client.post(
+        login, json={"email": email, "senha": DADOS_TROCA["senha_atual"]}
+    ).status_code == 401
+    nova_sessao = client.post(
+        login, json={"email": email, "senha": DADOS_TROCA["nova_senha"]}
+    )
+    assert nova_sessao.status_code == 200
+    token_novo = nova_sessao.json()["access_token"]
+    assert client.get(
+        "/api/v1/voluntarios/me", headers={"Authorization": f"Bearer {token_novo}"}
+    ).status_code == 200
+
+
+def test_troca_de_senha_da_organizacao_revoga_acesso_a_recursos(
+    client: TestClient, contas: dict[str, Usuario]
+) -> None:
+    email = contas["organizacao"].email
+    acesso = client.post(
+        "/api/v1/moderacao/recursos/acesso",
+        json={"email": email, "senha": DADOS_TROCA["senha_atual"]},
+    )
+    assert acesso.status_code == 200
+    headers_recurso = {"Authorization": "Bearer " + acesso.json()["access_token"]}
+    decisoes = "/api/v1/moderacao/recursos/decisoes"
+    assert client.get(decisoes, headers=headers_recurso).status_code == 200
+    assert client.put(
+        "/api/v1/auth/senha", headers=headers_recurso, json=DADOS_TROCA
+    ).status_code == 401
+
+    token = entrar(client, email)["access_token"]
+    assert client.put(
+        "/api/v1/auth/senha",
+        headers={"Authorization": f"Bearer {token}"},
+        json=DADOS_TROCA,
+    ).status_code == 204
+    assert client.get(decisoes, headers=headers_recurso).status_code == 401
 
 
 @pytest.mark.parametrize("conta", ["voluntario", "organizacao", "administrador"])
