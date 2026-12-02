@@ -9,6 +9,7 @@ import CandidaturaModal from '../components/CandidaturaModal'
 import ConflitoAgendaModal from '../components/ConflitoAgendaModal'
 import FotoVaga from '../components/FotoVaga'
 import { useAuth } from '../hooks/useAuth'
+import { listarMinhasCandidaturas } from '../services/candidaturasService'
 import { detalharVaga, listarVagas } from '../services/vagasService'
 import { useSavedVagas } from '../hooks/useSavedVagas'
 import { formatarOcorrencia, horarioDoEncontro } from '../utils/ocorrencias'
@@ -18,11 +19,19 @@ import s from './VagaDetails.module.css'
 
 const modalities = { PRESENCIAL: 'Presencial', REMOTO: 'Remoto', HIBRIDO: 'Híbrido' }
 const periods = { MANHA: 'Manhã', TARDE: 'Tarde', NOITE: 'Noite', MADRUGADA: 'Madrugada' }
+// A API impede uma nova candidatura na mesma vaga em qualquer situação.
+const situacoes = {
+  PENDENTE: ['Candidatura enviada', 'Aguardando a análise da organização.'],
+  ACEITA: ['Candidatura aceita', 'Sua participação foi confirmada.'],
+  RECUSADA: ['Candidatura recusada', 'A organização não aprovou esta candidatura.'],
+  CANCELADA: ['Candidatura cancelada', 'Você cancelou esta candidatura.'],
+}
 const dateFormat = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
   weekday: 'long',
   day: '2-digit',
   month: 'long',
+  year: 'numeric',
 })
 const monthFormat = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
@@ -66,7 +75,24 @@ function VagaDetails({ id }) {
   const [candidatando, setCandidatando] = useState(false)
   const [enviada, setEnviada] = useState(false)
   const [conflito, setConflito] = useState(null)
+  const [minha, setMinha] = useState(null)
   const sharePending = useRef(false)
+  const voluntarioId = usuario?.perfil === 'VOLUNTARIO' ? usuario.id : null
+  // undefined enquanto a consulta da conta atual não termina.
+  const candidatura = minha?.voluntarioId === voluntarioId ? minha.candidatura : undefined
+
+  useEffect(() => {
+    if (!voluntarioId) return
+    const controller = new AbortController()
+    const guardar = candidatura => {
+      if (!controller.signal.aborted) setMinha({ voluntarioId, candidatura })
+    }
+    listarMinhasCandidaturas({ vagaId: id, signal: controller.signal })
+      .then(dados => guardar(dados.itens[0] ?? null))
+      // ponytail: sem a consulta o botão volta; a API ainda recusa a candidatura duplicada.
+      .catch(() => guardar(null))
+    return () => controller.abort()
+  }, [id, voluntarioId])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -138,6 +164,28 @@ function VagaDetails({ id }) {
   const next = upcoming[0]
   const remaining = upcoming.length - 1
   const application = (mobile = false) => {
+    const statusId = mobile ? 'application-status-mobile' : 'application-status'
+    const situacao = voluntarioId && (enviada ? 'PENDENTE' : candidatura?.situacao)
+    if (situacoes[situacao]) {
+      const [rotulo, detalhe] = situacoes[situacao]
+      return (
+        <>
+          <button className={s.apply} type="button" disabled aria-describedby={statusId}>
+            {rotulo}
+          </button>
+          <p id={statusId} className={s.applicationStatus}>{detalhe}</p>
+          {enviada ? (
+            <button className={s.secondary} type="button" onClick={() => setCandidatando(true)}>
+              Ver comprovante
+            </button>
+          ) : (
+            <Link className={s.secondary} to="/voluntario/candidaturas">
+              Ver minhas candidaturas
+            </Link>
+          )}
+        </>
+      )
+    }
     if (!next)
       return (
         <button className={s.apply} type="button" disabled>
@@ -156,35 +204,20 @@ function VagaDetails({ id }) {
           Quero me candidatar
         </Link>
       )
-    if (usuario.perfil === 'VOLUNTARIO' && enviada)
-      return (
-        <>
-          <button className={s.apply} type="button" disabled>Candidatura enviada</button>
-          <button className={s.secondary} type="button" onClick={() => setCandidatando(true)}>
-            Ver comprovante
-          </button>
-        </>
-      )
     if (usuario.perfil === 'VOLUNTARIO' && vaga.candidaturas_disponiveis)
-      return (
+      return candidatura === undefined ? (
+        <p role="status">Verificando sua candidatura…</p>
+      ) : (
         <button className={s.apply} type="button" onClick={() => setCandidatando(true)}>
           Quero me candidatar
         </button>
       )
     return (
       <>
-        <button
-          className={s.apply}
-          type="button"
-          disabled
-          aria-describedby={mobile ? 'application-status-mobile' : 'application-status'}
-        >
+        <button className={s.apply} type="button" disabled aria-describedby={statusId}>
           {usuario.perfil === 'VOLUNTARIO' ? 'Candidaturas em breve' : 'Exclusivo para voluntários'}
         </button>
-        <p
-          id={mobile ? 'application-status-mobile' : 'application-status'}
-          className={s.applicationStatus}
-        >
+        <p id={statusId} className={s.applicationStatus}>
           {usuario.perfil === 'VOLUNTARIO'
             ? 'O envio de candidaturas ainda não está disponível.'
             : 'Entre com uma conta de voluntário para se candidatar.'}

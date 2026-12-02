@@ -79,6 +79,8 @@
 .apply { text-decoration: none; color: white; background: #0f766e; border: 0; border-radius: 999px; min-height: 56px; width: 100%; padding: 14px 18px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 17px; text-align: center; }
 .apply:disabled { background: #e8e8ed; color: #6e6e73; }
 .application { margin-bottom: 10px; }
+.application .secondary { width: 100%; margin-top: 8px; }
+a.secondary { text-decoration: none; }
 .applicationStatus { font-size: 12px; color: #6e6e73; line-height: 1.4; }
 .applyCard > .secondary { width: 100%; }
 .privacy { border-radius: 16px; background: #f5f5f7; padding: 16px; margin-top: 20px; }

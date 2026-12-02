@@ -2,6 +2,7 @@ import { AxiosError } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import http from './http'
 import {
+  CONTA_SUSPENSA_EVENT,
   readSession,
   SESSION_EXPIRED_EVENT,
   wasSessionExpired,
@@ -104,5 +105,24 @@ describe('cliente HTTP compartilhado', () => {
     await expect(http.get('/voluntarios/me')).rejects.toThrow()
     expect(readSession()).toBeNull()
     expect(JSON.parse(localStorage.getItem('volunja:session'))).toEqual(outra)
+  })
+
+  it('avisa a interface quando a sessão atual pertence a uma conta suspensa', async () => {
+    writeSession('token-atual', 2000000000)
+    const notify = vi.fn()
+    window.addEventListener(CONTA_SUSPENSA_EVENT, notify)
+    http.defaults.adapter = async (config) => {
+      throw new AxiosError('Falha HTTP', 'ERR_BAD_REQUEST', config, null, {
+        status: 403, data: { detail: { codigo: 'CONTA_SUSPENSA' } }, config, headers: {},
+      })
+    }
+    await expect(http.get('/voluntarios/me')).rejects.toBeInstanceOf(AxiosError)
+    expect(notify).toHaveBeenCalledTimes(1)
+    // A conta continua conectada: a interface mostra a tela de suspensão.
+    expect(readSession()?.access_token).toBe('token-atual')
+    rejectWith(403)
+    await expect(http.get('/voluntarios/me')).rejects.toBeInstanceOf(AxiosError)
+    expect(notify).toHaveBeenCalledTimes(1)
+    window.removeEventListener(CONTA_SUSPENSA_EVENT, notify)
   })
 })

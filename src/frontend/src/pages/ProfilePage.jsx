@@ -8,6 +8,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useIndicadores } from '../hooks/useIndicadores'
 import { getProfile } from '../services/authService'
 import { consultarRecomendacoes } from '../services/indicadoresService'
+import { diaEmBrasilia } from '../utils/calendario'
 import { formatarIndicador } from '../utils/indicadores'
 import { initials } from '../utils/initials'
 import { resumoEncontro } from '../utils/ocorrencias'
@@ -83,7 +84,7 @@ function AreaVoluntario({ usuario, logout }) {
         <span className={s.glass}>{proxima?.status === 'ACEITA' ? 'Candidatura aceita' : proxima ? 'Candidatura pendente' : 'Próxima atividade'}</span>
         <div className={s.nextBody}><h2 id="proxima-atividade">{proxima?.titulo ?? 'Sua próxima atividade aparece aqui'}</h2>
           <p>{proxima ? `${resumoEncontro(proxima)} · ${proxima.local}` : indicadores.carregando ? 'Consultando seus compromissos…' : indicadores.erro ? 'Não foi possível consultar seus compromissos.' : 'Quando você se candidatar, seus próximos encontros aparecem neste espaço.'}</p>
-          <div className={s.nextActions}>{proxima ? <Link className={s.white} to={'/vagas/' + proxima.vaga_id}>Ver detalhes</Link> : <Link className={s.white} to="/vagas">Encontrar uma vaga</Link>}<Link className={s.glassButton} to="/voluntario/agenda">Abrir agenda</Link></div>
+          <div className={s.nextActions}>{proxima ? <Link className={s.white} to={'/vagas/' + proxima.vaga_id}>Ver detalhes</Link> : <Link className={s.white} to="/vagas">Encontrar uma vaga</Link>}<Link className={s.glassButton} to="/voluntario/agenda" state={proxima ? { data: diaEmBrasilia(proxima.inicio) } : undefined}>Abrir agenda</Link></div>
         </div>
       </section>
       <ProximosEncontros dados={indicadores.dados} />

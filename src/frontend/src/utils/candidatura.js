@@ -7,6 +7,18 @@ export const TIPOS_ACEITOS = {
 export const ACCEPT_DOCUMENTOS = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'
 export const TAMANHO_MAXIMO = 5 * 1024 * 1024
 
+// Salva um arquivo recebido da API, que exige o token e não pode ser um link simples.
+export function salvarArquivo(arquivo, nome) {
+  const url = URL.createObjectURL(arquivo)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = nome
+  document.body.append(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
 export function validarArquivo(arquivo) {
   if (!arquivo) return 'Anexe este documento.'
   if (!TIPOS_ACEITOS[arquivo.type]) return 'Envie um arquivo PDF, JPG ou PNG.'

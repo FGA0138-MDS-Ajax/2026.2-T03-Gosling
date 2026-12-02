@@ -6,10 +6,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import VagaDetailsPage from './VagaDetailsPage'
 import { useAuth } from '../hooks/useAuth'
 import * as service from '../services/vagasService'
+import * as candidaturas from '../services/candidaturasService'
 import { VAGAS_TESTE } from '../test/fixtures/vagas'
 
 vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../services/vagasService', () => ({ detalharVaga: vi.fn(), listarVagas: vi.fn() }))
+vi.mock('../services/candidaturasService', () => ({ listarMinhasCandidaturas: vi.fn() }))
 
 const vagaBase = {
   ...VAGAS_TESTE[0],
@@ -48,6 +50,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   useAuth.mockReturnValue({ usuario: null, loading: false })
   service.listarVagas.mockResolvedValue({ itens: VAGAS_TESTE })
+  candidaturas.listarMinhasCandidaturas.mockResolvedValue({ itens: [] })
 })
 
 describe('campos, múltiplas ocorrências e horário de Brasília', () => {
@@ -61,7 +64,7 @@ describe('campos, múltiplas ocorrências e horário de Brasília', () => {
       ],
     })
     const datas = encontros().getAllByRole('listitem').map((item) => within(item).getByText(/-feira,/).textContent)
-    expect(datas).toEqual(['Terça-feira, 16 de novembro', 'Terça-feira, 30 de novembro', 'Terça-feira, 07 de dezembro'])
+    expect(datas).toEqual(['Terça-feira, 16 de novembro de 2027', 'Terça-feira, 30 de novembro de 2027', 'Terça-feira, 07 de dezembro de 2027'])
     expect(screen.getByText('3 encontros')).toBeVisible()
   })
 
@@ -70,7 +73,7 @@ describe('campos, múltiplas ocorrências e horário de Brasília', () => {
       ...vagaBase,
       ocorrencias: [{ id: 1, inicio: '2027-11-17T01:00:00Z', fim: '2027-11-17T02:30:00Z' }],
     })
-    expect(encontros().getByText('Terça-feira, 16 de novembro')).toBeVisible()
+    expect(encontros().getByText('Terça-feira, 16 de novembro de 2027')).toBeVisible()
     expect(encontros().getByText('22:00 – 23:30 · 1,5 horas')).toBeVisible()
     expect(encontros().queryByText(/17 de novembro/)).not.toBeInTheDocument()
   })

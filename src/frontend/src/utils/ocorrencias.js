@@ -62,13 +62,20 @@ export function encontroDaOcorrencia({ id, inicio, fim }) {
   return { id: id ?? crypto.randomUUID(), dataInicio, horaInicio, dataFim, horaFim }
 }
 
-export function prepararOcorrencias(encontros) {
+const chaveEncontro = ({ inicio, fim }) => `${new Date(inicio).toISOString()}|${new Date(fim).toISOString()}`
+
+// Encontros já salvos na vaga podem ter passado; os novos precisam começar depois de agora.
+export function prepararOcorrencias(encontros, salvos = [], agora = Date.now()) {
   if (encontros.length === 0) throw new Error('Adicione pelo menos um encontro.')
+  const mantidos = new Set(salvos.map(chaveEncontro))
   const ocorrencias = encontros.map((item, indice) => {
     const inicio = horarioBrasiliaParaUTC(item.dataInicio, item.horaInicio)
     const fim = horarioBrasiliaParaUTC(item.dataFim, item.horaFim)
     if (inicio >= fim) {
       throw new Error(`O encontro ${indice + 1} deve terminar depois do início.`)
+    }
+    if (!mantidos.has(chaveEncontro({ inicio, fim })) && Date.parse(inicio) <= agora) {
+      throw new Error(`O encontro ${indice + 1} já começou. Escolha uma data e um horário futuros.`)
     }
     return { inicio, fim, posicao: indice + 1 }
   }).sort((a, b) => a.inicio.localeCompare(b.inicio))

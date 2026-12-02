@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { diaEmBrasilia } from '../utils/calendario'
 import { formatarIndicador } from '../utils/indicadores'
 import { resumoEncontro } from '../utils/ocorrencias'
 import s from '../pages/Area.module.css'
@@ -23,6 +24,6 @@ export function ImpactoVoluntario({ dados }) {
 }
 export function ProximosEncontros({ dados, institucional = false }) {
   return <section className={s.card} aria-labelledby="proximos-encontros"><div className={s.sectionHead}><h2 id="proximos-encontros">Próximos encontros</h2><Link className={s.link} to={institucional ? '/organizacao/vagas' : '/voluntario/agenda'}>{institucional ? 'Ver vagas' : 'Agenda'}</Link></div>
-    {!dados ? <p className={s.muted}>Agenda indisponível.</p> : dados.proximos_encontros?.length ? <ul className={s.listaEncontros}>{dados.proximos_encontros.map(item => <li key={item.id}><Link to={institucional ? `/organizacao/vagas/${item.vaga_id}/candidaturas` : '/voluntario/agenda'}><strong>{item.titulo}</strong></Link><span>{resumoEncontro(item)}</span><small>{institucional ? `${item.aceitos} aceitos · ${item.pendentes} pendentes` : item.aceitos ? 'Candidatura aceita' : 'Aguardando resposta'}</small></li>)}</ul> : <p className={s.muted}>Nenhum encontro pendente ou aceito por enquanto.</p>}
+    {!dados ? <p className={s.muted}>Agenda indisponível.</p> : dados.proximos_encontros?.length ? <ul className={s.listaEncontros}>{dados.proximos_encontros.map(item => <li key={item.id}><Link to={institucional ? `/organizacao/vagas/${item.vaga_id}/candidaturas` : '/voluntario/agenda'} state={institucional ? undefined : { data: diaEmBrasilia(item.inicio) }}><strong>{item.titulo}</strong></Link><span>{resumoEncontro(item)}</span><small>{institucional ? `${item.aceitos} aceitos · ${item.pendentes} pendentes` : item.aceitos ? 'Candidatura aceita' : 'Aguardando resposta'}</small></li>)}</ul> : <p className={s.muted}>Nenhum encontro pendente ou aceito por enquanto.</p>}
   </section>
 }

@@ -75,6 +75,7 @@ Na página `/vagas`, use **Entrar** para autenticar e retornar ao catálogo. A �
 - `POST /api/v1/vagas` exige JWT de uma ONG. A organização proprietária vem da sessão. O servidor retorna HTTP 201 depois de confirmar a gravação da vaga e dos encontros na mesma transação.
 - O formulário usa seletores de calendário e horário para cada encontro. Datas e horários são informados em Brasília, enviados e armazenados em UTC e exibidos novamente no horário de Brasília.
 - Todo encontro deve terminar após seu início. Encontros sobrepostos dentro da mesma vaga são recusados; intervalos consecutivos e atividades que atravessam a meia-noite são permitidos.
+- Encontros novos precisam começar depois do horário atual, na publicação e na edição. Na edição, os encontros já salvos que passaram são mantidos.
 - A verificação de conflitos com compromissos de voluntários depende das candidaturas e será integrada em RF26/RF27. Vagas distintas podem ocupar os mesmos horários.
 
 Exemplo de corpo para publicação:
@@ -373,7 +374,7 @@ O perfil é obtido do banco. Uma organização mantém `tipo=ONG` ou `tipo=PROJE
 | GET /api/v1/organizacoes/me | ORGANIZACAO |
 | GET /api/v1/admin/me | ADMINISTRADOR |
 
-Credenciais inválidas ou conta inativa retornam HTTP 401 com a mesma mensagem. Sessão ausente, inválida, expirada, de conta removida ou cujo perfil mudou também retorna 401. Um perfil autenticado que solicita a área de outro perfil recebe 403.
+Credenciais inválidas ou conta inativa retornam HTTP 401 com a mesma mensagem. A exceção é a conta desativada por uma medida de moderação: com a senha correta, ela entra em modo suspenso (ver **Denúncias e recursos**). Sessão ausente, inválida, expirada, de conta removida ou cujo perfil mudou também retorna 401. Um perfil autenticado que solicita a área de outro perfil recebe 403.
 
 O JWT utiliza HS256, com os campos obrigatórios `sub`, `perfil`, `iat` e `exp`. A chave vem de `JWT_SECRET_KEY`, com pelo menos 32 bytes.
 
@@ -427,7 +428,7 @@ cadastros anteriores.
 - Axios centraliza os pedidos em `services/http.js`.
 - HTTP 401 em recurso protegido remove a sessão e encaminha para o login. O 401 do próprio login é apresentado no formulário.
 - Uma resposta 401 atrasada de uma sessão antiga não encerra uma sessão nova.
-- O token e sua expiração ficam em `sessionStorage`. A senha não é armazenada.
+- O token e sua expiração ficam em `sessionStorage`, um por aba. Um cookie de sessão do navegador (`SameSite=Strict`, sem validade) guarda a última conta conectada para as abas novas, inclusive "abrir link em nova guia", e deixa de existir ao fechar o navegador. **Manter conectado** também grava a conta em `localStorage`. A senha não é armazenada.
 - O provedor restaura a conta pela API após recarregar a página, encerra a sessão na expiração e confere novamente o prazo ao retornar à janela.
 - Logout remove o token e a conta do cliente. Conforme a issue #1, esse logout é do cliente; um JWT copiado anteriormente continua sujeito à sua expiração e às verificações da conta no servidor.
 - As rotas `/voluntario`, `/organizacao` e `/admin` têm proteção por perfil. Elas oferecem acesso ao catálogo público de vagas; a área da ONG também oferece publicação. Candidaturas e moderação pertencem às próximas funcionalidades.
@@ -487,8 +488,21 @@ A organização abre a triagem pelo link **Candidatos** em suas vagas. A API usa
 `GET /vagas/{id}/candidaturas` e `PUT /candidaturas/{id}/situacao`, restritos ao
 titular. O voluntário usa `GET /voluntarios/me/candidaturas` e
 `POST /candidaturas/{id}/cancelamento`, sempre para suas próprias inscrições.
+Com `vaga_id`, a lista traz somente a inscrição naquela vaga, em qualquer
+situação; os detalhes da vaga usam essa consulta para mostrar a candidatura
+já registrada no lugar de **Quero me candidatar**.
 O contato reservado da organização é liberado somente ao candidato aceito,
 enquanto a conta/anúncio estiverem disponíveis.
+
+Na triagem (RF19), cada candidatura traz o perfil da pessoa (nome, foto,
+cidade/UF, biografia e interesses do catálogo) e a lista dos documentos
+enviados. E-mail e telefone entram na resposta somente depois do aceite (RF21);
+CPF e endereço nunca fazem parte dela. O arquivo é baixado por
+`GET /candidaturas/{id}/documentos/{documento_id}`, permitido apenas à
+organização dona da vaga e ao próprio voluntário (RNF04), com
+`Cache-Control: no-store`. A administração não acessa esses documentos.
+A validação de horas lista somente os encontros já encerrados e, antes do
+primeiro deles, informa a data do próximo encontro.
 
 Horas ofertadas são durações de encontros futuros do catálogo, contadas uma vez
 por encontro; horas aceitas são durações programadas por candidato aceito.
@@ -517,14 +531,36 @@ caracteres são obrigatórios. Cada conta pode denunciar a mesma vaga uma vez;
 o autor não pode denunciar seu próprio anúncio. Denunciar não suspende uma vaga
 automaticamente.
 
+A organização também denuncia a conta de um candidato pela triagem
+(`POST /api/v1/candidaturas/{id}/denuncias`), somente para candidaturas das
+próprias vagas. Enquanto uma denúncia dela sobre a pessoa estiver em análise,
+outra é recusada; depois da decisão, um novo episódio pode ser relatado.
+Essas denúncias aparecem em
+**Contas de voluntários denunciadas** (`GET /api/v1/admin/denuncias/voluntarios`
+e `/voluntarios/{id}`), cujas medidas são arquivar ou suspender a conta
+(`POST /api/v1/admin/denuncias/voluntarios/{id}/decisoes`).
+
 O administrador acessa `/admin/denuncias` para ver totais por vaga, relatos,
 identificação do denunciante, datas, situação e histórico. A lista e os relatos
 são paginados. Somente administradores acessam `/api/v1/admin/denuncias` e
 `/api/v1/admin/recursos`. Toda decisão exige justificativa e registra quem a
 aplicou e quando. Arquivar encerra a análise dos relatos pendentes; suspender ou
-remover um anúncio o oculta; suspender, bloquear ou remover a conta desativa o
-acesso comum e oculta todas as suas vagas. A remoção por moderação é lógica:
+remover um anúncio o oculta; suspender, bloquear ou remover a conta da
+organização oculta todas as suas vagas. A remoção por moderação é lógica:
 preserva denúncias, candidaturas e recursos.
+
+Uma conta suspensa, bloqueada ou removida pela moderação (organização ou
+voluntário) continua entrando com e-mail e senha: o login e `GET /auth/me`
+respondem com `usuario.suspensa: true`, e os demais endpoints respondem 403 com
+`detail.codigo = "CONTA_SUSPENSA"`. A interface mostra então, em qualquer
+endereço, a tela de conta suspensa, com a justificativa da medida, o envio do
+recurso e a opção de sair da conta; uma sessão já aberta vai para essa tela na
+próxima requisição. A tela usa `GET /api/v1/moderacao/me/decisoes` e
+`POST /api/v1/moderacao/me/decisoes/{id}/recurso` com a sessão comum. Quando o
+recurso é aceito, **Verificar minha conta novamente** restaura o acesso.
+A migração `0018_moderacao_voluntarios` acrescenta o alvo de voluntário às
+denúncias, decisões e recursos; reverter apaga esses registros e devolve o
+acesso que cada conta tinha antes da suspensão.
 
 ONGs e projetos acessam `/recorrer` com suas credenciais institucionais, inclusive
 quando bloqueados por moderação. `POST /api/v1/moderacao/recursos/acesso` emite

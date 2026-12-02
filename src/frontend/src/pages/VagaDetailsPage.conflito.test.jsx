@@ -12,7 +12,7 @@ import { VAGAS_TESTE } from '../test/fixtures/vagas'
 
 vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../services/vagasService', () => ({ detalharVaga: vi.fn(), listarVagas: vi.fn() }))
-vi.mock('../services/candidaturasService', () => ({ enviarCandidatura: vi.fn(), baixarComprovante: vi.fn() }))
+vi.mock('../services/candidaturasService', () => ({ enviarCandidatura: vi.fn(), baixarComprovante: vi.fn(), listarMinhasCandidaturas: vi.fn() }))
 
 const vaga = {
   ...VAGAS_TESTE[0],
@@ -68,7 +68,7 @@ async function provocarConflito(falha = respostaConflito) {
   )
   await screen.findByRole('heading', { name: vaga.titulo, exact: true })
   const user = userEvent.setup()
-  await user.click(screen.getAllByRole('button', { name: 'Quero me candidatar' })[0])
+  await user.click((await screen.findAllByRole('button', { name: 'Quero me candidatar' }))[0])
   const rg = new File(['x'], 'rg.pdf', { type: 'application/pdf' })
   const formulario = within(screen.getByRole('dialog', { name: 'Confirmar candidatura' }))
   await user.upload(formulario.getByLabelText('Documento com foto'), rg)
@@ -81,6 +81,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   useAuth.mockReturnValue({ usuario: { id: 3, nome: 'Ana', perfil: 'VOLUNTARIO' }, loading: false })
   vagas.listarVagas.mockResolvedValue({ itens: VAGAS_TESTE })
+  candidaturas.listarMinhasCandidaturas.mockResolvedValue({ itens: [] })
 })
 
 describe('leitura do 409 e identificação do conflito', () => {

@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 import DenunciaDialog from '../components/DenunciaDialog'
 import AdminModeracaoPage from './AdminModeracaoPage'
+import ContaSuspensaPage from './ContaSuspensaPage'
 import PortalRecursosPage from './PortalRecursosPage'
 import { useAuth } from '../hooks/useAuth'
 import * as service from '../services/moderacaoService'
@@ -12,6 +13,8 @@ vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../services/moderacaoService', async original => ({ ...(await original()),
   denunciarVaga: vi.fn(), acessarRecursos: vi.fn(), minhasDecisoes: vi.fn(), enviarRecurso: vi.fn(),
   listarDenuncias: vi.fn(), listarRecursos: vi.fn(), consultarDenuncias: vi.fn(), aplicarDecisao: vi.fn(), analisarRecurso: vi.fn(),
+  listarVoluntariosDenunciados: vi.fn(), consultarVoluntarioDenunciado: vi.fn(), decidirVoluntario: vi.fn(),
+  decisoesDaConta: vi.fn(), recorrerPelaConta: vi.fn(),
 }))
 const data = '2026-12-01T12:00:00Z'
 const decisao = { id: 5, vaga_id: 9, acao: 'SUSPENDER_VAGA', justificativa: 'Anúncio suspenso após avaliação das informações.', criado_em: data, revogada_em: null, recurso: null }
@@ -73,6 +76,7 @@ it('administrador vê total e relatos e preserva a decisão quando a API recusa'
   const user = userEvent.setup()
   const vaga = { vaga_id: 9, titulo: 'Atividade denunciada', organizacao_nome: 'Instituto', total_denuncias: 4, pendentes: 2, ultima_denuncia: data, status: 'ABERTA' }
   service.listarDenuncias.mockResolvedValue({ itens: [vaga], total: 1 })
+  service.listarVoluntariosDenunciados.mockResolvedValue({ itens: [], total: 0 })
   service.listarRecursos.mockResolvedValue({ itens: [], total: 0 })
   service.consultarDenuncias.mockResolvedValue({ vaga, total: 4, decisoes: [], denuncias: [{ id: 1, motivo: 'FRAUDE', descricao: 'Relato para análise administrativa.', situacao: 'PENDENTE', criado_em: data, denunciante_id: 10 }] })
   service.aplicarDecisao.mockRejectedValue({ response: { status: 409, data: { detail: 'Esta medida já está em vigor.' } } })
@@ -87,4 +91,56 @@ it('administrador vê total e relatos e preserva a decisão quando a API recusa'
   expect(await screen.findByRole('alert')).toHaveTextContent('Esta medida já está em vigor.')
   expect(within(form).getByLabelText('Justificativa da decisão')).toHaveValue('Análise das informações enviadas pela comunidade.')
   await waitFor(() => expect(service.aplicarDecisao).toHaveBeenCalledTimes(1))
+})
+
+it('administrador suspende a conta de um voluntário só com as medidas de conta', async () => {
+  const user = userEvent.setup()
+  const conta = { voluntario_id: 7, nome: 'Ana Souza', ativo: true, total_denuncias: 1, pendentes: 1, ultima_denuncia: data }
+  service.listarDenuncias.mockResolvedValue({ itens: [], total: 0 })
+  service.listarVoluntariosDenunciados.mockResolvedValue({ itens: [conta], total: 1 })
+  service.listarRecursos.mockResolvedValue({ itens: [], total: 0 })
+  service.consultarVoluntarioDenunciado.mockResolvedValue({ voluntario: conta, total: 1, decisoes: [], denuncias: [{ id: 2, motivo: 'FRAUDE', descricao: 'Enviou documentos falsos na candidatura.', situacao: 'PENDENTE', criado_em: data, denunciante_id: 4 }] })
+  service.decidirVoluntario.mockResolvedValue({ id: 8 })
+  abrir(<AdminModeracaoPage />)
+  await user.click(await screen.findByRole('button', { name: 'Analisar conta #7' }))
+  const form = await screen.findByRole('form', { name: 'Decidir denúncias' })
+  expect(screen.getByText('Enviou documentos falsos na candidatura.')).toBeVisible()
+  const medidas = within(within(form).getByRole('combobox', { name: 'Medida', exact: true })).getAllByRole('option')
+  expect(medidas.map(o => o.value)).toEqual(['', 'ARQUIVAR', 'SUSPENDER_VOLUNTARIO'])
+  await user.selectOptions(within(form).getByRole('combobox', { name: 'Medida', exact: true }), 'SUSPENDER_VOLUNTARIO')
+  await user.type(within(form).getByLabelText('Justificativa da decisão'), 'Documentos falsificados confirmados pela organização.')
+  await user.click(within(form).getByRole('button', { name: 'Aplicar decisão' }))
+  expect(await screen.findByText('Decisão registrada e aplicada.')).toBeVisible()
+  expect(service.decidirVoluntario).toHaveBeenCalledWith('7', { acao: 'SUSPENDER_VOLUNTARIO', justificativa: 'Documentos falsificados confirmados pela organização.' })
+})
+
+it('recurso de voluntário aponta para a conta, não para uma vaga', async () => {
+  service.listarDenuncias.mockResolvedValue({ itens: [], total: 0 })
+  service.listarVoluntariosDenunciados.mockResolvedValue({ itens: [], total: 0 })
+  service.listarRecursos.mockResolvedValue({ itens: [{ id: 3, decisao_id: 8, acao: 'SUSPENDER_VOLUNTARIO', voluntario_id: 7, organizacao_id: null, vaga_id: null, motivo_medida: 'Documentos falsificados.', justificativa: 'Os documentos são verdadeiros.', situacao: 'PENDENTE', criado_em: data }], total: 1 })
+  abrir(<AdminModeracaoPage />)
+  const recurso = within(await screen.findByRole('article', { name: 'Recurso 3' }))
+  expect(recurso.getByText('Suspender conta do voluntário · conta de voluntário #7')).toBeVisible()
+  expect(recurso.getByRole('link', { name: 'Consultar denúncias da conta #7' })).toHaveAttribute('href', '/?voluntario=7')
+  expect(recurso.getByText(/Recurso do voluntário/)).toBeVisible()
+})
+
+it('conta suspensa vê a decisão, recorre pela própria sessão e pode sair', async () => {
+  const user = userEvent.setup()
+  const logout = vi.fn()
+  useAuth.mockReturnValue({ usuario: { id: 7, nome: 'Ana Souza', perfil: 'VOLUNTARIO', suspensa: true }, logout, refreshSession: vi.fn() })
+  const suspensao = { ...decisao, id: 8, vaga_id: null, voluntario_id: 7, acao: 'SUSPENDER_VOLUNTARIO', justificativa: 'Documentos falsificados confirmados.' }
+  service.decisoesDaConta.mockResolvedValue({ itens: [suspensao], total: 1 })
+  service.recorrerPelaConta.mockResolvedValue({ id: 3 })
+  abrir(<ContaSuspensaPage />)
+  expect(screen.getByRole('heading', { name: 'Sua conta está suspensa' })).toBeVisible()
+  const form = await screen.findByRole('form', { name: 'Recorrer da decisão 8' })
+  expect(screen.getByText('Documentos falsificados confirmados.')).toBeVisible()
+  expect(screen.queryByText(/Vaga #/)).not.toBeInTheDocument()
+  await user.type(within(form).getByLabelText('Justificativa do recurso'), 'Os documentos enviados são verdadeiros.')
+  await user.click(within(form).getByRole('button', { name: 'Enviar recurso' }))
+  expect(await screen.findByText(/Recurso enviado/)).toBeVisible()
+  expect(service.recorrerPelaConta).toHaveBeenCalledWith(8, { justificativa: 'Os documentos enviados são verdadeiros.' })
+  await user.click(screen.getAllByRole('button', { name: 'Sair da conta' })[0])
+  expect(logout).toHaveBeenCalled()
 })

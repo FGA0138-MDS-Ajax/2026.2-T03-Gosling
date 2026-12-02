@@ -12,6 +12,10 @@ class AcessoNegadoError(Exception):
     pass
 
 
+class ContaSuspensaError(Exception):
+    """Conta suspensa pela moderação: só consulta a medida e recorre."""
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def invalid_request(
@@ -41,4 +45,17 @@ def register_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=403,
             content={"detail": "Seu perfil não permite acessar este recurso."},
+        )
+
+    @app.exception_handler(ContaSuspensaError)
+    async def suspended(request: Request, error: ContaSuspensaError) -> JSONResponse:
+        return JSONResponse(
+            status_code=403,
+            content={
+                "detail": {
+                    "codigo": "CONTA_SUSPENSA",
+                    "mensagem": "Sua conta está suspensa por uma decisão de moderação.",
+                }
+            },
+            headers={"Cache-Control": "no-store"},
         )

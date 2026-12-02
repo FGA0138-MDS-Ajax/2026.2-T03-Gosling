@@ -192,7 +192,7 @@ function FormularioVaga({
     setErroEncontros('')
     if (novos.every(item => item.dataInicio && item.horaInicio && item.dataFim && item.horaFim)) {
       try {
-        prepararOcorrencias(novos)
+        prepararOcorrencias(novos, publicada?.ocorrencias)
       } catch (failure) {
         setErroEncontros(failure.message)
       }
@@ -357,7 +357,7 @@ function FormularioVaga({
     let ocorrencias
     if (enviarOcorrencias) {
       try {
-        ocorrencias = prepararOcorrencias(encontros)
+        ocorrencias = prepararOcorrencias(encontros, publicada?.ocorrencias)
       } catch (failure) {
         setErroEncontros(failure.message)
       }

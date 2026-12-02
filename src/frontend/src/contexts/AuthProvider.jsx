@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as authService from '../services/authService'
 import {
   clearSession,
+  CONTA_SUSPENSA_EVENT,
   readSession,
   SESSION_EXPIRED_EVENT,
   updateSessionExpiry,
@@ -87,8 +88,13 @@ export default function AuthProvider({ children }) {
 
   useEffect(() => {
     const expire = () => logout({ expired: true })
+    const suspender = () => setUsuario(atual => atual && { ...atual, suspensa: true })
     window.addEventListener(SESSION_EXPIRED_EVENT, expire)
-    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, expire)
+    window.addEventListener(CONTA_SUSPENSA_EVENT, suspender)
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, expire)
+      window.removeEventListener(CONTA_SUSPENSA_EVENT, suspender)
+    }
   }, [logout])
 
   useEffect(() => {

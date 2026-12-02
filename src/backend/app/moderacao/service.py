@@ -3,11 +3,12 @@ from functools import wraps
 
 from fastapi import HTTPException
 from jwt.exceptions import InvalidTokenError
-from sqlalchemy import case, func, select, update
+from sqlalchemy import case, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import lazyload
 
 from app.auth.service import DUMMY_HASH
+from app.candidaturas.models import Candidatura
 from app.core.errors import NaoAutenticadoError
 from app.core.security import create_access_token, decode_access_token, verify_password
 from app.moderacao.models import DecisaoModeracao, Denuncia, RecursoModeracao
@@ -20,12 +21,17 @@ from app.moderacao.schemas import (
 )
 from app.notificacoes.service import registrar_notificacao
 from app.usuarios.enums import Perfil
-from app.usuarios.models import Organizacao
+from app.usuarios.models import Organizacao, Voluntario
 from app.vagas.enums import StatusVaga
 from app.vagas.models import Vaga
 from app.vagas.repository import VagaRepository
 
-ACOES_CONTA = ("BLOQUEAR_ORGANIZACAO", "SUSPENDER_ORGANIZACAO", "REMOVER_ORGANIZACAO")
+ACOES_CONTA = (
+    "BLOQUEAR_ORGANIZACAO",
+    "SUSPENDER_ORGANIZACAO",
+    "REMOVER_ORGANIZACAO",
+    "SUSPENDER_VOLUNTARIO",
+)
 ACOES_VAGA = ("SUSPENDER_VAGA", "REMOVER_VAGA")
 ESCOPO_RECURSO = "RECURSO_MODERACAO"
 
@@ -67,6 +73,56 @@ class ModeracaoService:
             ) from error
         return DenunciaPublica.model_validate(denuncia)
 
+    @transacional
+    def denunciar_candidato(self, candidatura_id, org_id, dados):
+        # A organização só denuncia quem se candidatou às próprias vagas.
+        voluntario_id = self.session.scalar(
+            select(Candidatura.voluntario_id)
+            .join(Vaga, Vaga.id == Candidatura.vaga_id)
+            .where(Candidatura.id == candidatura_id, Vaga.organizacao_id == org_id)
+        )
+        if voluntario_id is None:
+            raise HTTPException(404, "Candidatura não encontrada.")
+        # Uma denúncia em análise por vez; depois da decisão, um novo episódio
+        # pode ser relatado. A trava da conta serializa envios simultâneos.
+        self._bloquear_voluntario(voluntario_id)
+        if self.session.scalar(
+            select(Denuncia.id)
+            .where(
+                Denuncia.voluntario_id == voluntario_id,
+                Denuncia.denunciante_id == org_id,
+                Denuncia.situacao == "PENDENTE",
+            )
+            .limit(1)
+        ):
+            raise HTTPException(
+                409,
+                "Você já tem uma denúncia em análise sobre esta pessoa. "
+                "A administração vai analisar o relato.",
+            )
+        denuncia = Denuncia(
+            voluntario_id=voluntario_id, denunciante_id=org_id, **dados.model_dump()
+        )
+        self.session.add(denuncia)
+        self.session.commit()
+        return DenunciaPublica.model_validate(denuncia)
+
+    def _resumo_voluntarios(self):
+        return (
+            select(
+                Voluntario.id.label("voluntario_id"),
+                Voluntario.nome,
+                Voluntario.ativo,
+                func.count(Denuncia.id).label("total_denuncias"),
+                func.sum(case((Denuncia.situacao == "PENDENTE", 1), else_=0)).label(
+                    "pendentes"
+                ),
+                func.max(Denuncia.criado_em).label("ultima_denuncia"),
+            )
+            .join(Denuncia, Denuncia.voluntario_id == Voluntario.id)
+            .group_by(Voluntario.id, Voluntario.nome, Voluntario.ativo)
+        )
+
     def _resumo(self):
         return (
             select(
@@ -92,8 +148,8 @@ class ModeracaoService:
             )
         )
 
-    def listar(self, pagina, por_pagina, pendentes):
-        consulta = self._resumo()
+    def listar(self, pagina, por_pagina, pendentes, voluntarios=False):
+        consulta = self._resumo_voluntarios() if voluntarios else self._resumo()
         if pendentes:
             consulta = consulta.having(
                 func.sum(case((Denuncia.situacao == "PENDENTE", 1), else_=0)) > 0
@@ -122,6 +178,27 @@ class ModeracaoService:
             }
         )
 
+    def _historico(self, alvo, filtro_denuncias, filtro_decisoes, pagina, por_pagina):
+        denuncias = self.session.scalars(
+            select(Denuncia)
+            .where(filtro_denuncias)
+            .order_by(Denuncia.id.desc())
+            .offset((pagina - 1) * por_pagina)
+            .limit(por_pagina)
+        ).all()
+        decisoes = self.session.scalars(
+            select(DecisaoModeracao)
+            .where(filtro_decisoes)
+            .order_by(DecisaoModeracao.id.desc())
+        ).all()
+        return dict(
+            denuncias=[DenunciaAdministrativa.model_validate(d) for d in denuncias],
+            decisoes=[self._decisao_publica(d) for d in decisoes],
+            total=alvo["total_denuncias"],
+            pagina=pagina,
+            por_pagina=por_pagina,
+        )
+
     def detalhe(self, vaga_id, pagina, por_pagina):
         vaga = (
             self.session.execute(self._resumo().where(Vaga.id == vaga_id))
@@ -130,25 +207,36 @@ class ModeracaoService:
         )
         if not vaga:
             raise HTTPException(404, "Não há denúncias para esta vaga.")
-        denuncias = self.session.scalars(
-            select(Denuncia)
-            .where(Denuncia.vaga_id == vaga_id)
-            .order_by(Denuncia.id.desc())
-            .offset((pagina - 1) * por_pagina)
-            .limit(por_pagina)
-        ).all()
-        decisoes = self.session.scalars(
-            select(DecisaoModeracao)
-            .where(DecisaoModeracao.vaga_id == vaga_id)
-            .order_by(DecisaoModeracao.id.desc())
-        ).all()
         return dict(
             vaga=vaga,
-            denuncias=[DenunciaAdministrativa.model_validate(d) for d in denuncias],
-            decisoes=[self._decisao_publica(d) for d in decisoes],
-            total=vaga["total_denuncias"],
-            pagina=pagina,
-            por_pagina=por_pagina,
+            **self._historico(
+                vaga,
+                Denuncia.vaga_id == vaga_id,
+                DecisaoModeracao.vaga_id == vaga_id,
+                pagina,
+                por_pagina,
+            ),
+        )
+
+    def detalhe_voluntario(self, voluntario_id, pagina, por_pagina):
+        conta = (
+            self.session.execute(
+                self._resumo_voluntarios().where(Voluntario.id == voluntario_id)
+            )
+            .mappings()
+            .first()
+        )
+        if not conta:
+            raise HTTPException(404, "Não há denúncias para esta conta.")
+        return dict(
+            voluntario=conta,
+            **self._historico(
+                conta,
+                Denuncia.voluntario_id == voluntario_id,
+                DecisaoModeracao.voluntario_id == voluntario_id,
+                pagina,
+                por_pagina,
+            ),
         )
 
     def _bloquear_alvos(self, vaga_id):
@@ -231,6 +319,65 @@ class ModeracaoService:
         self.session.commit()
         return self._decisao_publica(decisao)
 
+    def _bloquear_voluntario(self, voluntario_id):
+        return self.session.scalar(
+            select(Voluntario)
+            .where(Voluntario.id == voluntario_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+
+    @transacional
+    def decidir_voluntario(self, voluntario_id, administrador_id, dados):
+        conta = self._bloquear_voluntario(voluntario_id)
+        if not conta or not self.session.scalar(
+            select(Denuncia.id).where(Denuncia.voluntario_id == voluntario_id).limit(1)
+        ):
+            raise HTTPException(404, "Não há denúncias para esta conta.")
+        if dados.acao != "ARQUIVAR" and self.session.scalar(
+            select(DecisaoModeracao.id)
+            .where(
+                DecisaoModeracao.voluntario_id == voluntario_id,
+                DecisaoModeracao.acao == dados.acao,
+                DecisaoModeracao.revogada_em.is_(None),
+            )
+            .limit(1)
+            .with_for_update()
+        ):
+            raise HTTPException(409, "Esta medida já está em vigor.")
+        if dados.acao == "SUSPENDER_VOLUNTARIO":
+            if conta.ativo_antes_moderacao is None:
+                conta.ativo_antes_moderacao = conta.ativo
+            conta.ativo = False
+        decisao = DecisaoModeracao(
+            voluntario_id=voluntario_id,
+            administrador_id=administrador_id,
+            **dados.model_dump(),
+        )
+        self.session.add(decisao)
+        self.session.execute(
+            update(Denuncia)
+            .where(
+                Denuncia.voluntario_id == voluntario_id,
+                Denuncia.situacao == "PENDENTE",
+            )
+            .values(situacao="ARQUIVADA" if dados.acao == "ARQUIVAR" else "ANALISADA")
+        )
+        if dados.acao != "ARQUIVAR":
+            registrar_notificacao(
+                self.session,
+                destinatario_id=voluntario_id,
+                tipo="MODERACAO",
+                titulo="Conta suspensa",
+                mensagem=(
+                    "Sua conta foi suspensa pela moderação. "
+                    "Consulte a justificativa e envie seu recurso."
+                ),
+                link="/voluntario",
+            )
+        self.session.commit()
+        return self._decisao_publica(decisao)
+
     def acesso_recurso(self, email, senha):
         org = self.session.scalar(
             select(Organizacao).where(Organizacao.email == email.strip().lower())
@@ -270,9 +417,12 @@ class ModeracaoService:
             raise NaoAutenticadoError() from error
         return org.id
 
-    def minhas_decisoes(self, org_id, pagina, por_pagina):
+    def minhas_decisoes(self, titular_id, pagina, por_pagina):
         filtros = (
-            DecisaoModeracao.organizacao_id == org_id,
+            or_(
+                DecisaoModeracao.organizacao_id == titular_id,
+                DecisaoModeracao.voluntario_id == titular_id,
+            ),
             DecisaoModeracao.acao != "ARQUIVAR",
         )
         total = self.session.scalar(
@@ -293,12 +443,15 @@ class ModeracaoService:
         )
 
     @transacional
-    def recorrer(self, org_id, decisao_id, dados):
+    def recorrer(self, titular_id, decisao_id, dados):
         decisao = self.session.scalar(
             select(DecisaoModeracao)
             .where(
                 DecisaoModeracao.id == decisao_id,
-                DecisaoModeracao.organizacao_id == org_id,
+                or_(
+                    DecisaoModeracao.organizacao_id == titular_id,
+                    DecisaoModeracao.voluntario_id == titular_id,
+                ),
             )
             .with_for_update()
         )
@@ -307,7 +460,10 @@ class ModeracaoService:
         if decisao.revogada_em:
             raise HTTPException(409, "Esta medida já foi revogada.")
         recurso = RecursoModeracao(
-            decisao_id=decisao.id, organizacao_id=org_id, **dados.model_dump()
+            decisao_id=decisao.id,
+            organizacao_id=decisao.organizacao_id,
+            voluntario_id=decisao.voluntario_id,
+            **dados.model_dump(),
         )
         self.session.add(recurso)
         try:
@@ -339,6 +495,7 @@ class ModeracaoService:
                     **RecursoPublico.model_validate(recurso).model_dump(),
                     vaga_id=decisao.vaga_id,
                     organizacao_id=decisao.organizacao_id,
+                    voluntario_id=decisao.voluntario_id,
                     acao=decisao.acao,
                     motivo_medida=decisao.justificativa,
                 )
@@ -356,7 +513,10 @@ class ModeracaoService:
         if not recurso:
             raise HTTPException(404, "Recurso não encontrado.")
         decisao = self.session.get(DecisaoModeracao, recurso.decisao_id)
-        vaga, org = self._bloquear_alvos(decisao.vaga_id)
+        if decisao.voluntario_id is None:
+            vaga, conta = self._bloquear_alvos(decisao.vaga_id)
+        else:
+            vaga, conta = None, self._bloquear_voluntario(decisao.voluntario_id)
         decisao = self.session.scalar(
             select(DecisaoModeracao)
             .where(DecisaoModeracao.id == decisao.id)
@@ -398,26 +558,30 @@ class ModeracaoService:
                     vaga.status_antes_moderacao = None
                 vaga.versao += 1
             if decisao.acao in ACOES_CONTA:
+                # Os IDs de organização e voluntário vêm da mesma tabela de contas.
                 outra = self.session.scalar(
                     select(DecisaoModeracao.id)
                     .where(
-                        DecisaoModeracao.organizacao_id == org.id,
+                        or_(
+                            DecisaoModeracao.organizacao_id == conta.id,
+                            DecisaoModeracao.voluntario_id == conta.id,
+                        ),
                         DecisaoModeracao.revogada_em.is_(None),
                         DecisaoModeracao.acao.in_(ACOES_CONTA),
                     )
                     .limit(1)
                     .with_for_update()
                 )
-                if outra is None and org.ativo_antes_moderacao is not None:
-                    org.ativo = org.ativo_antes_moderacao
-                    org.ativo_antes_moderacao = None
+                if outra is None and conta.ativo_antes_moderacao is not None:
+                    conta.ativo = conta.ativo_antes_moderacao
+                    conta.ativo_antes_moderacao = None
         registrar_notificacao(
             self.session,
-            destinatario_id=org.id,
+            destinatario_id=conta.id,
             tipo="RECURSO_MODERACAO",
             titulo="Seu recurso foi analisado",
-            mensagem="Consulte a decisão da administração no portal de recursos.",
-            link="/recorrer",
+            mensagem="Consulte a decisão da administração sobre o seu recurso.",
+            link="/voluntario" if vaga is None else "/recorrer",
         )
         self.session.commit()
         return RecursoPublico.model_validate(recurso)

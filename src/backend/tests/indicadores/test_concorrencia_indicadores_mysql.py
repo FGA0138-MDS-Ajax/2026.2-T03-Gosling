@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
@@ -9,7 +11,6 @@ from app.indicadores.models import ParticipacaoValidada
 from app.main import app
 from app.usuarios.models import Organizacao, Voluntario
 from tests.vagas.test_concorrencia_candidatura_mysql import (
-    HORARIO_ORIGINAL,
     URL_BANCO,
     cenario as cenario,
     disputar,
@@ -25,15 +26,17 @@ pytestmark = pytest.mark.skipif(
 def preparar(cenario):
     ong = cenario.criar_conta(Organizacao, "Ong")
     pessoa = cenario.criar_conta(Voluntario, "Voluntario")
+    primeiro_inicio = datetime.now(UTC).replace(microsecond=0) + timedelta(days=1)
+    ocorrencias = [
+        {"inicio": inicio.isoformat(), "fim": (inicio + timedelta(hours=2)).isoformat()}
+        for inicio in (primeiro_inicio, primeiro_inicio + timedelta(days=1))
+    ]
     vaga_id = cenario.publicar(
         ong,
         "Atividade com capacidade limitada",
-        HORARIO_ORIGINAL,
+        ocorrencias[0],
         numero_vagas=1,
-        ocorrencias=[
-            {"inicio": "2026-11-01T09:00:00-03:00", "fim": "2026-11-01T11:00:00-03:00"},
-            HORARIO_ORIGINAL,
-        ],
+        ocorrencias=ocorrencias,
     )
     resposta = TestClient(app).post(
         f"/api/v1/vagas/{vaga_id}/candidaturas", headers=pessoa["headers"]
@@ -78,17 +81,25 @@ def test_aceites_simultaneos_nao_excedem_capacidade(cenario, monkeypatch):
 def test_duas_validacoes_nao_duplicam_horas(cenario, monkeypatch):
     ong, _, vaga_id, candidatura = preparar(cenario)
     assert aceitar(ong, candidatura)().status_code == 200
-    encontros = (
+    encontro = (
         TestClient(app)
         .get(f"/api/v1/vagas/{vaga_id}/candidaturas", headers=ong["headers"])
-        .json()["encontros"]
+        .json()["encontros"][0]
     )
+    depois_do_encontro = datetime.fromisoformat(encontro["fim"]) + timedelta(seconds=1)
+
+    class RelogioAposEncontro(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return depois_do_encontro.astimezone(tz)
+
+    monkeypatch.setattr("app.candidaturas.gestao.datetime", RelogioAposEncontro)
 
     def validar():
         return TestClient(app).post(
             f"/api/v1/candidaturas/{candidatura}/participacoes",
             headers=ong["headers"],
-            json={"ocorrencia_id": encontros[0]["id"], "horas": 1.25},
+            json={"ocorrencia_id": encontro["id"], "horas": 1.25},
         )
 
     respostas = disputar(

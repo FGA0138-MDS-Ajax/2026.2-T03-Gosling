@@ -2,7 +2,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, model_validator
 
-from app.usuarios.schemas import UsuarioPublico
+from app.usuarios.schemas import UsuarioSessao
 from app.usuarios.validacoes import SenhaCadastro
 
 SenhaDeAcesso = Annotated[SecretStr, Field(min_length=1, max_length=1024)]
@@ -30,7 +30,7 @@ class AlterarSenhaRequest(BaseModel):
 
 
 class SessaoResponse(BaseModel):
-    usuario: UsuarioPublico
+    usuario: UsuarioSessao
     expires_at: int
 
 

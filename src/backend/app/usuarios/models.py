@@ -37,6 +37,12 @@ class Usuario(Base):
         "polymorphic_identity": Perfil.ADMINISTRADOR,
     }
 
+    @property
+    def suspensa(self) -> bool:
+        """Conta desativada por uma medida de moderação ainda vigente."""
+        anterior = getattr(self, "ativo_antes_moderacao", None)
+        return not self.ativo and anterior is not None
+
 
 class Voluntario(LocalizacaoMixin, Usuario):
     __tablename__ = "voluntarios"
@@ -59,6 +65,7 @@ class Voluntario(LocalizacaoMixin, Usuario):
     disponibilidade_semanal: Mapped[list[dict[str, str]] | None] = mapped_column(JSON)
     carga_horaria_semanal: Mapped[int | None]
     foto_url: Mapped[str | None] = mapped_column(String(500))
+    ativo_antes_moderacao: Mapped[bool | None] = mapped_column(Boolean)
     __mapper_args__ = {"polymorphic_identity": Perfil.VOLUNTARIO}
 
 
