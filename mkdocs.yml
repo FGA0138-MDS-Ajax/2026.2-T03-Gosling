@@ -12,6 +12,19 @@ nav:
   - Documentos:
       - Documento de Visão: visão.md
       - Documento de Arquitetura: arquitetura.md
+  - Testes de Software:
+      - Plano e cobertura: testes.md
+      - Autenticação e acesso: testes/autenticacao.md
+      - Cadastros e perfis: testes/cadastros-perfis.md
+      - Publicação e gestão de vagas: testes/vagas.md
+      - Regressões da revisão: testes/regressoes.md
+      - Testes de sistema: testes/sistema.md
+      - Usabilidade com participante: testes/usabilidade.md
+      - Evidências visuais das PRs: testes/evidencias-prs.md
+  - Acompanhamento:
+      - Sprints e métricas: sprints.md
+      - Débitos técnicos: debitos-tecnicos.md
+      - Tratamento da inspeção: inspecao.md
 theme:
   name: material
   language: pt
@@ -25,6 +38,9 @@ plugins:
       lang: pt
 
 markdown_extensions:
+  - attr_list
+  - admonition
+  - pymdownx.details
   - tables
   - toc:
       permalink: true

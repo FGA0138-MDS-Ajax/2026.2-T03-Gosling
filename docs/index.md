@@ -1,19 +1,30 @@
 # VolunJá
 
-O **VolunJá** é uma aplicação web proposta pelo **grupo Gosling** para conectar voluntários e organizações do terceiro setor. A proposta reúne vagas de voluntariado e permite buscar oportunidades compatíveis com os interesses, a localização e a disponibilidade de cada pessoa, com foco na experiência do usuário. O voluntário também pode consultar suas candidaturas ativas em um calendário pessoal, e o sistema impede novas candidaturas com horários sobrepostos.
+O **VolunJá** conecta voluntários e organizações do terceiro setor. Voluntários exploram o catálogo, filtram e salvam vagas, enviam candidaturas, acompanham a triagem e consultam seus compromissos. Organizações publicam e gerenciam vagas, analisam candidatos e registram horas realizadas. A administração trata denúncias e recursos.
 
-Este site reúne a documentação do projeto desenvolvido na disciplina **Métodos de Desenvolvimento de Software (MDS), semestre 2026.2**.
+O grupo **Gosling** desenvolveu o produto na disciplina de **Métodos de Desenvolvimento de Software (MDS), semestre 2026.2**.
+
+## Andamento do projeto
+
+O fechamento de **02/12/2026** registra **100% de conclusão nas 11 sprints**, com o histórico das entregas, as integrações da `developer` e as correções da PR #122. [Sprints e métricas](sprints.md) · [Débitos técnicos](debitos-tecnicos.md) · [Tratamento da inspeção Allen](inspecao.md)
+
+## Testes de software
+
+| Relatório | Conteúdo |
+| --- | --- |
+| [Plano e cobertura](testes.md) | Matriz CT01–CT14, histórico das execuções e comandos. |
+| [Testes de sistema](testes/sistema.md) | 21 cenários Playwright aprovados no CI em 02/12, além da execução histórica de 20/11. |
+| [Usabilidade com participante](testes/usabilidade.md) | Uma candidatura concluída sem instruções em **67,15 s**, com a captura do cronômetro. |
+| [Evidências visuais das PRs](testes/evidencias-prs.md) | 116 capturas com legenda e link para a fonte. |
 
 ## Documentos do projeto
 
-| Documento | Versão | Conteúdo | Arquivos de referência |
+| Documento | Versão | Conteúdo | Downloads |
 | --- | --- | --- | --- |
-| [Visão do Produto e do Projeto](visão.md) | 0.4 | Problema, proposta do produto, planejamento, escopo e backlog (RF01 a RF27 e RNF01 a RNF07), regras RN01 a RN05, métricas e testes CT01 a CT14. | [PDF](documento%20de%20visao.pdf) · [Word](documento%20de%20visao.docx) |
-| [Documento de Arquitetura](arquitetura.md) | 0.3 | Arquitetura em camadas com React, FastAPI e MySQL; módulos, contratos de calendário e conflito de horário, transações, diagramas, implantação e padrões de código e versionamento. | [PDF](documento%20de%20arquitetura.pdf) · [Word](documento%20de%20arquitetura.docx) |
+| [Visão do Produto e do Projeto](visão.md) | 0.5 | Planejamento, escopo, estado dos requisitos e resultados dos testes CT01–CT14. | [PDF](documento%20de%20visao.pdf) · [Word](documento%20de%20visao.docx) |
+| [Documento de Arquitetura](arquitetura.md) | 0.4 | Componentes, contratos da API, transações, segurança, implantação e integração contínua. | [PDF](documento%20de%20arquitetura.pdf) · [Word](documento%20de%20arquitetura.docx) |
 
-As versões em Markdown foram conferidas com os PDFs e arquivos Word em **28/10/2026**. Os diagramas de arquitetura reproduzem as imagens do documento Word e podem ser abertos em tamanho original clicando nas imagens.
-
-Material de apoio: [apresentação do Documento de Arquitetura (PDF)](Slides%20Documento%20de%20Arquitetura.pdf).
+A [apresentação de arquitetura de outubro (PDF)](Slides%20Documento%20de%20Arquitetura.pdf) registra o desenho apresentado durante o planejamento.
 
 ## Atas de reunião
 

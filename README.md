@@ -4,6 +4,8 @@ Implementação da issue #1: API de login, JWT de 60 minutos, controle de acesso
 
 A página pública `/vagas` consulta vagas salvas no MySQL. Contas do tipo ONG podem publicar atividades com uma ou mais datas e horários. As publicações permanecem disponíveis após recarregar a página.
 
+[Documentação do projeto](docs/index.md)
+
 ## Iniciar o sistema completo
 
 Requisitos: Git e Docker Desktop com o mecanismo Linux em execução. Os comandos abaixo são para PowerShell, na raiz do repositório.
