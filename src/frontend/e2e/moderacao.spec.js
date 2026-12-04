@@ -1,0 +1,88 @@
+import { randomUUID } from 'node:crypto'
+import { expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { api, test } from './helpers/contas'
+
+test('denúncia, bloqueio da organização e recurso funcionam com MySQL e permissões reais', async ({ page, context, request, contas }) => {
+  const errosDaPagina = []
+  page.on('pageerror', error => errosDaPagina.push(error.message))
+  const ong = await contas.criar()
+  const voluntario = await contas.criar('VOLUNTARIO')
+  const causas = await (await request.get(api + '/api/v1/causas')).json()
+  const causa = (causas.itens ?? causas).find(c => c.codigo === 'educacao')
+  const publicacao = await request.post(api + '/api/v1/vagas', { headers: ong.headers, data: {
+    titulo: 'Moderação ' + randomUUID().slice(0, 8), causa_id: causa.id,
+    descricao: 'Atividade comunitária com apoio à educação e leitura.',
+    atividades: 'Organizar livros e apoiar as pessoas participantes.',
+    modalidade: 'PRESENCIAL', local: 'Brasília, DF', periodo: 'MANHA',
+    carga_horaria: 2, numero_vagas: 10,
+    ocorrencias: [{ inicio: '2028-02-05T09:00:00-03:00', fim: '2028-02-05T11:00:00-03:00' }],
+  } })
+  expect(publicacao.status()).toBe(201)
+  const vaga = await publicacao.json()
+  await contas.entrar(page, voluntario)
+  await page.goto('/vagas/' + vaga.id)
+  await page.getByRole('button', { name: 'Denunciar esta vaga', exact: true }).click()
+  expect(errosDaPagina).toEqual([])
+  const dialog = page.getByRole('dialog', { name: 'Denunciar esta vaga' })
+  await expect(dialog).toBeVisible({ timeout: 3000 })
+  await dialog.getByRole('combobox', { name: 'Motivo', exact: true }).selectOption('FRAUDE')
+  await dialog.getByLabel('Descreva o problema').fill('A organização pede pagamento para confirmar uma vaga gratuita.')
+  await dialog.getByRole('button', { name: 'Enviar denúncia', exact: true }).click()
+  await expect(dialog.getByRole('status')).toHaveText('Denúncia enviada. A administração vai analisar as informações.')
+  await dialog.getByRole('button', { name: 'Concluir', exact: true }).click()
+  expect((await request.get(api + '/api/v1/admin/denuncias', { headers: voluntario.headers })).status()).toBe(403)
+  await contas.entrar(page, { sessao: contas.admin })
+  await page.goto('/admin/denuncias?vaga=' + vaga.id)
+  await expect(page.getByText('1 denúncias · 1 pendentes', { exact: true })).toBeVisible()
+  const detalhes = page.getByRole('region', { name: 'Detalhes da moderação' })
+  await expect(detalhes.getByText('A organização pede pagamento para confirmar uma vaga gratuita.', { exact: true })).toBeVisible()
+  const decisao = detalhes.getByRole('form', { name: 'Decidir denúncias' })
+  await decisao.getByRole('combobox', { name: 'Medida', exact: true }).selectOption('BLOQUEAR_ORGANIZACAO')
+  await decisao.getByLabel('Justificativa da decisão').fill('Bloqueio por cobrança não informada e necessidade de esclarecimentos.')
+  await decisao.getByRole('button', { name: 'Aplicar decisão', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Decisão registrada e aplicada.' })).toBeVisible()
+  await expect(detalhes.getByRole('strong').filter({ hasText: 'Bloquear conta da organização' })).toBeVisible()
+  expect((await request.get(api + '/api/v1/vagas/' + vaga.id)).status()).toBe(404)
+  // A conta bloqueada continua entrando, mas só para a tela de suspensão e o recurso.
+  const bloqueada = await request.get(api + '/api/v1/organizacoes/me', { headers: ong.headers })
+  expect(bloqueada.status()).toBe(403)
+  expect((await bloqueada.json()).detail.codigo).toBe('CONTA_SUSPENSA')
+  const loginBloqueado = await request.post(api + '/api/v1/auth/login', { data: { email: ong.email, senha: ong.senha } })
+  expect(loginBloqueado.status()).toBe(200)
+  expect((await loginBloqueado.json()).usuario.suspensa).toBe(true)
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+  await page.screenshot({ path: test.info().outputPath('admin-decisao.png'), fullPage: true })
+
+  const portal = await context.newPage()
+  await portal.setViewportSize({ width: 360, height: 900 })
+  await portal.goto('/recorrer')
+  await portal.getByLabel('E-mail da organização').fill(ong.email)
+  await portal.getByLabel('Senha', { exact: true }).fill(ong.senha)
+  await portal.getByRole('button', { name: 'Acessar recursos', exact: true }).click()
+  await expect(portal.getByRole('heading', { name: /Bloquear conta da organização/ })).toBeVisible()
+  await expect(portal.getByText('A organização pede pagamento para confirmar uma vaga gratuita.', { exact: true })).toHaveCount(0)
+  const recurso = portal.getByRole('form', { name: /Recorrer da decisão/ })
+  await recurso.getByLabel('Justificativa do recurso').fill('A cobrança foi retirada e a divulgação corrigida. Solicitamos nova análise.')
+  await recurso.getByRole('button', { name: 'Enviar recurso', exact: true }).click()
+  await expect(portal.getByRole('heading', { name: 'Seu recurso · Pendente', exact: true })).toBeVisible()
+  expect(await portal.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect((await new AxeBuilder({ page: portal }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+  await portal.screenshot({ path: test.info().outputPath('ong-recurso-mobile.png'), fullPage: true })
+  await page.reload()
+  const analise = page.getByRole('form', { name: /Analisar recurso/ })
+  await analise.getByRole('combobox', { name: 'Resultado', exact: true }).selectOption('DEFERIDO')
+  await analise.getByLabel('Justificativa da análise').fill('As informações foram conferidas e a cobrança removida. Medida revogada.')
+  await analise.getByRole('button', { name: 'Concluir análise', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Análise do recurso registrada.' })).toBeVisible()
+  await portal.getByRole('button', { name: 'Atualizar decisões', exact: true }).click()
+  await expect(portal.getByRole('heading', { name: 'Seu recurso · Aceito', exact: true })).toBeVisible()
+  await expect(portal.getByText(/Medida revogada em/)).toBeVisible()
+  expect((await request.get(api + '/api/v1/vagas/' + vaga.id)).status()).toBe(200)
+  const loginLiberado = await request.post(api + '/api/v1/auth/login', { data: { email: ong.email, senha: ong.senha } })
+  expect(loginLiberado.status()).toBe(200)
+  expect((await loginLiberado.json()).usuario.suspensa).toBe(false)
+  await portal.getByRole('button', { name: 'Sair do portal' }).click()
+  await expect(portal.getByRole('form', { name: 'Acessar recursos' })).toBeVisible()
+  await portal.close()
+})
